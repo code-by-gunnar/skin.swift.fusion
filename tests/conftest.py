@@ -25,7 +25,11 @@ def kodi():
 
 
 class LibraryState:
-    """Seeds watch state through JSON-RPC only and restores it from tests/fixtures/state.json."""
+    """Seeds watch state through JSON-RPC only. What the seeded items held before (the owner keeps
+    watch state on some of them) is saved to tests/fixtures/state.json first and written back exactly
+    at the end of the session, or at the start of the next one if a run crashed."""
+
+    WATCH = ["playcount", "resume", "lastplayed"]
 
     def __init__(self, k):
         self.k = k
@@ -38,43 +42,63 @@ class LibraryState:
             "sort": {"method": "episode"}, "limits": {"start": 0, "end": count}})
         return [e["episodeid"] for e in eps["episodes"]]
 
-    def seed(self):
-        self.restore()  # a crashed earlier run may have left state behind
+    def _get(self, kind: str, item: int) -> dict:
+        got = self.k.rpc(f"VideoLibrary.Get{kind}Details", {f"{kind.lower()}id": item, "properties": self.WATCH})
+        d = got[f"{kind.lower()}details"]
+        return {"playcount": d["playcount"], "lastplayed": d["lastplayed"],
+                "resume": {"position": d["resume"]["position"], "total": d["resume"]["total"]}}
+
+    def _set(self, kind: str, item: int, values: dict):
+        self.k.rpc(f"VideoLibrary.Set{kind}Details", {f"{kind.lower()}id": item, **values})
+
+    def begin(self):
+        self.put_back()  # a crashed earlier run may have left its seed behind
         movies = self.k.rpc("VideoLibrary.GetMovies", {
             "sort": {"method": "dateadded", "order": "descending"}, "limits": {"start": 0, "end": 2}})["movies"]
-        watched = self._episodes(NEXT_UP_SHOW, 2)
-        resumed = [self._episodes(s, 1)[0] for s in RESUME_SHOWS]
-        state = {"movies": [m["movieid"] for m in movies], "episodes": resumed + watched}
-        STATE.write_text(json.dumps(state, indent=2))
-        # lastplayed decides order: the Next-up show is the most recent, so its episode leads that rail
-        for i, mid in enumerate(state["movies"]):
-            self.k.rpc("VideoLibrary.SetMovieDetails", {
-                "movieid": mid, "resume": RESUME, "lastplayed": f"2026-12-0{i + 1} 20:00:00"})
-        for i, eid in enumerate(resumed):
-            self.k.rpc("VideoLibrary.SetEpisodeDetails", {
-                "episodeid": eid, "resume": RESUME, "lastplayed": f"2026-12-0{i + 3} 20:00:00"})
-        for i, eid in enumerate(watched):
-            self.k.rpc("VideoLibrary.SetEpisodeDetails", {
-                "episodeid": eid, "playcount": 1, "lastplayed": f"2026-12-0{i + 6} 20:00:00"})
+        self.watched = self._episodes(NEXT_UP_SHOW, 2)
+        self.resumed = [self._episodes(s, 1)[0] for s in RESUME_SHOWS]
+        self.movies = [m["movieid"] for m in movies]
+        before = {"Movie": {m: self._get("Movie", m) for m in self.movies},
+                  "Episode": {e: self._get("Episode", e) for e in self.resumed + self.watched}}
+        STATE.write_text(json.dumps(before, indent=2))
+        self.seed()
 
-    def restore(self):
+    def seed(self):
+        self.clear()
+        # lastplayed decides order: the Next-up show is the most recent, so its episode leads that rail
+        for i, mid in enumerate(self.movies):
+            self._set("Movie", mid, {"resume": RESUME, "lastplayed": f"2026-12-0{i + 1} 20:00:00"})
+        for i, eid in enumerate(self.resumed):
+            self._set("Episode", eid, {"resume": RESUME, "lastplayed": f"2026-12-0{i + 3} 20:00:00"})
+        for i, eid in enumerate(self.watched):
+            self._set("Episode", eid, {"playcount": 1, "lastplayed": f"2026-12-0{i + 6} 20:00:00"})
+
+    def clear(self):
+        """No watch state on the seeded items (empty Continue watching / Next up)."""
+        clear = {"playcount": 0, "resume": {"position": 0, "total": 0}, "lastplayed": ""}
+        for mid in self.movies:
+            self._set("Movie", mid, clear)
+        for eid in self.resumed + self.watched:
+            self._set("Episode", eid, clear)
+
+    def put_back(self):
+        """Writes back what the seeded items held before the session, exactly."""
         if not STATE.exists():
             return
-        state = json.loads(STATE.read_text())
-        clear = {"playcount": 0, "resume": {"position": 0, "total": 0}, "lastplayed": ""}
-        for mid in state["movies"]:
-            self.k.rpc("VideoLibrary.SetMovieDetails", {"movieid": mid, **clear})
-        for eid in state["episodes"]:
-            self.k.rpc("VideoLibrary.SetEpisodeDetails", {"episodeid": eid, **clear})
+        before = json.loads(STATE.read_text())
+        for kind in ("Movie", "Episode"):  # older runs wrote a different format: nothing to put back
+            for item, values in before.get(kind, {}).items():
+                self._set(kind, int(item), values)
+                assert self._get(kind, int(item)) == values, (kind, item)
         STATE.unlink()
 
 
 @pytest.fixture(scope="session")
 def library(kodi):
     state = LibraryState(kodi)
-    state.seed()
+    state.begin()
     yield state
-    state.restore()
+    state.put_back()
 
 
 class Restore:

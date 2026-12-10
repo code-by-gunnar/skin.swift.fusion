@@ -12,6 +12,7 @@
 			<font>role_body</font>
 			<textcolor>text_primary</textcolor>
 		</control>
+		<include>Foo</include>
 		<include>Missing</include>
 		<include content="Param">
 			<param name="tex" value="ok.png"/>

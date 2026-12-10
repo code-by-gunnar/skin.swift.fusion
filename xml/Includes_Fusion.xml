@@ -1330,18 +1330,24 @@
 	<!-- ============ Search (Custom_1121_Search) ============ -->
 
 	<!-- Library paths filtered on the search field's text: an xsp "title contains" rule, URL-encoded.
-	     fusion_search is the text as a URL-encoded JSON string (scripts/search.py). Empty field: no
-	     path, so the rails stay empty instead of listing the whole library. -->
+	     fusion_search is the text as a URL-encoded JSON string (scripts/search.py). Empty field: a rule
+	     nothing matches (title is "~fusion~no~match~"), so the rails stay empty instead of listing the whole
+	     library. Not an empty path: Kodi's directory provider still fetches "" when a new rail is
+	     created or the library announces a change, and logs "GetDirectory - Error getting". -->
 	<!-- Every result rail is empty and done loading: the page shows its note instead. -->
 	<expression name="fusion_search_note">!Integer.IsGreater(Container(9110).NumItems,0) + !Integer.IsGreater(Container(9120).NumItems,0) + !Integer.IsGreater(Container(9130).NumItems,0) + !Container(9110).IsUpdating + !Container(9120).IsUpdating + !Container(9130).IsUpdating</expression>
+	<variable name="FusionSearchRule">
+		<value condition="!String.IsEmpty(Window(home).Property(fusion_search))">%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(home).Property(fusion_search)]%5D%7D</value>
+		<value>%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%5B%22%7Efusion%7Eno%7Ematch%7E%22%5D%7D</value>
+	</variable>
 	<variable name="FusionSearchMovies">
-		<value condition="!String.IsEmpty(Window(home).Property(fusion_search))">videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(home).Property(fusion_search)]%5D%7D%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
+		<value>videodb://movies/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B$VAR[FusionSearchRule]%5D%7D%2C%22type%22%3A%22movies%22%7D</value>
 	</variable>
 	<variable name="FusionSearchShows">
-		<value condition="!String.IsEmpty(Window(home).Property(fusion_search))">videodb://tvshows/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(home).Property(fusion_search)]%5D%7D%5D%7D%2C%22type%22%3A%22tvshows%22%7D</value>
+		<value>videodb://tvshows/titles/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B$VAR[FusionSearchRule]%5D%7D%2C%22type%22%3A%22tvshows%22%7D</value>
 	</variable>
 	<variable name="FusionSearchEpisodes">
-		<value condition="!String.IsEmpty(Window(home).Property(fusion_search))">videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B%7B%22field%22%3A%22title%22%2C%22operator%22%3A%22contains%22%2C%22value%22%3A%5B$INFO[Window(home).Property(fusion_search)]%5D%7D%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
+		<value>videodb://tvshows/titles/-1/-1/?xsp=%7B%22rules%22%3A%7B%22and%22%3A%5B$VAR[FusionSearchRule]%5D%7D%2C%22type%22%3A%22episodes%22%7D</value>
 	</variable>
 
 </includes>

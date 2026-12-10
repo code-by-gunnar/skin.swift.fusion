@@ -1,0 +1,8 @@
+<includes>
+	<include name="Bar">
+		<control type="group"/>
+	</include>
+	<include name="Unused">
+		<control type="group"/>
+	</include>
+</includes>

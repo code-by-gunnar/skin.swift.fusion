@@ -11,7 +11,7 @@ import pytest
 
 from conftest import Restore
 from test_info import INFO, WATCHED, _episode_info, _movie, _movie_info, _show_info, _show_with
-from test_library import SHOWS, _open as open_library, _set_view
+from test_library import SHOWS, _open as open_library, _set_view, _view as library_view
 from test_search import RAILS as SEARCH_RAILS, SEARCH, _open as open_search, _type
 
 WALK = 15
@@ -93,10 +93,16 @@ def test_library_view(kodi, view):
     else:
         path, content = SHOWS, "tvshows"
     open_library(kodi, path, content)
+    before = library_view(kodi)
     _set_view(kodi, view)
-    kodi.builtin(f"SetFocus({view})")
-    assert kodi.wait_for(f"Control.HasFocus({view})", 3)
-    walk(kodi, "Window.IsActive(10025)", f"view {view}")
+    try:
+        kodi.builtin(f"SetFocus({view})")
+        assert kodi.wait_for(f"Control.HasFocus({view})", 3)
+        walk(kodi, "Window.IsActive(10025)", f"view {view}")
+    finally:
+        # Kodi saves the view per folder type: put back the one the content had, or later tests
+        # (test_library's default views) see this walk's view
+        _set_view(kodi, before)
     back_to(kodi, "Window.IsActive(home)", f"view {view}")  # opened with "return"
 
 
@@ -188,7 +194,7 @@ def test_dialog(kodi, name, window, how):
 def test_rail_emptied_while_focused(kodi, library):
     """Mark the only in-progress item watched from Info (remote keys only), Back to Home: the rail
     empties while it held focus; focus lands on something visible and the walk still works."""
-    library.restore()
+    library.clear()
     movie = _movie(kodi)
     restore = Restore(kodi, movie["movieid"])
     try:

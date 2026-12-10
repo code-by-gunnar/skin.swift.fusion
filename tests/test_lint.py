@@ -21,6 +21,7 @@ def test_clean_fixture_has_no_findings():
         ("bad_wellformed", "xml-wellformed"),
         ("bad_include", "include-defined"),
         ("bad_include_dup", "include-unique"),
+        ("bad_include_unused", "include-used"),
         ("bad_texture", "texture-exists"),
         ("bad_string", "string-defined"),
         ("bad_color", "no-color-literal"),

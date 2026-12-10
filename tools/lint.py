@@ -146,6 +146,19 @@ def _check_general(skin, trees, paths, add):
             else:
                 first[inc] = name
 
+    # An include definition nothing references is dead code (e.g. inherited views the skin dropped).
+    # References: <include>Name</include>, <include content="Name">, or a param passing the name on.
+    referenced = {
+        el.get("content") or (el.text or "").strip()
+        for tree in xml_trees.values() for el in tree.iter("include") if not el.get("name")
+    } | {
+        el.get("value") or (el.text or "").strip() for tree in xml_trees.values() for el in tree.iter("param")
+    }
+    for inc, name in first.items():
+        if "$" not in inc and inc not in referenced:
+            el = next(e for e in xml_trees[name].iter("include") if e.get("name") == inc)
+            add(paths[name], el, "include-used", f"include '{inc}' is never used")
+
     for name, tree in xml_trees.items():
         path = paths[name]
         for el in tree.iter():

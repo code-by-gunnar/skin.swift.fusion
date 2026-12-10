@@ -18,33 +18,6 @@
 		<radioposx>1</radioposx>
 		<radioposy>0</radioposy>
 	</include>
-	<include name="InfoDialogMetadata">
-		<param name="onclick_condition">false</param>
-		<param name="onclick">noop</param>
-		<param name="altclick_condition">false</param>
-		<param name="altclick">noop</param>
-		<definition>
-			<control type="togglebutton" id="$PARAM[control_id]">
-				<width>472</width>
-				<height>49</height>
-				<textoffsetx>16</textoffsetx>
-				<aligny>center</aligny>
-				<font>font12</font>
-				<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
-				<alttexturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</alttexturefocus>
-				<texturenofocus />
-				<alttexturenofocus />
-				<onclick>noop</onclick>
-				<onclick condition="$PARAM[onclick_condition]">$PARAM[onclick]</onclick>
-				<altclick>noop</altclick>
-				<altclick condition="$PARAM[altclick_condition]">$PARAM[altclick]</altclick>
-				<label>$PARAM[label]</label>
-				<altlabel>$PARAM[altlabel]</altlabel>
-				<usealttexture>Control.HasFocus($PARAM[control_id])</usealttexture>
-				<visible>$PARAM[visible]</visible>
-			</control>
-		</definition>
-	</include>
 	<include name="DefaultSettingButton">
 		<param name="height">70</param>
 		<param name="textoffsetx">40</param>
@@ -119,36 +92,6 @@
 				<align>center</align>
 				<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
 				<texturenofocus border="16" colordiffuse="surface_control">fusion/rr16.png</texturenofocus>
-				<visible>$PARAM[visible]</visible>
-				<enable>$PARAM[enable]</enable>
-			</control>
-		</definition>
-	</include>
-	<include name="DialogToggleButton">
-		<param name="width">300</param>
-		<param name="height">100</param>
-		<param name="wrapmultiline">false</param>
-		<param name="font">font25_title</param>
-		<param name="onclick"></param>
-		<param name="visible">true</param>
-		<param name="enable">true</param>
-		<param name="usealttexture">false</param>
-		<definition>
-			<control type="togglebutton" id="$PARAM[id]">
-				<width>$PARAM[width]</width>
-				<height>$PARAM[height]</height>
-				<label>$PARAM[label]</label>
-				<font>$PARAM[font]</font>
-				<textoffsetx>20</textoffsetx>
-				<onclick>noop</onclick>
-				<wrapmultiline>$PARAM[wrapmultiline]</wrapmultiline>
-				<align>center</align>
-				<aligny>center</aligny>
-				<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
-				<texturenofocus border="16" colordiffuse="surface_control">fusion/rr16.png</texturenofocus>
-				<alttexturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</alttexturefocus>
-				<alttexturenofocus border="16" colordiffuse="surface_focus">fusion/rr16.png</alttexturenofocus>
-				<usealttexture>$PARAM[usealttexture]</usealttexture>
 				<visible>$PARAM[visible]</visible>
 				<enable>$PARAM[enable]</enable>
 			</control>

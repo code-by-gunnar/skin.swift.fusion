@@ -100,7 +100,7 @@ def test_lower_rails_and_tab_focus(kodi, library):
 
 
 def test_empty_rails_hidden(kodi, library):
-    library.restore()
+    library.clear()
     try:
         _home(kodi)
         # an empty rail: header hidden, list disabled (draws nothing, cannot take focus)
@@ -225,7 +225,7 @@ def test_navigation_seeded(kodi, library):
 
 
 def test_navigation_empty(kodi, library):
-    library.restore()
+    library.clear()
     try:
         _home(kodi)
         assert kodi.wait_for("!Control.IsVisible(5101) + !Control.IsVisible(5201) + Control.IsVisible(5301)", RAIL_LOAD)
@@ -239,7 +239,7 @@ def test_navigation_empty(kodi, library):
 def test_focus_visible_while_rails_load(kodi, library, seeded):
     """Home opened fresh (plugin rails still loading): keys pressed at once never land on a hidden control."""
     if not seeded:
-        library.restore()
+        library.clear()
     try:
         kodi.reload_skin()  # Home is kept in memory; a reload makes the plugin rails load from scratch
         _home(kodi)

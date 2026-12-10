@@ -127,9 +127,11 @@ _WARN_WORDS = ("skin", "include", "texture", "font", "variable")
 # Known noise seen in kodi.log, unrelated to the skin: the NAS being unreachable
 # (SMB/TRUENAS lookups, permission errors) and Kodi's own cache/seek warnings.
 _IGNORE = ("TRUENAS", "SMBFile", "unix_err", "CFileCache",
-           # Kodi-internal: CGUIDialogContextMenu deletes its cloned buttons without freeing their
-           # textures, so after any context menu the next skin unload warns about the template's
-           # focus texture (reproduced: swapping the template texture moves the warning with it).
+           # Kodi-internal: CGUIDialogContextMenu::OnDeinitWindow (Kodi 21 GUIDialogContextMenu.cpp)
+           # deletes its cloned buttons before CGUIDialog::OnDeinitWindow frees resources, and no
+           # destructor releases textures, so after any context menu the next skin unload warns about
+           # the template's focus texture (reproduced: only a context menu visit leaves the warning;
+           # settings windows and every other dialog do not; swapping the template texture moves it).
            # The template has a file of its own so only this one warning is ignored.
            "Having to cleanup texture fusion/menu_focus.png")
 
