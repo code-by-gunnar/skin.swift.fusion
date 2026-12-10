@@ -50,6 +50,11 @@ def back_home(kodi):
     kodi.wait_for("Window.IsActive(home)", 8)
 
 
+def _rail_shown(kodi, rail):
+    """A rail is shown when its header (rail id + 1) is visible and its list can be used."""
+    return kodi.cond(f"Control.IsVisible({rail + 1}) + Control.IsEnabled({rail})")
+
+
 def _rail_count(kodi, rail):
     return int(kodi.info(f"Container({rail}).NumItems")[f"Container({rail}).NumItems"] or 0)
 
@@ -73,7 +78,7 @@ def test_rails_populated(kodi, library):
     first = kodi.info(*keys)
     assert [first[k] for k in keys] == ["Andor", "1", "3"]
     assert kodi.wait_for("Integer.IsGreater(Container(5300).NumItems,0)", RAIL_LOAD)
-    assert kodi.cond("Control.IsVisible(5100)") and kodi.cond("Control.IsVisible(5200)")
+    assert _rail_shown(kodi, 5100) and _rail_shown(kodi, 5200)
     kodi.builtin("SetFocus(5100)")
     assert kodi.wait_for("Control.HasFocus(5100)", 3)
     time.sleep(1.5)  # let artwork load
@@ -98,8 +103,10 @@ def test_empty_rails_hidden(kodi, library):
     library.restore()
     try:
         _home(kodi)
-        assert kodi.wait_for("!Control.IsVisible(5100) + !Control.IsVisible(5200)", RAIL_LOAD)
-        assert kodi.cond("Control.IsVisible(5300)")
+        # an empty rail: header hidden, list disabled (draws nothing, cannot take focus)
+        assert kodi.wait_for("!Control.IsVisible(5101) + !Control.IsVisible(5201)", RAIL_LOAD)
+        assert not kodi.cond("Control.IsEnabled(5100)") and not kodi.cond("Control.IsEnabled(5200)")
+        assert _rail_shown(kodi, 5300)
     finally:
         library.seed()
 
@@ -174,3 +181,86 @@ def test_power_opens_shutdown_menu(kodi):
     kodi.screenshot("06-power-menu", use_builtin=True)
     kodi.press("Back")
     assert kodi.wait_for("!Window.IsActive(shutdownmenu)", 5)
+
+
+RAILS = (5100, 5200, 5300, 5400, 5500)
+TOPBAR = "ControlGroup(9000).HasFocus | Control.HasFocus(9020)"
+
+
+def _assert_focus_visible(kodi, where):
+    cid = int(kodi.info("System.CurrentControlId")["System.CurrentControlId"] or 0)
+    assert cid != 0, f"{where}: nothing focused"
+    assert kodi.cond(f"Control.IsVisible({cid}) + Control.IsEnabled({cid})"), f"{where}: focus on hidden/disabled {cid}"
+    if cid in RAILS:
+        assert _rail_shown(kodi, cid), f"{where}: focus on empty rail {cid}"
+    return cid
+
+
+def _walk_rails(kodi):
+    """Top bar -> Down through every visible rail -> Up back to the top bar, with real key presses."""
+    visible = [r for r in RAILS if _rail_shown(kodi, r)]
+    assert visible, "no rail visible"
+    kodi.builtin("SetFocus(9010)")
+    assert kodi.wait_for("Control.HasFocus(9010)", 3)
+    seen = []
+    for _ in visible:
+        kodi.press("Down")
+        seen.append(_assert_focus_visible(kodi, "down"))
+    assert seen == visible, f"Down visited {seen}, visible rails {visible}"
+    kodi.press("Down")  # past the last rail: stays put, still visible
+    assert _assert_focus_visible(kodi, "down past last") == visible[-1]
+    for expected in reversed(visible[:-1]):
+        kodi.press("Up")
+        assert _assert_focus_visible(kodi, "up") == expected
+    kodi.press("Up")
+    _assert_focus_visible(kodi, "up to top bar")
+    assert kodi.cond(TOPBAR), "Up from the first visible rail did not reach the top bar"
+    return visible
+
+
+def test_navigation_seeded(kodi, library):
+    _home(kodi)
+    assert kodi.wait_for("Integer.IsGreater(Container(5100).NumItems,0) + Integer.IsGreater(Container(5200).NumItems,0)", RAIL_LOAD)
+    assert _walk_rails(kodi)[:2] == [5100, 5200]
+
+
+def test_navigation_empty(kodi, library):
+    library.restore()
+    try:
+        _home(kodi)
+        assert kodi.wait_for("!Control.IsVisible(5101) + !Control.IsVisible(5201) + Control.IsVisible(5301)", RAIL_LOAD)
+        time.sleep(1)
+        assert _walk_rails(kodi)[0] == 5300
+    finally:
+        library.seed()
+
+
+@pytest.mark.parametrize("seeded", [True, False], ids=["seeded", "empty"])
+def test_focus_visible_while_rails_load(kodi, library, seeded):
+    """Home opened fresh (plugin rails still loading): keys pressed at once never land on a hidden control."""
+    if not seeded:
+        library.restore()
+    try:
+        kodi.reload_skin()  # Home is kept in memory; a reload makes the plugin rails load from scratch
+        _home(kodi)
+        for key in ("Down", "Down", "Up", "Up", "Down"):
+            kodi.press(key, wait=0.15)
+            _assert_focus_visible(kodi, f"{key} while loading")
+        time.sleep(3)  # loading has finished: focus must still be on something visible
+        _assert_focus_visible(kodi, "after load")
+    finally:
+        if not seeded:
+            library.seed()
+
+
+@pytest.mark.parametrize("rail", [5100, 5200])
+def test_plugin_tile_opens_info(kodi, library, rail):
+    _home(kodi)
+    assert kodi.wait_for(f"Integer.IsGreater(Container({rail}).NumItems,0)", RAIL_LOAD)
+    kodi.builtin(f"SetFocus({rail})")
+    assert kodi.wait_for(f"Control.HasFocus({rail})", 3)
+    kodi.press("Select")
+    assert kodi.wait_for("Window.IsActive(12003)", 8), f"{rail} tile did not open Info"
+    kodi.press("Back")
+    assert kodi.wait_for("Window.IsActive(home)", 8)
+    assert kodi.window() == 10000

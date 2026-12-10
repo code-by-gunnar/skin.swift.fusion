@@ -733,7 +733,7 @@
 		</definition>
 	</include>
 
-	<!-- Landscape tile 448x252, zoom 1.06, title + "S1 · E3". Caption at landscape_h + 18 (Swiftly captionTop). -->
+	<!-- Landscape tile 448x252, zoom 1.06, title + "S1 · E3". Caption at landscape_caption_top. -->
 	<include name="LandscapeTile">
 		<definition>
 			<include content="TileLayouts">
@@ -742,20 +742,20 @@
 				<param name="list_h" value="landscape_list_h" />
 				<param name="w" value="landscape_w" />
 				<param name="h" value="landscape_h" />
-				<param name="label_w" value="408" />
+				<param name="label_w" value="landscape_label_w" />
 				<param name="art" value="$VAR[FusionLandscapeArt]" />
 				<param name="mask" value="fusion/mask_tile24_wide.png" />
 				<param name="zoom" value="106" />
 				<param name="center" value="224,126" />
-				<param name="cap_top" value="270" />
-				<param name="sub_top" value="304" />
+				<param name="cap_top" value="landscape_caption_top" />
+				<param name="sub_top" value="landscape_subline_top" />
 				<param name="shift" value="8" />
 				<param name="subline" value="$VAR[FusionEpisodeCode]" />
 			</include>
 		</definition>
 	</include>
 
-	<!-- Poster tile 208x312, zoom 1.1, title + year. Caption at poster_h + 18 (Swiftly captionTop). -->
+	<!-- Poster tile 208x312, zoom 1.1, title + year. Caption at poster_caption_top. -->
 	<include name="PosterTile">
 		<definition>
 			<include content="TileLayouts">
@@ -764,24 +764,24 @@
 				<param name="list_h" value="poster_list_h" />
 				<param name="w" value="poster_w" />
 				<param name="h" value="poster_h" />
-				<param name="label_w" value="168" />
+				<param name="label_w" value="poster_label_w" />
 				<param name="art" value="$VAR[FusionPosterArt]" />
 				<param name="mask" value="fusion/mask_tile24.png" />
 				<param name="zoom" value="110" />
 				<param name="center" value="104,156" />
-				<param name="cap_top" value="330" />
-				<param name="sub_top" value="364" />
+				<param name="cap_top" value="poster_caption_top" />
+				<param name="sub_top" value="poster_subline_top" />
 				<param name="shift" value="16" />
 				<param name="subline" value="$VAR[FusionTileSubline]" />
 			</include>
 		</definition>
 	</include>
 
-	<!-- One rail: 44 Bold header over a horizontal tile list; Select opens the Info dialog.
-	     Header and list hide while the list is empty and the caller closes the gap. A hidden parent
-	     group would stop the list loading, and so would a plain hidden list (Kodi skips content
-	     updates for hidden controls that cannot focus), hence allowhiddenfocus on the list; an
-	     empty list still cannot take focus once it has finished loading. scrolled_out fades the rail
+	<!-- One rail: 44 Bold header (header_id) over a horizontal tile list; Select opens the Info dialog.
+	     An empty list draws nothing; its header hides and the caller closes the gap. The list itself
+	     stays visible but is disabled while empty: Kodi only refreshes a container that is visible
+	     or can focus, so a hidden list would never notice new items, and a disabled one can never
+	     take focus - not even while its content is still loading. scrolled_out fades the rail
 	     while a rail below it has focus (it has scrolled up under the top bar). -->
 	<include name="Rail">
 		<param name="layout">LandscapeTile</param>
@@ -795,7 +795,7 @@
 				<width>1920</width>
 				<height>$PARAM[rail_h]</height>
 				<animation effect="fade" start="100" end="0" time="200" condition="$PARAM[scrolled_out]">Conditional</animation>
-				<control type="label">
+				<control type="label" id="$PARAM[header_id]">
 					<left>edge_page</left>
 					<top>0</top>
 					<width>1400</width>
@@ -817,7 +817,7 @@
 					<onup>$PARAM[onup]</onup>
 					<ondown>$PARAM[ondown]</ondown>
 					<onclick>Action(Info)</onclick>
-					<visible allowhiddenfocus="true">Integer.IsGreater(Container($PARAM[id]).NumItems,0)</visible>
+					<enable>Integer.IsGreater(Container($PARAM[id]).NumItems,0)</enable>
 					<include content="$PARAM[layout]">
 						<param name="list_id" value="$PARAM[id]" />
 					</include>

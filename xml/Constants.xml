@@ -26,14 +26,25 @@
 	<constant name="tile_focus_pad">20</constant><!-- room above a tile for its focus zoom -->
 	<constant name="rail_list_left">40</constant><!-- edge_page - tile_gap: each item carries its leading gap -->
 	<constant name="rail_tiles_top">60</constant><!-- rail_header_h + rail_header_gap - tile_focus_pad -->
+	<constant name="tile_caption_gap">18</constant><!-- tile bottom to caption (Swiftly captionTop) -->
 	<constant name="caption_line">34</constant>
 	<constant name="subline_h">30</constant>
 	<constant name="landscape_item_w">488</constant><!-- landscape_w + tile_gap -->
 	<constant name="poster_item_w">248</constant><!-- poster_w + tile_gap -->
-	<constant name="landscape_list_h">354</constant><!-- tile_focus_pad + landscape_h + 18 (caption gap) + caption_line + subline_h -->
-	<constant name="poster_list_h">414</constant><!-- tile_focus_pad + poster_h + 18 (caption gap) + caption_line + subline_h -->
+	<constant name="landscape_list_h">354</constant><!-- tile_focus_pad + landscape_h + tile_caption_gap + caption_line + subline_h -->
+	<constant name="poster_list_h">414</constant><!-- tile_focus_pad + poster_h + tile_caption_gap + caption_line + subline_h -->
 	<constant name="landscape_rail_h">414</constant><!-- rail_tiles_top + landscape_list_h -->
 	<constant name="poster_rail_h">474</constant><!-- rail_tiles_top + poster_list_h -->
+	<constant name="landscape_label_w">408</constant><!-- landscape_w - 2 x 20 fallback-title inset -->
+	<constant name="poster_label_w">168</constant><!-- poster_w - 2 x 20 -->
+	<constant name="landscape_caption_top">270</constant><!-- landscape_h + tile_caption_gap -->
+	<constant name="landscape_subline_top">304</constant><!-- landscape_caption_top + caption_line -->
+	<constant name="poster_caption_top">330</constant><!-- poster_h + tile_caption_gap -->
+	<constant name="poster_subline_top">364</constant><!-- poster_caption_top + caption_line -->
+	<constant name="landscape_rail_step">486</constant><!-- landscape_rail_h + rail_gap: one Home slot -->
+	<constant name="poster_rail_step">546</constant><!-- poster_rail_h + rail_gap -->
+	<constant name="landscape_rail_rise">-486</constant><!-- -landscape_rail_step (slide end values) -->
+	<constant name="poster_rail_rise">-546</constant><!-- -poster_rail_step -->
 	<constant name="tab_pad">28</constant>
 	<constant name="focus_time">140</constant>
 </includes>

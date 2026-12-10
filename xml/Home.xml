@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Swiftly-style Home: top bar, then a vertical stack of rails. Empty rails hide and the stack closes up. -->
 <window>
-	<defaultcontrol always="true">5001</defaultcontrol>
+	<defaultcontrol always="true">5000</defaultcontrol>
 	<backgroundcolor>surface_base</backgroundcolor>
 	<controls>
 		<control type="group">
@@ -25,83 +25,94 @@
 				<texture colordiffuse="surface_base">fusion/gradient_bottom.png</texture>
 			</control>
 		</control>
-		<!-- Rails stack. Each slot sits one rail (rail_h + rail_gap) below the previous rail and slides up
-		     by that much while the previous rail is empty (486 = landscape_rail_h + rail_gap,
-		     546 = poster_rail_h + rail_gap). The stack slides up so the focused rail sits at the top; rails above it fade out. -->
-		<control type="group" id="5001">
-			<left>0</left>
-			<top>rails_top</top>
-			<defaultcontrol>5100</defaultcontrol>
-			<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
-			<animation effect="slide" end="0,-486" time="240" tween="cubic" easing="out" condition="ControlGroup(5002).HasFocus + Integer.IsGreater(Container(5100).NumItems,0)">Conditional</animation>
-			<animation effect="slide" end="0,-486" time="240" tween="cubic" easing="out" condition="ControlGroup(5003).HasFocus + Integer.IsGreater(Container(5200).NumItems,0)">Conditional</animation>
-			<animation effect="slide" end="0,-546" time="240" tween="cubic" easing="out" condition="ControlGroup(5004).HasFocus + Integer.IsGreater(Container(5300).NumItems,0)">Conditional</animation>
-			<animation effect="slide" end="0,-486" time="240" tween="cubic" easing="out" condition="ControlGroup(5005).HasFocus + Integer.IsGreater(Container(5400).NumItems,0)">Conditional</animation>
-			<include content="Rail">
-				<param name="id" value="5100" />
-				<param name="header" value="$LOCALIZE[32001]" />
-				<param name="content" value="plugin://script.embuary.helper/?info=getinprogress&amp;reload=$INFO[Window(home).Property(EmbuaryWidgetUpdate)]" />
-				<param name="onup" value="9000" />
-				<param name="ondown" value="5200" />
-				<param name="scrolled_out" value="ControlGroup(5002).HasFocus" />
-			</include>
-			<control type="group" id="5002">
-				<top>486</top>
-				<animation effect="slide" end="0,-486" time="200" tween="cubic" easing="out" condition="!Integer.IsGreater(Container(5100).NumItems,0)">Conditional</animation>
+		<!-- 5000: rails first; while no rail has items yet (cold start) focus falls back to the top bar,
+		     so something visible always has focus. -->
+		<control type="group" id="5000">
+			<defaultcontrol always="true">5001</defaultcontrol>
+			<!-- Rails stack. Each slot sits one rail (rail_h + rail_gap) below the previous rail and slides up
+			     by that much while the previous rail is empty (landscape_rail_step / poster_rail_step). The stack slides up so the focused rail sits at the top; rails above it fade out. -->
+			<control type="group" id="5001">
+				<left>0</left>
+				<top>rails_top</top>
+				<defaultcontrol>5100</defaultcontrol>
+				<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
+				<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
+				<animation effect="slide" end="0,landscape_rail_rise" time="240" tween="cubic" easing="out" condition="ControlGroup(5002).HasFocus + Integer.IsGreater(Container(5100).NumItems,0)">Conditional</animation>
+				<animation effect="slide" end="0,landscape_rail_rise" time="240" tween="cubic" easing="out" condition="ControlGroup(5003).HasFocus + Integer.IsGreater(Container(5200).NumItems,0)">Conditional</animation>
+				<animation effect="slide" end="0,poster_rail_rise" time="240" tween="cubic" easing="out" condition="ControlGroup(5004).HasFocus + Integer.IsGreater(Container(5300).NumItems,0)">Conditional</animation>
+				<animation effect="slide" end="0,landscape_rail_rise" time="240" tween="cubic" easing="out" condition="ControlGroup(5005).HasFocus + Integer.IsGreater(Container(5400).NumItems,0)">Conditional</animation>
 				<include content="Rail">
-					<param name="id" value="5200" />
-					<param name="header" value="$LOCALIZE[32002]" />
-					<param name="content" value="plugin://script.embuary.helper/?info=getnextup&amp;reload=$INFO[Window(home).Property(EmbuaryWidgetUpdate)]" />
-					<param name="onup" value="5100" />
-					<param name="ondown" value="5300" />
-					<param name="scrolled_out" value="ControlGroup(5003).HasFocus" />
+					<param name="id" value="5100" />
+					<param name="header_id" value="5101" />
+					<param name="header" value="$LOCALIZE[32001]" />
+					<param name="content" value="plugin://script.embuary.helper/?info=getinprogress&amp;reload=$INFO[Window(home).Property(EmbuaryWidgetUpdate)]" />
+					<param name="onup" value="9000" />
+					<param name="ondown" value="5200" />
+					<param name="scrolled_out" value="ControlGroup(5002).HasFocus" />
 				</include>
-				<control type="group" id="5003">
-					<top>486</top>
-					<animation effect="slide" end="0,-486" time="200" tween="cubic" easing="out" condition="!Integer.IsGreater(Container(5200).NumItems,0)">Conditional</animation>
+				<control type="group" id="5002">
+					<top>landscape_rail_step</top>
+					<animation effect="slide" end="0,landscape_rail_rise" time="200" tween="cubic" easing="out" condition="!Integer.IsGreater(Container(5100).NumItems,0)">Conditional</animation>
 					<include content="Rail">
-						<param name="id" value="5300" />
-						<param name="header" value="$LOCALIZE[32003]" />
-						<param name="content" value="videodb://recentlyaddedmovies/" />
-						<param name="layout" value="PosterTile" />
-						<param name="list_h" value="poster_list_h" />
-						<param name="rail_h" value="poster_rail_h" />
-						<param name="onup" value="5200" />
-						<param name="ondown" value="5400" />
-						<param name="scrolled_out" value="ControlGroup(5004).HasFocus" />
+						<param name="id" value="5200" />
+						<param name="header_id" value="5201" />
+						<param name="header" value="$LOCALIZE[32002]" />
+						<param name="content" value="plugin://script.embuary.helper/?info=getnextup&amp;reload=$INFO[Window(home).Property(EmbuaryWidgetUpdate)]" />
+						<param name="onup" value="5100" />
+						<param name="ondown" value="5300" />
+						<param name="scrolled_out" value="ControlGroup(5003).HasFocus" />
 					</include>
-					<control type="group" id="5004">
-						<top>546</top>
-						<animation effect="slide" end="0,-546" time="200" tween="cubic" easing="out" condition="!Integer.IsGreater(Container(5300).NumItems,0)">Conditional</animation>
+					<control type="group" id="5003">
+						<top>landscape_rail_step</top>
+						<animation effect="slide" end="0,landscape_rail_rise" time="200" tween="cubic" easing="out" condition="!Integer.IsGreater(Container(5200).NumItems,0)">Conditional</animation>
 						<include content="Rail">
-							<param name="id" value="5400" />
-							<param name="header" value="$LOCALIZE[32004]" />
-							<param name="content" value="videodb://recentlyaddedepisodes/" />
-							<param name="onup" value="5300" />
-							<param name="ondown" value="5500" />
-							<param name="scrolled_out" value="ControlGroup(5005).HasFocus" />
+							<param name="id" value="5300" />
+							<param name="header_id" value="5301" />
+							<param name="header" value="$LOCALIZE[32003]" />
+							<param name="content" value="videodb://recentlyaddedmovies/" />
+							<param name="layout" value="PosterTile" />
+							<param name="list_h" value="poster_list_h" />
+							<param name="rail_h" value="poster_rail_h" />
+							<param name="onup" value="5200" />
+							<param name="ondown" value="5400" />
+							<param name="scrolled_out" value="ControlGroup(5004).HasFocus" />
 						</include>
-						<control type="group" id="5005">
-							<top>486</top>
-							<animation effect="slide" end="0,-486" time="200" tween="cubic" easing="out" condition="!Integer.IsGreater(Container(5400).NumItems,0)">Conditional</animation>
+						<control type="group" id="5004">
+							<top>poster_rail_step</top>
+							<animation effect="slide" end="0,poster_rail_rise" time="200" tween="cubic" easing="out" condition="!Integer.IsGreater(Container(5300).NumItems,0)">Conditional</animation>
 							<include content="Rail">
-								<param name="id" value="5500" />
-								<param name="header" value="$LOCALIZE[32005]" />
-								<param name="content" value="special://skin/playlists/unwatched_movies.xsp" />
-								<param name="layout" value="PosterTile" />
-								<param name="list_h" value="poster_list_h" />
-								<param name="rail_h" value="poster_rail_h" />
-								<param name="onup" value="5400" />
-								<param name="ondown" value="noop" />
+								<param name="id" value="5400" />
+								<param name="header_id" value="5401" />
+								<param name="header" value="$LOCALIZE[32004]" />
+								<param name="content" value="videodb://recentlyaddedepisodes/" />
+								<param name="onup" value="5300" />
+								<param name="ondown" value="5500" />
+								<param name="scrolled_out" value="ControlGroup(5005).HasFocus" />
 							</include>
+							<control type="group" id="5005">
+								<top>landscape_rail_step</top>
+								<animation effect="slide" end="0,landscape_rail_rise" time="200" tween="cubic" easing="out" condition="!Integer.IsGreater(Container(5400).NumItems,0)">Conditional</animation>
+								<include content="Rail">
+									<param name="id" value="5500" />
+									<param name="header_id" value="5501" />
+									<param name="header" value="$LOCALIZE[32005]" />
+									<param name="content" value="special://skin/playlists/unwatched_movies.xsp" />
+									<param name="layout" value="PosterTile" />
+									<param name="list_h" value="poster_list_h" />
+									<param name="rail_h" value="poster_rail_h" />
+									<param name="onup" value="5400" />
+									<param name="ondown" value="noop" />
+								</include>
+							</control>
 						</control>
 					</control>
 				</control>
 			</control>
+			<include content="FusionTopBar">
+				<!-- 5100 not the 5001 group: the group would return to its last focused rail. Kodi skips
+				     empty (disabled) rails by following their ondown, so this lands on the first shown rail. -->
+				<param name="ondown" value="5100" />
+			</include>
 		</control>
-		<include content="FusionTopBar">
-			<param name="ondown" value="5001" />
-		</include>
 	</controls>
 </window>
