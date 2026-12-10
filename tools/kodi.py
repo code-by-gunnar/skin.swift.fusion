@@ -10,6 +10,7 @@ SHOTS = ROOT / "screenshots"
 LOG = Path.home() / "Library/Logs/kodi.log"
 HELPER = "script.fusion.testhelper"
 KEYS = {"Up", "Down", "Left", "Right", "Select", "Back", "ContextMenu", "Info"}
+YES_BUTTON_ID = 11  # DialogConfirm yes button (no is 10)
 _state = {"id": 0, "shots": False}
 
 
@@ -102,21 +103,48 @@ def screenshot(name: str) -> Path:
     raise TimeoutError("Kodi did not write a screenshot")
 
 
-_ERR_WORDS = ("skin", "xml", "include", "texture", "control")
+_WARN_WORDS = ("skin", "include", "texture", "font", "variable")
+# Known noise seen in kodi.log, unrelated to the skin: the NAS being unreachable
+# (SMB/TRUENAS lookups, permission errors) and Kodi's own cache/seek warnings.
+_IGNORE = ("TRUENAS", "SMBFile", "unix_err", "CFileCache")
 
 
 def log_mark() -> int:
     return LOG.stat().st_size if LOG.exists() else 0
 
 
-def log_errors_since(mark: int) -> list[str]:
+def _log_since(mark: int) -> list[str]:
     with LOG.open("rb") as f:
         f.seek(mark)
-        text = f.read().decode("utf-8", "replace")
-    return [
-        ln for ln in text.splitlines()
-        if "ERROR" in ln and any(w in ln.lower() for w in _ERR_WORDS)
-    ]
+        return f.read().decode("utf-8", "replace").splitlines()
+
+
+def wait_for_log(mark: int, text: str, timeout: float = 15) -> bool:
+    end = time.time() + timeout
+    while time.time() < end:
+        if any(text in ln for ln in _log_since(mark)):
+            return True
+        time.sleep(0.2)
+    return False
+
+
+def log_errors_since(mark: int) -> list[str]:
+    """Every error line, plus warnings that mention skin/include/texture/font/variable."""
+    out = []
+    for ln in _log_since(mark):
+        if any(i in ln for i in _IGNORE):
+            continue
+        low = ln.lower()
+        if " error <" in low or (" warning <" in low and any(w in low for w in _WARN_WORDS)):
+            out.append(ln)
+    return out
+
+
+def reload_skin(timeout: float = 20):
+    """ReloadSkin() and block until Kodi logs that the skin finished loading."""
+    mark = log_mark()
+    builtin("ReloadSkin()")
+    assert wait_for_log(mark, "skin loaded...", timeout), "skin did not reload"
 
 
 def _skin() -> str:
@@ -130,8 +158,8 @@ def use_skin(addon_id: str):
         end = time.time() + 45
         while time.time() < end:  # skin load blocks the UI; the keep-skin dialog defaults to "No"
             if cond("Window.IsActive(yesnodialog)"):
-                if info("System.CurrentControl")["System.CurrentControl"] != "Yes":
-                    press("Left", wait=0.3)
+                builtin(f"SetFocus({YES_BUTTON_ID})")  # dialog focuses "No" by default
+                time.sleep(0.3)
                 press("Select")
                 break
             time.sleep(0.3)
