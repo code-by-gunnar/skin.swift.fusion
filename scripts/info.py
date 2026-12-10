@@ -3,13 +3,17 @@
 Kodi gives the Info dialog no resume time in minutes, no watched or favourite toggle and no
 context menu, so this fills the gaps through JSON-RPC (never the database directly):
 
-  load       window properties ResumeMinutes, MinutesLeft, Watched (1/0), Favourite (1/0) and, for
-             a show, ShowPath (its library folder, which the seasons rail opens into)
+  load       window properties ResumeMinutes, MinutesLeft, Watched (1/0), Favourite (1/0) and,
+             for shows, seasons and episodes, ShowPath (the show's library folder: the seasons
+             rail opens into it, the episodes rail lists from it)
   watched    toggle watched (movie, episode, or every episode of a show / season)
   favourite  add to / remove from Kodi favourites
   menu       the on-screen "..." menu (a remote without a context-menu key reaches it)
   season N   close the dialog and open season N of the show (ShowPath) in the library; a dialog
              cannot do both itself, Kodi refuses to open a window under a modal dialog
+
+Only library movies, shows, seasons and episodes are handled; anything else (sets, music videos,
+files) is left alone, and so is an item whose lookup failed.
 """
 import json
 import sys
@@ -20,12 +24,19 @@ import xbmcgui
 
 DIALOG = 12003
 WIN = xbmcgui.Window(DIALOG)
-SCRIPT = "special://skin/scripts/info.py"
+SUPPORTED = ("movie", "tvshow", "season", "episode")
+
+
+class RpcError(Exception):
+    pass
 
 
 def rpc(method, **params):
     reply = json.loads(xbmc.executeJSONRPC(json.dumps(
         {"jsonrpc": "2.0", "id": 1, "method": method, "params": params})))
+    if "error" in reply:
+        xbmc.log(f"skin.swift.fusion info.py: {method} {params}: {reply['error']}", xbmc.LOGERROR)
+        raise RpcError(method)
     return reply.get("result") or {}
 
 
@@ -33,38 +44,55 @@ def word(string_id):
     return xbmc.getLocalizedString(string_id)
 
 
+def show_path(tvshowid):
+    return f"videodb://tvshows/titles/{tvshowid}/"
+
+
 class Item:
+    """One library item as the database has it now. Raises RpcError (logged) if a lookup fails."""
+
     def __init__(self, dbtype, dbid):
         self.type, self.id = dbtype, int(dbid)
         self.resume = {"position": 0, "total": 0}
         self.runtime = 0
+        self.show = None
+        art = ["art"]
         if dbtype in ("movie", "episode"):
-            details = rpc(f"VideoLibrary.Get{dbtype.title()}Details", **{
-                f"{dbtype}id": self.id, "properties": ["playcount", "resume", "runtime", "file", "title", "art"]})
-            details = details.get(f"{dbtype}details", {})
+            props = ["playcount", "resume", "runtime", "file", "title"] + art
+            if dbtype == "episode":
+                props.append("tvshowid")
+            details = self._details(f"VideoLibrary.Get{dbtype.title()}Details", f"{dbtype}details",
+                                    **{f"{dbtype}id": self.id, "properties": props})
             self.watched = details.get("playcount", 0) > 0
             self.resume = details.get("resume", self.resume)
             self.runtime = details.get("runtime", 0)
             self.title, self.file = details.get("title", ""), details.get("file", "")
+            self.show = details.get("tvshowid")
             self.art = details.get("art", {}).get("poster") or details.get("art", {}).get("thumb", "")
+            return
+        if dbtype == "season":
+            details = self._details("VideoLibrary.GetSeasonDetails", "seasondetails", seasonid=self.id,
+                                    properties=["tvshowid", "season", "showtitle", "episode", "watchedepisodes"] + art)
+            self.show, self.season = details["tvshowid"], details["season"]
+            self.path = f"{show_path(self.show)}{self.season}/"
+            self.title = details.get("showtitle", "")
         else:
-            if dbtype == "season":
-                details = rpc("VideoLibrary.GetSeasonDetails", seasonid=self.id,
-                              properties=["tvshowid", "season", "showtitle", "episode", "watchedepisodes", "art"])
-                details = details.get("seasondetails", {})
-                self.show, self.season = details.get("tvshowid"), details.get("season")
-                self.path = f"videodb://tvshows/titles/{self.show}/{self.season}/"
-                self.title = details.get("showtitle", "")
-            else:
-                details = rpc("VideoLibrary.GetTVShowDetails", tvshowid=self.id,
-                              properties=["episode", "watchedepisodes", "title", "art"])
-                details = details.get("tvshowdetails", {})
-                self.show, self.season = self.id, None
-                self.path = f"videodb://tvshows/titles/{self.id}/"
-                self.title = details.get("title", "")
-            total = details.get("episode", 0)
-            self.watched = total > 0 and details.get("watchedepisodes", 0) >= total
-            self.art = details.get("art", {}).get("poster", "")
+            details = self._details("VideoLibrary.GetTVShowDetails", "tvshowdetails", tvshowid=self.id,
+                                    properties=["episode", "watchedepisodes", "title"] + art)
+            self.show, self.season = self.id, None
+            self.path = show_path(self.id)
+            self.title = details.get("title", "")
+        total = details.get("episode", 0)
+        self.watched = total > 0 and details.get("watchedepisodes", 0) >= total
+        self.art = details.get("art", {}).get("poster", "")
+
+    @staticmethod
+    def _details(method, key, **params):
+        details = rpc(method, **params).get(key)
+        if not details:
+            xbmc.log(f"skin.swift.fusion info.py: {method} {params}: no {key}", xbmc.LOGERROR)
+            raise RpcError(method)
+        return details
 
     # --- favourites: media items by file, shows and seasons by their library folder
     def _favourite_args(self):
@@ -104,12 +132,12 @@ def publish(item):
     else:
         WIN.clearProperty("ResumeMinutes")
         WIN.clearProperty("MinutesLeft")
-    if item.type == "tvshow":
-        WIN.setProperty("ShowPath", item.path)
+    if item.show is not None:
+        WIN.setProperty("ShowPath", show_path(item.show))
     else:
         WIN.clearProperty("ShowPath")
-    WIN.setProperty("Watched", "1" if item.watched else "0")
     WIN.setProperty("Favourite", "1" if item.is_favourite() else "0")
+    WIN.setProperty("Watched", "1" if item.watched else "0")  # last: tests wait for it
 
 
 def refresh_home_rails():
@@ -168,14 +196,19 @@ def open_season(season):
     xbmc.executebuiltin(f"ActivateWindow(Videos,{path}{season}/,return)")
 
 
+ACTIONS = {"load": publish, "watched": toggle_watched, "favourite": toggle_favourite, "menu": menu}
+
+
 def main(argv):
     if len(argv) == 3 and argv[1] == "season" and argv[2].isdigit():
         open_season(argv[2])
         return
-    if len(argv) < 4 or not argv[3].isdigit():
+    if len(argv) < 4 or argv[1] not in ACTIONS or argv[2] not in SUPPORTED or not argv[3].isdigit():
         return
-    item = Item(argv[2], argv[3])
-    {"load": publish, "watched": toggle_watched, "favourite": toggle_favourite, "menu": menu}[argv[1]](item)
+    try:
+        ACTIONS[argv[1]](Item(argv[2], argv[3]))
+    except RpcError:
+        pass  # logged; nothing toggled on a failed lookup
 
 
 if __name__ == "__main__":

@@ -405,3 +405,67 @@ def test_plot_expands(kodi):
     assert kodi.wait_for(f"String.IsEmpty(Window({INFO}).Property(PlotExpanded))", 3)
     kodi.press("Down")
     assert kodi.assert_focus_visible("below plot") in (CAST, RAIL)
+
+
+def test_watched_clears_resume(kodi):
+    """Marking an in-progress movie watched clears its resume point: the primary button turns into
+    Play (it would otherwise resume a watched item) and the restart icon goes. Marking it unwatched
+    again leaves Play - the resume point is gone, as with Kodi's own Mark as watched."""
+    movie = _movie(kodi, 4)
+    restore = Restore(kodi, movie["movieid"])
+    try:
+        kodi.rpc("VideoLibrary.SetMovieDetails", {"movieid": movie["movieid"], "resume": {"position": 600, "total": 3600}})
+        _movie_info(kodi, movie["movieid"])
+        assert kodi.wait_for(f"String.IsEqual(Control.GetLabel({PRIMARY}),Resume at 10 min)", 3)
+        kodi.builtin(f"SetFocus({WATCHED})")
+        assert kodi.wait_for(f"Control.HasFocus({WATCHED})", 3)
+        kodi.press("Select")
+        assert kodi.wait_for(f"String.IsEqual(Window({INFO}).Property(Watched),1)", 5)
+        assert kodi.wait_for(f"String.IsEqual(Control.GetLabel({PRIMARY}),Play)", 3), _label(kodi, f"Control.GetLabel({PRIMARY})")
+        kodi.screenshot("08-watched-clears-resume")  # reviewer: Play, no restart icon, no progress
+        # the restart icon's visibility condition (Control.IsVisible(401) stays stale: Kodi stops
+        # updating a control inside a group that has just been hidden)
+        assert kodi.cond(f"String.IsEmpty(Window({INFO}).Property(ResumeMinutes)) + String.IsEmpty(Window({INFO}).Property(MinutesLeft))")
+        assert _label(kodi, "$VAR[FusionPrimaryTarget]") in ("8", "")  # not resume
+        kodi.press("Select")
+        assert kodi.wait_for(f"String.IsEqual(Window({INFO}).Property(Watched),0)", 5)
+        assert _label(kodi, f"Control.GetLabel({PRIMARY})") == "Play"
+        got = kodi.rpc("VideoLibrary.GetMovieDetails", {"movieid": movie["movieid"], "properties": ["resume", "playcount"]})
+        assert got["moviedetails"]["resume"]["position"] == 0 and got["moviedetails"]["playcount"] == 0
+    finally:
+        kodi.action("back")
+        restore()
+
+
+def test_set_info_has_no_library_buttons(kodi):
+    """Sets (and music videos, files) are not handled by scripts/info.py: no watched, favourite or
+    ⋯ button, whose DBID would otherwise be read as a show's."""
+    sets = kodi.rpc("VideoLibrary.GetMovieSets", {"limits": {"start": 0, "end": 1}}).get("sets") or []
+    if not sets:
+        pytest.skip("no movie sets in this library")
+    view = _open_library(kodi, "videodb://movies/sets/", "sets")
+    _focus_item(kodi, view, "DBID", sets[0]["setid"])
+    kodi.press("Info")
+    assert kodi.wait_for(f"Window.IsActive({INFO}) + String.IsEqual(ListItem.DBType,set)", 8)
+    time.sleep(1)
+    kodi.screenshot("08-set")
+    kodi.assert_focus_visible("set info")  # Kodi focuses the set's movies (list 50)
+    assert _label(kodi, "Control.GetLabel(1051)") == "Movies"  # rail header for a set
+    for cid in (FAVOURITE, WATCHED, MORE):
+        assert not kodi.cond(f"Control.IsVisible({cid})"), cid
+    assert _label(kodi, f"Control.GetLabel({PRIMARY})") == "Browse"
+    assert _label(kodi, f"Window({INFO}).Property(Watched)") == ""
+
+
+def test_home_episode_has_episodes_rail(kodi, library):
+    """An episode opened from a Home plugin rail (no TvShowDBID on the item) still lists its season."""
+    kodi.rpc("GUI.ActivateWindow", {"window": "home"})
+    assert kodi.wait_for("Window.IsActive(home)", 8)
+    assert kodi.wait_for("Integer.IsGreater(Container(5200).NumItems,0)", RAIL_LOAD)
+    kodi.builtin("SetFocus(5200)")
+    assert kodi.wait_for("Control.HasFocus(5200)", 3)
+    kodi.press("Select")
+    assert kodi.wait_for(f"Window.IsActive({INFO}) + String.IsEqual(ListItem.DBType,episode)", 8)
+    assert kodi.wait_for(f"Integer.IsGreater(Container({RAIL}).NumItems,0)", RAIL_LOAD), \
+        kodi.info("ListItem.TvShowDBID", f"Window({INFO}).Property(ShowPath)")
+    assert kodi.cond(f"Control.IsVisible({RAIL + 1})")

@@ -1105,7 +1105,11 @@
 	</include>
 
 	<!-- Kodi's cast list (id 50, filled by the Info dialog) as a rail of round portraits under a
-	     "Cast" header. Hidden while Kodi lists nobody. -->
+	     "Cast" header (header 1051). For a set Kodi lists its movies here instead. Hidden while empty. -->
+	<variable name="FusionCastHeader">
+		<value condition="String.IsEqual(ListItem.DBType,set)">$LOCALIZE[342]</value>
+		<value>$LOCALIZE[206]</value>
+	</variable>
 	<include name="CastRail">
 		<param name="onup"></param>
 		<param name="ondown"></param>
@@ -1114,7 +1118,7 @@
 				<width>1920</width>
 				<height>cast_rail_h</height>
 				<visible>Integer.IsGreater(Container(50).NumItems,0)</visible>
-				<control type="label">
+				<control type="label" id="1051">
 					<left>edge_page</left>
 					<top>0</top>
 					<width>1400</width>
@@ -1122,7 +1126,7 @@
 					<font>section</font>
 					<aligny>center</aligny>
 					<textcolor>text_primary</textcolor>
-					<label>$LOCALIZE[206]</label>
+					<label>$VAR[FusionCastHeader]</label>
 				</control>
 				<control type="list" id="50">
 					<left>rail_list_left</left>
@@ -1165,7 +1169,8 @@
 	</include>
 	<variable name="FusionInfoRailPath">
 		<value condition="String.IsEqual(ListItem.DBType,tvshow)">plugin://script.embuary.helper/?info=getseasons&amp;dbid=$INFO[ListItem.DBID]&amp;reload=$INFO[Window(home).Property(EmbuaryWidgetUpdate)]</value>
-		<value condition="$EXP[fusion_info_episode_rail]">videodb://tvshows/titles/$INFO[ListItem.TvShowDBID]/$INFO[ListItem.Season]/?reload=$INFO[Window(home).Property(EmbuaryWidgetUpdate)]</value>
+		<!-- the show folder from scripts/info.py: plugin episodes (Home rails) carry no TvShowDBID -->
+		<value condition="$EXP[fusion_info_episode_rail] + !String.IsEmpty(Window(12003).Property(ShowPath))">$INFO[Window(12003).Property(ShowPath)]$INFO[ListItem.Season]/?reload=$INFO[Window(home).Property(EmbuaryWidgetUpdate)]</value>
 		<value condition="String.IsEqual(ListItem.DBType,movie)">plugin://script.embuary.helper/?info=getsimilar&amp;dbid=$INFO[ListItem.DBID]&amp;type=movie</value>
 	</variable>
 	<variable name="FusionInfoRailHeader">
@@ -1223,21 +1228,24 @@
 	</variable>
 	<!-- "Resume at 10 min": minutes come from scripts/info.py (Kodi has no resume-time label) -->
 	<variable name="FusionResumeLabel">
-		<value condition="String.IsEmpty(Window(12003).Property(ResumeMinutes))">$LOCALIZE[13404]</value>
 		<value>$LOCALIZE[32020]$INFO[Window(12003).Property(ResumeMinutes), , $LOCALIZE[32012]]</value>
 	</variable>
+	<!-- Resume follows scripts/info.py (ResumeMinutes, cleared once the item is marked watched), not
+	     Kodi's button 9: Kodi keeps 9 enabled with the resume point the dialog opened with. -->
 	<variable name="FusionPrimaryLabel">
-		<value condition="Control.IsEnabled(9)">$VAR[FusionResumeLabel]</value>
+		<value condition="!String.IsEmpty(Window(12003).Property(ResumeMinutes))">$VAR[FusionResumeLabel]</value>
 		<value>$VAR[FusionPlayLabel]</value>
 	</variable>
-	<!-- Kodi's button behind the primary button: 9 resumes, 8 plays from the beginning (shows and
-	     seasons: opens their episodes) -->
+	<!-- Kodi's button behind the primary button: 9 resumes, 8 plays from the beginning (shows,
+	     seasons and sets: opens their items) -->
 	<variable name="FusionPrimaryTarget">
-		<value condition="Control.IsEnabled(9)">9</value>
+		<value condition="!String.IsEmpty(Window(12003).Property(ResumeMinutes))">9</value>
 		<value>8</value>
 	</variable>
+	<!-- the items scripts/info.py handles (watched, favourite, the ⋯ menu): not sets, music videos or files -->
+	<expression name="fusion_info_library_item">!String.IsEmpty(ListItem.DBID) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)]</expression>
 	<variable name="FusionPlayLabel">
-		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)">$LOCALIZE[1024]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,set)">$LOCALIZE[1024]</value>
 		<value>$LOCALIZE[208]</value>
 	</variable>
 	<variable name="FusionPlotChevronColor">

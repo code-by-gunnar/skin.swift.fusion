@@ -83,8 +83,10 @@
 	<constant name="icon_inset">32</constant><!-- glyph left edge inside a button -->
 	<constant name="icon_label_x">84</constant><!-- icon_inset + icon_size + 16: label start after a glyph -->
 	<constant name="progress_row_h">56</constant><!-- under the primary button: "N minutes left" + bar -->
-	<constant name="plot_h">102</constant><!-- 3 body lines of 34 (measured): whole lines only, a textbox draws a cut 4th line -->
-	<constant name="plot_expanded_h">408</constant><!-- 12 body lines: the unfolded plot grows up to this -->
+	<constant name="plot_line_h">34</constant><!-- body (Inter 28) line pitch as Kodi lays it out -->
+	<constant name="plot_descender">6</constant><!-- the last line's descenders hang below its pitch; less than the next line's cap top -->
+	<constant name="plot_h">108</constant><!-- 3 x plot_line_h + plot_descender: three whole lines, no cut glyphs, no 4th line -->
+	<constant name="plot_expanded_h">414</constant><!-- 12 x plot_line_h + plot_descender: the unfolded plot grows up to this -->
 	<constant name="plot_text_w">980</constant><!-- detail_w - 60: room for the chevron -->
 	<constant name="plot_gap">32</constant><!-- above the plot -->
 	<constant name="plot_chevron_x">1064</constant><!-- edge_page + detail_w - chip_h: circle at the right end of the text block -->

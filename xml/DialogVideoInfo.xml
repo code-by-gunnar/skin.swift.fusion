@@ -11,6 +11,7 @@
 	<onload>ClearProperty(MinutesLeft,12003)</onload>
 	<onload>ClearProperty(Watched,12003)</onload>
 	<onload>ClearProperty(Favourite,12003)</onload>
+	<onload>ClearProperty(ShowPath,12003)</onload>
 	<onload>ClearProperty(PlotExpanded,12003)</onload>
 	<onload>RunScript(special://skin/scripts/info.py,load,$INFO[ListItem.DBType],$INFO[ListItem.DBID])</onload>
 	<backgroundcolor>surface_base</backgroundcolor>
@@ -189,7 +190,7 @@
 						<param name="id" value="401" />
 						<param name="icon" value="fusion/icons/rotate-ccw.png" />
 						<param name="action" value="SendClick(12003,8)" />
-						<param name="visible" value="Control.IsEnabled(9)" />
+						<param name="visible" value="!String.IsEmpty(Window(12003).Property(ResumeMinutes))" />
 						<param name="onleft" value="400" />
 						<param name="onright" value="402" />
 						<param name="ondown" value="61" />
@@ -200,7 +201,7 @@
 						<param name="id" value="402" />
 						<param name="icon" value="fusion/icons/bookmark.png" />
 						<param name="action" value="RunScript(special://skin/scripts/info.py,favourite,$INFO[ListItem.DBType],$INFO[ListItem.DBID])" />
-						<param name="visible" value="!String.IsEmpty(ListItem.DBID)" />
+						<param name="visible" value="$EXP[fusion_info_library_item]" />
 						<param name="active" value="$EXP[fusion_info_favourite]" />
 						<param name="onleft" value="401" />
 						<param name="onright" value="11" />
@@ -223,7 +224,7 @@
 						<param name="id" value="403" />
 						<param name="icon" value="fusion/icons/circle-check.png" />
 						<param name="action" value="RunScript(special://skin/scripts/info.py,watched,$INFO[ListItem.DBType],$INFO[ListItem.DBID])" />
-						<param name="visible" value="!String.IsEmpty(ListItem.DBID)" />
+						<param name="visible" value="$EXP[fusion_info_library_item]" />
 						<param name="active" value="$EXP[fusion_info_watched]" />
 						<param name="onleft" value="11" />
 						<param name="onright" value="404" />
@@ -235,6 +236,7 @@
 						<param name="id" value="404" />
 						<param name="icon" value="fusion/icons/ellipsis.png" />
 						<param name="action" value="RunScript(special://skin/scripts/info.py,menu,$INFO[ListItem.DBType],$INFO[ListItem.DBID])" />
+						<param name="visible" value="$EXP[fusion_info_library_item]" />
 						<param name="onleft" value="403" />
 						<param name="ondown" value="61" />
 					</include>
@@ -244,7 +246,7 @@
 				<description>resume progress under the primary button</description>
 				<width>1920</width>
 				<height>progress_row_h</height>
-				<visible>Control.IsEnabled(9) + !String.IsEmpty(Window(12003).Property(MinutesLeft))</visible>
+				<visible>!String.IsEmpty(Window(12003).Property(MinutesLeft))</visible>
 				<control type="label">
 					<left>edge_page</left>
 					<top>12</top>

@@ -164,20 +164,47 @@ def test_show_select_opens_seasons(kodi, select_opens_info):
 
 
 def test_parent_item_skipped_and_back_goes_up(kodi):
-    """Kodi's ".." is a small back button, not the default focus; Back still goes up a level."""
-    _open(kodi, SHOWS, "tvshows")
-    assert kodi.wait_for("Control.HasFocus(51) + !Container(51).ListItem.IsParentFolder", 3)
+    """Kodi's ".." is a small back button, not the default focus; Back still goes up a level.
+    Kodi remembers the last focused item per folder (and keeps Videos in a subfolder of the path it
+    is asked for), so the test starts from the shows list, makes a real item the remembered one,
+    and leaves it that way: repeated runs stay independent."""
+    _shows_root(kodi)
     kodi.press("Select")  # into the show (seasons, or episodes for a flattened one-season show)
     assert kodi.wait_for("Container.Content(seasons) | Container.Content(episodes)", 8)
     view = kodi.assert_focus_visible("in show")
+    kodi.builtin(f"SetFocus({view},1,absolute)")  # forget a ".." an earlier run may have left focused
+    assert kodi.wait_for("!ListItem.IsParentFolder", 3)
+    kodi.press("Back")
+    assert kodi.wait_for("Container.Content(tvshows)", 8)
+    kodi.press("Select")
+    assert kodi.wait_for("Container.Content(seasons) | Container.Content(episodes)", 8)
+    view = kodi.assert_focus_visible("in show again")
     assert kodi.wait_for("!ListItem.IsParentFolder", 3), "opened on the .. item"
     kodi.builtin(f"SetFocus({view},0,absolute)")  # still reachable, and focus stays on it
     assert kodi.wait_for("ListItem.IsParentFolder", 3)
     time.sleep(0.6)
     assert kodi.cond("ListItem.IsParentFolder")
     kodi.screenshot("07-parent-back-button")
+    kodi.builtin(f"SetFocus({view},1,absolute)")  # leave a real item remembered for the next run
+    assert kodi.wait_for("!ListItem.IsParentFolder", 3)
     kodi.press("Back")
     assert kodi.wait_for("Container.Content(tvshows)", 8)
+
+
+def _shows_root(kodi):
+    """The TV shows list with a show focused, even if Videos was left inside a show."""
+    kodi.rpc("GUI.ActivateWindow", {"window": "videos", "parameters": [SHOWS, "return"]})
+    assert kodi.wait_for("Window.IsActive(10025)", 10)
+    for _ in range(3):
+        if kodi.wait_for("Container.Content(tvshows)", 2):
+            break
+        kodi.action("parentdir")
+    assert kodi.wait_for("Container.Content(tvshows)", 5), kodi.info("Container.FolderPath")
+    kodi.builtin("SetFocus(51)")
+    assert kodi.wait_for("Control.HasFocus(51)", 3)
+    if kodi.cond("Container(51).ListItem.IsParentFolder"):
+        kodi.builtin("SetFocus(51,1,absolute)")
+    assert kodi.wait_for("Control.HasFocus(51) + !Container(51).ListItem.IsParentFolder", 3)
 
 
 def test_episode_list_view(kodi):
