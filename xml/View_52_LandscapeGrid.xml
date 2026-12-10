@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Library landscape grid: 3 columns of the Home landscape tiles (LandscapeTile). -->
+	<include name="View_52_LandscapeGrid">
+		<control type="panel" id="52">
+			<left>rail_list_left</left>
+			<top>library_content_top</top>
+			<width>landscape_grid_w</width>
+			<bottom>0</bottom>
+			<viewtype label="$LOCALIZE[32009]">bigwide</viewtype>
+			<orientation>vertical</orientation>
+			<scrolltime tween="cubic" easing="out">240</scrolltime>
+			<preloaditems>2</preloaditems>
+			<onup>9050</onup>
+			<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(episodes)</visible>
+			<include content="LandscapeTile">
+				<param name="list_id" value="52" />
+				<param name="list_h" value="landscape_grid_row_h" />
+			</include>
+		</control>
+	</include>
+</includes>

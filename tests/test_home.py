@@ -188,9 +188,7 @@ TOPBAR = "ControlGroup(9000).HasFocus | Control.HasFocus(9020)"
 
 
 def _assert_focus_visible(kodi, where):
-    cid = int(kodi.info("System.CurrentControlId")["System.CurrentControlId"] or 0)
-    assert cid != 0, f"{where}: nothing focused"
-    assert kodi.cond(f"Control.IsVisible({cid}) + Control.IsEnabled({cid})"), f"{where}: focus on hidden/disabled {cid}"
+    cid = kodi.assert_focus_visible(where)
     if cid in RAILS:
         assert _rail_shown(kodi, cid), f"{where}: focus on empty rail {cid}"
     return cid

@@ -45,6 +45,21 @@
 	<constant name="poster_rail_step">546</constant><!-- poster_rail_h + rail_gap -->
 	<constant name="landscape_rail_rise">-486</constant><!-- -landscape_rail_step (slide end values) -->
 	<constant name="poster_rail_rise">-546</constant><!-- -poster_rail_step -->
+	<!-- Library (MyVideoNav): header like a rail header at rails_top, content where rail tiles start -->
+	<constant name="library_content_top">228</constant><!-- rails_top + rail_tiles_top: item tops (tile_focus_pad above the art) -->
+	<constant name="library_list_top">248</constant><!-- library_content_top + tile_focus_pad: first row of the list views -->
+	<constant name="poster_grid_w">1736</constant><!-- grid_columns x poster_item_w -->
+	<constant name="poster_grid_row_h">452</constant><!-- poster_list_h + 38: with the next row's tile_focus_pad, Swiftly's 58 lattice gap under the caption -->
+	<constant name="landscape_grid_w">1464</constant><!-- 3 x landscape_item_w: 4 would not fit 1920 - 2 x edge_page -->
+	<constant name="landscape_grid_row_h">392</constant><!-- landscape_list_h + 38 -->
+	<constant name="list_w">1760</constant><!-- 1920 - 2 x edge_page -->
+	<constant name="list_row_h">120</constant>
+	<constant name="list_thumb_w">64</constant>
+	<constant name="list_thumb_h">96</constant>
+	<constant name="list_text_left">104</constant><!-- 20 + list_thumb_w + 20 -->
+	<constant name="episode_list_w">1840</constant><!-- 1920 - 2 x rail_list_left -->
+	<constant name="episode_row_h">292</constant><!-- tile_focus_pad + landscape_h + 20 -->
+	<constant name="episode_text_left">528</constant><!-- tile_gap + landscape_w + tile_gap: text column right of the still -->
 	<constant name="tab_pad">28</constant>
 	<constant name="focus_time">140</constant>
 </includes>

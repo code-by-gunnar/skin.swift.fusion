@@ -969,3 +969,33 @@ msgstr ""
 msgctxt "#32007"
 msgid "Live TV"
 msgstr ""
+
+#: /xml/MyVideoNav.xml
+#. Library view name
+msgctxt "#32008"
+msgid "Poster grid"
+msgstr ""
+
+#: /xml/MyVideoNav.xml
+#. Library view name
+msgctxt "#32009"
+msgid "Landscape grid"
+msgstr ""
+
+#: /xml/MyVideoNav.xml
+#. Library header: item count, e.g. "377 items"
+msgctxt "#32010"
+msgid "items"
+msgstr ""
+
+#: /xml/MyVideoNav.xml
+#. Library view with no items
+msgctxt "#32011"
+msgid "Nothing here yet"
+msgstr ""
+
+#: /xml/MyVideoNav.xml
+#. Runtime unit, e.g. "93 min"
+msgctxt "#32012"
+msgid "min"
+msgstr ""

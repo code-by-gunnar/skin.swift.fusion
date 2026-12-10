@@ -6,3 +6,8 @@ DialogBusy.xml
 Home.xml
 Custom_1120_More.xml
 DialogButtonMenu.xml
+MyVideoNav.xml
+View_50_RowList.xml
+View_51_PosterGrid.xml
+View_52_LandscapeGrid.xml
+View_53_EpisodeList.xml

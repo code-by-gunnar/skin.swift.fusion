@@ -21,6 +21,10 @@
 	<include file="View_500_Wall.xml" />
 	<include file="View_501_Banner.xml" />
 	<include file="View_502_FanArt.xml" />
+	<include file="View_50_RowList.xml" />
+	<include file="View_51_PosterGrid.xml" />
+	<include file="View_52_LandscapeGrid.xml" />
+	<include file="View_53_EpisodeList.xml" />
 	<include file="Variables.xml" />
 	<constant name="DepthDialog">0.50</constant>
 	<constant name="DepthDialog+">0.52</constant>

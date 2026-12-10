@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Library list: the fallback view, offered for every content type (folders, files, genres...).
+	     Rows: thumb, title, "year · runtime" (or Kodi's label2), watched check. White fill on focus.
+	     Other windows keep Estuary's View_50_List; only MyVideoNav uses this one. -->
+	<include name="View_50_RowList">
+		<control type="list" id="50">
+			<left>edge_page</left>
+			<top>library_list_top</top>
+			<width>list_w</width>
+			<bottom>0</bottom>
+			<viewtype label="$LOCALIZE[535]">biglist</viewtype>
+			<scrolltime tween="cubic" easing="out">200</scrolltime>
+			<preloaditems>2</preloaditems>
+			<onup>9050</onup>
+			<itemlayout width="list_w" height="list_row_h">
+				<include content="FusionListRow">
+					<param name="focused" value="false" />
+					<param name="title_color" value="text_primary" />
+					<param name="sub_color" value="text_secondary" />
+					<param name="check_color" value="accent" />
+				</include>
+			</itemlayout>
+			<focusedlayout width="list_w" height="list_row_h">
+				<control type="image">
+					<left>0</left>
+					<top>4</top>
+					<right>0</right>
+					<bottom>4</bottom>
+					<texture border="16" colordiffuse="focus_fill">fusion/rr16.png</texture>
+					<visible>Control.HasFocus(50)</visible>
+				</control>
+				<include content="FusionListRow">
+					<param name="focused" value="Control.HasFocus(50)" />
+					<param name="title_color" value="$VAR[FusionListTitleFocusColor]" />
+					<param name="sub_color" value="$VAR[FusionListSubFocusColor]" />
+					<param name="check_color" value="$VAR[FusionListCheckFocusColor]" />
+				</include>
+			</focusedlayout>
+		</control>
+	</include>
+
+	<variable name="FusionListTitleFocusColor">
+		<value condition="Control.HasFocus(50)">text_on_focus</value>
+		<value>text_primary</value>
+	</variable>
+	<variable name="FusionListSubFocusColor">
+		<value condition="Control.HasFocus(50)">text_on_focus</value>
+		<value>text_secondary</value>
+	</variable>
+	<variable name="FusionListCheckFocusColor">
+		<value condition="Control.HasFocus(50)">text_on_focus</value>
+		<value>accent</value>
+	</variable>
+
+	<!-- One list row's content (the focus fill is drawn by the focused layout). -->
+	<include name="FusionListRow">
+		<definition>
+			<control type="group">
+				<left>20</left>
+				<top>12</top>
+				<width>list_thumb_w</width>
+				<height>list_thumb_h</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>list_thumb_w</width>
+					<height>list_thumb_h</height>
+					<texture border="14" colordiffuse="surface_control">fusion/rr14.png</texture>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>list_thumb_w</width>
+					<height>list_thumb_h</height>
+					<aspectratio>keep</aspectratio>
+					<fadetime>120</fadetime>
+					<texture background="true">$VAR[FusionListArt]</texture>
+				</control>
+				<include content="ProgressBar">
+					<param name="left" value="6" />
+					<param name="right" value="6" />
+					<param name="bottom" value="6" />
+				</include>
+			</control>
+			<control type="label">
+				<left>list_text_left</left>
+				<top>0</top>
+				<right>row_inset_plain</right>
+				<height>list_row_h</height>
+				<font>list_title</font>
+				<aligny>center</aligny>
+				<scroll>$PARAM[focused]</scroll>
+				<textcolor>$PARAM[title_color]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>!$EXP[fusion_has_subline]</visible>
+			</control>
+			<control type="label">
+				<left>list_text_left</left>
+				<top>20</top>
+				<right>row_inset_plain</right>
+				<height>caption_line</height>
+				<font>list_title</font>
+				<aligny>center</aligny>
+				<scroll>$PARAM[focused]</scroll>
+				<textcolor>$PARAM[title_color]</textcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>$EXP[fusion_has_subline]</visible>
+			</control>
+			<control type="label">
+				<left>list_text_left</left>
+				<top>62</top>
+				<right>row_inset_plain</right>
+				<height>subline_h</height>
+				<font>caption</font>
+				<aligny>center</aligny>
+				<textcolor>$PARAM[sub_color]</textcolor>
+				<label>$VAR[FusionListSubline]</label>
+				<visible>$EXP[fusion_has_subline]</visible>
+			</control>
+			<include content="WatchedCheck">
+				<param name="color" value="$PARAM[check_color]" />
+				<param name="top" value="40" />
+			</include>
+		</definition>
+	</include>
+</includes>

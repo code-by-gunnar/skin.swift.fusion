@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Library poster grid: 7 columns of poster tiles (Swiftly gridColumns), left-aligned at edge_page.
+	     The tiles are the Home rail tiles (PosterTile); only the row pitch is the grid's own. -->
+	<include name="View_51_PosterGrid">
+		<control type="panel" id="51">
+			<left>rail_list_left</left>
+			<top>library_content_top</top>
+			<width>poster_grid_w</width>
+			<bottom>0</bottom>
+			<viewtype label="$LOCALIZE[32008]">bigicon</viewtype>
+			<orientation>vertical</orientation>
+			<scrolltime tween="cubic" easing="out">240</scrolltime>
+			<preloaditems>2</preloaditems>
+			<onup>9050</onup>
+			<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(seasons)</visible>
+			<include content="PosterTile">
+				<param name="list_id" value="51" />
+				<param name="list_h" value="poster_grid_row_h" />
+			</include>
+		</control>
+	</include>
+</includes>

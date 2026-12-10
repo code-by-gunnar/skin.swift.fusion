@@ -73,6 +73,14 @@ def press(*keys: str, wait: float = 0.4):
         time.sleep(wait)
 
 
+def assert_focus_visible(where: str) -> int:
+    """Something is focused, and it is visible and enabled; returns its id."""
+    cid = int(info("System.CurrentControlId")["System.CurrentControlId"] or 0)
+    assert cid != 0, f"{where}: nothing focused"
+    assert cond(f"Control.IsVisible({cid}) + Control.IsEnabled({cid})"), f"{where}: focus on hidden/disabled {cid}"
+    return cid
+
+
 def wait_for(expr: str, timeout: float = 5) -> bool:
     end = time.time() + timeout
     while True:

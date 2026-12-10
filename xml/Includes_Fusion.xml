@@ -577,11 +577,77 @@
 		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
 		<value>$INFO[ListItem.Art(thumb)]</value>
 	</variable>
+	<!-- Library items without a poster get no art (the tile shows its title card): their thumb is
+	     often a frame grab, which does not belong in a poster. Folders and files keep their thumb. -->
 	<variable name="FusionPosterArt">
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
-		<value>$INFO[ListItem.Art(thumb)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
+		<value condition="String.IsEmpty(ListItem.DBType)">$INFO[ListItem.Art(thumb)]</value>
 	</variable>
+
+	<!-- ============ Library (MyVideoNav) ============ -->
+
+	<!-- Header title: the section name at a library root, the show (and season) inside a show,
+	     else the folder name (a genre, a year, a source...). -->
+	<variable name="FusionLibraryTitle">
+		<value condition="String.IsEqual(Container.FolderPath,videodb://movies/titles/)">$LOCALIZE[342]</value>
+		<value condition="String.IsEqual(Container.FolderPath,videodb://tvshows/titles/)">$LOCALIZE[20343]</value>
+		<value condition="String.IsEqual(Container.FolderPath,videodb://musicvideos/titles/)">$LOCALIZE[20389]</value>
+		<value condition="Container.Content(episodes) + !String.IsEmpty(Container.ShowTitle) + !String.IsEqual(Container.FolderName,Container.ShowTitle)">$INFO[Container.ShowTitle]$INFO[Container.FolderName, · ]</value>
+		<value condition="Container.Content(seasons) | Container.Content(episodes)">$INFO[Container.ShowTitle]</value>
+		<value>$INFO[Container.FolderName]</value>
+	</variable>
+	<!-- List rows: the poster where there is one, else Kodi's icon (folder, genre, file...). -->
+	<variable name="FusionListArt">
+		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
+		<value>$INFO[ListItem.Icon]</value>
+	</variable>
+	<!-- List rows: "year · runtime" for movies, the episode code for episodes, else Kodi's label2. -->
+	<variable name="FusionListSubline">
+		<value condition="String.IsEqual(ListItem.DBType,movie)">$INFO[ListItem.Year]$INFO[ListItem.Duration(mins), · , $LOCALIZE[32012]]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$INFO[ListItem.Genre, · ]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[20360]]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[FusionEpisodeCode]$INFO[ListItem.Duration(mins), · , $LOCALIZE[32012]]</value>
+		<value>$INFO[ListItem.Label2]</value>
+	</variable>
+	<expression name="fusion_has_subline">!ListItem.IsParentFolder + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode) | !String.IsEmpty(ListItem.Label2)]</expression>
+
+	<!-- Watched check at the right end of a library row. -->
+	<include name="WatchedCheck">
+		<param name="color">accent</param>
+		<param name="top">0</param>
+		<definition>
+			<control type="image">
+				<right>28</right>
+				<top>$PARAM[top]</top>
+				<width>40</width>
+				<height>40</height>
+				<texture colordiffuse="$PARAM[color]">fusion/icons/circle-check.png</texture>
+				<visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Pill button on the library header line (Kodi's view / sort buttons). -->
+	<include name="HeaderChip">
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<width>auto</width>
+				<height>chip_h</height>
+				<label />
+				<font>caption</font>
+				<textoffsetx>tab_pad</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<textcolor>text_secondary</textcolor>
+				<focusedcolor>text_on_focus</focusedcolor>
+				<texturefocus border="28" colordiffuse="focus_fill">fusion/pill.png</texturefocus>
+				<texturenofocus border="28" colordiffuse="surface_control">fusion/pill.png</texturenofocus>
+			</control>
+		</definition>
+	</include>
 
 	<!-- Fanart of the focused Home tile (optional backdrop, Skin.HasSetting(home_backdrop)). -->
 	<variable name="HomeBackdropArt">
@@ -606,15 +672,15 @@
 					<height>$PARAM[h]</height>
 					<texture border="24" colordiffuse="surface_control">fusion/rr24.png</texture>
 				</control>
-				<control type="label">
+				<!-- textbox, not label: labels in list layouts never wrap, a long title would be one cut line -->
+				<control type="textbox">
 					<left>20</left>
-					<top>0</top>
+					<top>20</top>
 					<width>$PARAM[label_w]</width>
-					<height>$PARAM[h]</height>
+					<bottom>20</bottom>
 					<font>caption</font>
 					<align>center</align>
 					<aligny>center</aligny>
-					<wrapmultiline>true</wrapmultiline>
 					<textcolor>text_tertiary</textcolor>
 					<label>$VAR[FusionTileTitle]</label>
 				</control>
@@ -733,13 +799,15 @@
 		</definition>
 	</include>
 
-	<!-- Landscape tile 448x252, zoom 1.06, title + "S1 · E3". Caption at landscape_caption_top. -->
+	<!-- Landscape tile 448x252, zoom 1.06, title + "S1 · E3". Caption at landscape_caption_top.
+	     list_h: item height (a grid passes its row pitch). -->
 	<include name="LandscapeTile">
+		<param name="list_h">landscape_list_h</param>
 		<definition>
 			<include content="TileLayouts">
 				<param name="list_id" value="$PARAM[list_id]" />
 				<param name="item_w" value="landscape_item_w" />
-				<param name="list_h" value="landscape_list_h" />
+				<param name="list_h" value="$PARAM[list_h]" />
 				<param name="w" value="landscape_w" />
 				<param name="h" value="landscape_h" />
 				<param name="label_w" value="landscape_label_w" />
@@ -755,13 +823,14 @@
 		</definition>
 	</include>
 
-	<!-- Poster tile 208x312, zoom 1.1, title + year. Caption at poster_caption_top. -->
+	<!-- Poster tile 208x312, zoom 1.1, title + year. Caption at poster_caption_top. list_h as above. -->
 	<include name="PosterTile">
+		<param name="list_h">poster_list_h</param>
 		<definition>
 			<include content="TileLayouts">
 				<param name="list_id" value="$PARAM[list_id]" />
 				<param name="item_w" value="poster_item_w" />
-				<param name="list_h" value="poster_list_h" />
+				<param name="list_h" value="$PARAM[list_h]" />
 				<param name="w" value="poster_w" />
 				<param name="h" value="poster_h" />
 				<param name="label_w" value="poster_label_w" />
