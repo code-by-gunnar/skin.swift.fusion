@@ -12,6 +12,7 @@
 
 ## Global Constraints
 
+- **Owner rule:** keep Kodi's standard TV behaviour. Restyle, but don't invent or add functionality that breaks from how Kodi on a TV behaves (e.g. context menus have no Cancel button; use Kodi's own dialogs and flows).
 - Everything in the original plan's Global Constraints (`docs/superpowers/plans/2026-12-10-swift-fusion-skin.md`) still binds, with these corrections: More = window 1120, Search = window 1121; `myvideos.selectaction` = 3 on this Mac (owner-approved).
 - Inspiration only: Arctic Fuse screenshots (`~/git_repo/kodi-arctic-fuse/*.jpeg`) and Embuary's view layouts are references; copy no code, art or text from either.
 - Leftover test watch-state on the Mac is wanted by the owner — tests may seed/restore their own items but must not clear the existing in-progress/watched items (The Last Temptation of Becky, Whalefall, Shōgun 1x01, Silo 1x01, two watched episodes).
