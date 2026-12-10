@@ -24,7 +24,10 @@ def test_settings_button_column_uses_button_h():
 def test_category_buttons_use_inherited_focus_states():
     text = (XML / "DialogAddonSettings.xml").read_text()
     cat = _control(text, '<control type="button" id="10">')
-    assert 'colordiffuse="surface_focus"' in cat and "<texturefocus" in cat
+    assert "fusion/category_selected.png" in cat and "<texturefocus" in cat
+    assert "<textcolor>text_secondary</textcolor>" in cat
+    for name in ("DialogAddonSettings", "DialogSettings"):
+        assert "<include>DialogBackdrop</include>" in (XML / f"{name}.xml").read_text()
     assert "<focusedcolor>text_primary</focusedcolor>" in cat  # never dark text on the selected row
     assert "<selectedcolor>text_primary</selectedcolor>" in cat
     assert "<height>row_h</height>" in cat

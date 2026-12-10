@@ -92,6 +92,12 @@ def build() -> dict[Path, bytes]:
     # next skin unload logs "Having to cleanup texture". A file of its own (an rr16 copy) keeps that
     # Kodi warning, which tools/kodi.py ignores, from masking a real leak of rr16.
     files[OUT / "menu_focus.png"] = rounded(64, 64, 16)
+    # selected category row: translucent surface_focus fill plus a short accent bar on the left edge
+    # (x 6-10 sits in the unscaled left border, y 16-48 in the stretched middle band of border=16)
+    sel = rounded(64, 64, 16)
+    sel.putalpha(sel.getchannel("A").point(lambda a: round(a * 0x1F / 255)))
+    ImageDraw.Draw(sel).rectangle((6, 16, 9, 47), fill=token("accent") + (255,))
+    files[OUT / "category_selected.png"] = sel
     files[OUT / "pill.png"] = rounded(112, 56, 28)
     files[OUT / "circle.png"] = rounded(128, 128, 64)
     # keyboard/numeric keys: Estuary's roundbutton-fo geometry (80 px circle centred in 120), so the

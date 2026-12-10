@@ -3,8 +3,9 @@
 	<defaultcontrol>5</defaultcontrol>
 	<include>Animation_DialogPopupOpenClose</include>
 	<controls>
+		<include>DialogBackdrop</include>
 		<control type="group">
-			<top>105</top>
+			<top>140</top>
 			<centerleft>50%</centerleft>
 			<width>1520</width>
 			<include>Animation_DialogPopupVisible</include>
