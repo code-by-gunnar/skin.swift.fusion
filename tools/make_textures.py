@@ -24,7 +24,7 @@ ICONS = ["play", "pause", "rotate-ccw", "rotate-cw", "skip-forward", "skip-back"
          "chevron-down", "headphones", "puzzle", "image", "tv", "cloud-sun", "folder", "arrow-left",
          # player OSD
          "square", "rewind", "fast-forward", "info", "house", "list-video", "calendar-days", "circle-dot", "text",
-         "glasses"]
+         "glasses", "check"]
 # Kodi weather code (FanartCode 0-47, "na") -> Lucide glyph: the skin's built-in weather icon pack
 WEATHER = {
     "0": "tornado", "1": "cloud-rain-wind", "2": "cloud-rain-wind", "3": "cloud-lightning", "4": "cloud-lightning",
@@ -113,6 +113,7 @@ def build() -> dict[Path, bytes]:
     ImageDraw.Draw(sel).rectangle((6, 16, 9, 47), fill=token("accent") + (255,))
     files[OUT / "category_selected.png"] = sel
     files[OUT / "pill.png"] = rounded(112, 56, 28)
+    files[OUT / "badge_pill.png"] = rounded(72, 36, 18)  # unwatched-count badge: exactly badge_size high, stretched sideways only (border="18,0,18,0")
     files[OUT / "circle.png"] = rounded(128, 128, 64)
     # keyboard/numeric keys: Estuary's roundbutton-fo geometry (80 px circle centred in 120), so the
     # focus circle of a key in a tight grid (negative itemgap) does not overlap its neighbours

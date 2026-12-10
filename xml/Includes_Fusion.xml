@@ -663,25 +663,105 @@
 	<!-- List rows: "year · runtime" for movies, the episode code for episodes, else Kodi's label2. -->
 	<variable name="FusionListSubline">
 		<value condition="String.IsEqual(ListItem.DBType,movie)">$INFO[ListItem.Year]$INFO[ListItem.Duration(mins), · , $LOCALIZE[32012]]</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$INFO[ListItem.Genre, · ]</value>
-		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[20360]]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$INFO[ListItem.Property(TotalEpisodes), · , $LOCALIZE[20453]]$VAR[FusionUnwatchedCount]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[20453]]$VAR[FusionUnwatchedCount]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[FusionEpisodeCode]$INFO[ListItem.Duration(mins), · , $LOCALIZE[32012]]</value>
 		<value>$INFO[ListItem.Label2]</value>
 	</variable>
 	<expression name="fusion_has_subline">!ListItem.IsParentFolder + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode) | !String.IsEmpty(ListItem.Label2)]</expression>
 
-	<!-- Watched check at the right end of a library row. -->
-	<include name="WatchedCheck">
-		<param name="color">accent</param>
+	<!-- Watched state, Embuary/Eminence style: an accent check on a watched movie, episode, season or
+	     show; a show or season with unwatched episodes shows their count in an accent pill instead.
+	     Top-right corner of tiles (TileCard), right end of library rows. -->
+	<expression name="fusion_item_is_show">String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)</expression>
+	<expression name="fusion_item_unwatched_count">$EXP[fusion_item_is_show] + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0)</expression>
+	<expression name="fusion_item_watched">!ListItem.IsParentFolder + !$EXP[fusion_item_unwatched_count] + [Integer.IsGreater(ListItem.PlayCount,0) | [$EXP[fusion_item_is_show] + Integer.IsGreater(ListItem.Property(TotalEpisodes),0) + String.IsEqual(ListItem.Property(WatchedEpisodes),ListItem.Property(TotalEpisodes))]]</expression>
+	<!-- " · 5 unwatched" after a show's or season's episode count, only when some are unwatched -->
+	<variable name="FusionUnwatchedCount">
+		<value condition="Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0)">$INFO[ListItem.Property(UnWatchedEpisodes), · , $LOCALIZE[32045]]</value>
+	</variable>
+	<include name="FusionStatusBadge">
+		<param name="right">0</param>
 		<param name="top">0</param>
 		<definition>
-			<control type="image">
-				<right>check_inset</right>
+			<control type="group">
+				<right>$PARAM[right]</right>
 				<top>$PARAM[top]</top>
-				<width>check_size</width>
-				<height>check_size</height>
-				<texture colordiffuse="$PARAM[color]">fusion/icons/circle-check.png</texture>
-				<visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+				<width>badge_pill_w3</width>
+				<height>badge_size</height>
+				<control type="group">
+					<visible>$EXP[fusion_item_watched]</visible>
+					<control type="image">
+						<right>0</right>
+						<width>badge_size</width>
+						<height>badge_size</height>
+						<texture colordiffuse="accent">fusion/circle.png</texture>
+					</control>
+					<control type="image">
+						<right>8</right>
+						<top>8</top>
+						<width>20</width>
+						<height>20</height>
+						<texture colordiffuse="text_on_focus">fusion/icons/check.png</texture>
+					</control>
+				</control>
+				<control type="group">
+					<visible>$EXP[fusion_item_unwatched_count]</visible>
+					<control type="image">
+						<right>0</right>
+						<width>badge_size</width>
+						<height>badge_size</height>
+						<texture colordiffuse="accent">fusion/circle.png</texture>
+						<visible>!Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),9)</visible>
+					</control>
+					<control type="image">
+						<right>0</right>
+						<width>badge_pill_w2</width>
+						<height>badge_size</height>
+						<texture border="18,0,18,0" colordiffuse="accent">fusion/badge_pill.png</texture>
+						<visible>Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),9) + !Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),99)</visible>
+					</control>
+					<control type="image">
+						<right>0</right>
+						<width>badge_pill_w3</width>
+						<height>badge_size</height>
+						<texture border="18,0,18,0" colordiffuse="accent">fusion/badge_pill.png</texture>
+						<visible>Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),99)</visible>
+					</control>
+					<control type="label">
+						<right>0</right>
+						<width>badge_size</width>
+						<height>badge_size</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>small</font>
+						<textcolor>text_on_focus</textcolor>
+						<label>$INFO[ListItem.Property(UnWatchedEpisodes)]</label>
+						<visible>!Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),9)</visible>
+					</control>
+					<control type="label">
+						<right>0</right>
+						<width>badge_pill_w2</width>
+						<height>badge_size</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>small</font>
+						<textcolor>text_on_focus</textcolor>
+						<label>$INFO[ListItem.Property(UnWatchedEpisodes)]</label>
+						<visible>Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),9) + !Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),99)</visible>
+					</control>
+					<control type="label">
+						<right>0</right>
+						<width>badge_pill_w3</width>
+						<height>badge_size</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>small</font>
+						<textcolor>text_on_focus</textcolor>
+						<label>$INFO[ListItem.Property(UnWatchedEpisodes)]</label>
+						<visible>Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),99)</visible>
+					</control>
+				</control>
 			</control>
 		</definition>
 	</include>
@@ -828,9 +908,6 @@
 						<label>$VAR[FusionViewPlot]</label>
 					</control>
 				</control>
-				<include content="WatchedCheck">
-					<param name="top" value="36" />
-				</include>
 			</control>
 		</definition>
 	</include>
@@ -1019,6 +1096,10 @@
 					<param name="left" value="16" />
 					<param name="right" value="16" />
 					<param name="bottom" value="14" />
+				</include>
+				<include content="FusionStatusBadge">
+					<param name="right" value="badge_inset" />
+					<param name="top" value="badge_inset" />
 				</include>
 			</control>
 		</definition>
@@ -1439,8 +1520,8 @@
 	</variable>
 	<!-- "2012 · 12 min · Science Fiction" -->
 	<variable name="FusionInfoMeta">
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$INFO[ListItem.Genre, · ]$INFO[ListItem.Property(TotalSeasons), · , $LOCALIZE[33054]]</value>
-		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[20360]]$INFO[ListItem.Year, · ]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$INFO[ListItem.Genre, · ]$INFO[ListItem.Property(TotalSeasons), · , $LOCALIZE[33054]]$INFO[ListItem.Property(TotalEpisodes), · , $LOCALIZE[20453]]$VAR[FusionUnwatchedCount]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[20453]]$VAR[FusionUnwatchedCount]$INFO[ListItem.Year, · ]</value>
 		<value>$INFO[ListItem.Year]$INFO[ListItem.Duration(mins), · , $LOCALIZE[32012]]$INFO[ListItem.Genre, · ]</value>
 	</variable>
 	<variable name="FusionResolution">

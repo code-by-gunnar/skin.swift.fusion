@@ -1066,6 +1066,11 @@ msgctxt "#32044"
 msgid "Choose weather icon pack"
 msgstr ""
 
+#. Shows and seasons: "5 unwatched" (the number comes first)
+msgctxt "#32045"
+msgid "unwatched"
+msgstr ""
+
 #. Library view name (MyVideoNav.xml): list rows with artwork, details and plot
 msgctxt "#32050"
 msgid "Big list"

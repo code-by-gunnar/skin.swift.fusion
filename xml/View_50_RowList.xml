@@ -18,7 +18,6 @@
 					<param name="focused" value="false" />
 					<param name="title_color" value="text_primary" />
 					<param name="sub_color" value="text_secondary" />
-					<param name="check_color" value="accent" />
 				</include>
 			</itemlayout>
 			<focusedlayout width="list_w" height="list_row_h">
@@ -34,7 +33,6 @@
 					<param name="focused" value="Control.HasFocus(50)" />
 					<param name="title_color" value="$VAR[FusionListTitleFocusColor]" />
 					<param name="sub_color" value="$VAR[FusionListSubFocusColor]" />
-					<param name="check_color" value="$VAR[FusionListCheckFocusColor]" />
 				</include>
 			</focusedlayout>
 		</control>
@@ -47,10 +45,6 @@
 	<variable name="FusionListSubFocusColor">
 		<value condition="Control.HasFocus(50)">text_on_focus</value>
 		<value>text_secondary</value>
-	</variable>
-	<variable name="FusionListCheckFocusColor">
-		<value condition="Control.HasFocus(50)">text_on_focus</value>
-		<value>accent</value>
 	</variable>
 
 	<!-- One list row's content (the focus fill is drawn by the focused layout). -->
@@ -118,9 +112,9 @@
 				<label>$VAR[FusionListSubline]</label>
 				<visible>$EXP[fusion_has_subline]</visible>
 			</control>
-			<include content="WatchedCheck">
-				<param name="color" value="$PARAM[check_color]" />
-				<param name="top" value="40" />
+			<include content="FusionStatusBadge">
+				<param name="right" value="check_inset" />
+				<param name="top" value="42" />
 			</include>
 		</definition>
 	</include>

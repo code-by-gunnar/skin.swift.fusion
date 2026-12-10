@@ -226,3 +226,15 @@ def test_sets_view(kodi):
         time.sleep(1.5)
         kodi.screenshot("p6-view-57-set-movies")
     assert kodi.log_errors_since(mark) == []
+
+
+def test_status_badge_on_tiles_and_rows():
+    """Every tile (TileCard) and library list row carries the watched / unwatched-count badge."""
+    fusion = (ROOT / "xml" / "Includes_Fusion.xml").read_text()
+    card = fusion[fusion.index('<include name="TileCard">'):]
+    card = card[:card.index("</include>\n\n")]
+    assert '<include content="FusionStatusBadge">' in card
+    assert '<include content="FusionStatusBadge">' in (ROOT / "xml" / "View_50_RowList.xml").read_text()
+    badge = fusion[fusion.index('<include name="FusionStatusBadge">'):]
+    assert "$EXP[fusion_item_watched]" in badge and "$EXP[fusion_item_unwatched_count]" in badge
+    assert "UnWatchedEpisodes" in fusion

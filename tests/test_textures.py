@@ -58,3 +58,8 @@ def test_weather_icons_cover_every_kodi_code():
         assert im.size == (128, 128)
         assert im.getpixel((0, 0))[3] == 0
         assert im.getchannel("A").getextrema()[1] == 255
+
+
+def test_badge_pill_is_badge_high():
+    # the unwatched-count pill stretches sideways only, so its height must equal badge_size (36)
+    assert Image.open(FUSION / "badge_pill.png").size == (72, 36)
