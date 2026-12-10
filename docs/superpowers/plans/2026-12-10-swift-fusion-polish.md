@@ -28,7 +28,7 @@
 
 ---
 
-### P1: Finish the inherited-window sweep (original Task 11)
+### Task 1: Finish the inherited-window sweep (original Task 11)
 
 **Files:** whatever the original Task 11 brief and its carry-over list name; starting point is commit `9f6ca9e` (partial, unreviewed).
 **Interfaces:** Consumes everything; produces `tests/test_inherited.py`, `tests/test_focus_walk.py`, `tests/windows.txt` complete and green.
@@ -38,7 +38,7 @@
 - [ ] **Step 3:** Full suite twice in a row → all pass both times; lint clean.
 - [ ] **Step 4:** Commit "fix: inherited windows follow Swiftly styles"; push.
 
-### P2: Add-on settings and weather window (Addendum items 2, 9)
+### Task 2: Add-on settings and weather window (Addendum items 2, 9)
 
 **Files:** Modify `xml/DialogAddonSettings.xml`, `xml/DialogSettings.xml` (and their shared Estuary includes), `xml/MyWeather.xml`; Test `tests/test_addon_dialogs.py`.
 **Interfaces:** Consumes SecondaryButton/PrimaryButton sizes (`button_h`), DialogPanel, inherited row focus (`surface_focus`).
@@ -49,7 +49,7 @@
 - [ ] **Step 4:** Tests pass; screenshots `p2-gismeteo-settings.png`, `p2-weather-focus.png` reviewed vs owner's screenshot.
 - [ ] **Step 5:** Commit; push.
 
-### P3: Detail page backdrop and centred ⋯ menu (Addendum items 1, 7)
+### Task 3: Detail page backdrop and centred ⋯ menu (Addendum items 1, 7)
 
 **Files:** Modify `xml/DialogVideoInfo.xml`, `xml/Includes_Fusion.xml` (hero include), `xml/Constants.xml` (`hero_art_w`, `hero_art_h`), `scripts/info.py` (menu position) or `xml/DialogContextMenu.xml`; Test `tests/test_info.py`.
 
@@ -59,7 +59,7 @@
 - [ ] **Step 4:** Tests pass; screenshots for a wide and a tall fanart movie (`p3-backdrop-a.png`, `p3-backdrop-b.png`), `p3-more-menu.png`; compare with Arctic Fuse `Cnjbn1f.jpeg` and Swiftly detail.
 - [ ] **Step 5:** Commit; push.
 
-### P4: Top-bar weather and centred search (Addendum items 3, 5)
+### Task 4: Top-bar weather and centred search (Addendum items 3, 5)
 
 **Files:** Modify `xml/Includes_Fusion.xml` (FusionTopBar), `xml/Custom_1121_Search.xml`, `xml/Constants.xml`; Test `tests/test_home.py`, `tests/test_search.py`.
 
@@ -69,7 +69,7 @@
 - [ ] **Step 4:** Tests pass; screenshots `p4-topbar-weather.png`, `p4-topbar-noweather.png`, `p4-search-centred.png`.
 - [ ] **Step 5:** Commit; push.
 
-### P5: Landscape grid 4-up and episode-list back item (Addendum items 6, 8)
+### Task 5: Landscape grid 4-up and episode-list back item (Addendum items 6, 8)
 
 **Files:** Modify `xml/View_52_LandscapeGrid.xml`, `xml/View_53_EpisodeList.xml`, `xml/Includes_Fusion.xml` (ParentFolderButton use), `xml/Constants.xml` (`grid_landscape_w` = 410, `grid_landscape_h` = 231); Test `tests/test_library.py`.
 
@@ -79,7 +79,7 @@
 - [ ] **Step 4:** Tests pass; screenshots `p5-landscape-4up.png`, `p5-episode-list.png`.
 - [ ] **Step 5:** Commit; push.
 
-### P6: Embuary-style views (Addendum item 4)
+### Task 6: Embuary-style views (Addendum item 4)
 
 **Files:** Create `xml/View_54_PosterList.xml`, `xml/View_55_BigPosterWall.xml`, `xml/View_56_InfoWall.xml`, `xml/View_57_BannerList.xml`; Modify `xml/MyVideoNav.xml` (`<views>` + includes), `xml/Includes_Fusion.xml` (shared detail panel include `FocusedItemDetails` used by 54 and 56), `xml/Constants.xml`, `tools/bespoke.txt`; Test `tests/test_views.py`.
 **Interfaces:** View ids 54–57 (viewtype names unique, not `list`); allowed content: 54 movies/tvshows/sets/seasons, 55 movies/tvshows/sets, 56 movies/tvshows/sets, 57 tvshows only (and only when banners exist — `!String.IsEmpty(Container.ListItem.Art(banner))` on the first item is not reliable, so allow for tvshows and fall back per item to a landscape/title tile when an item has no banner).
@@ -90,7 +90,7 @@
 - [ ] **Step 4:** Tests pass; screenshots `p6-view-54.png` … `p6-view-57.png` and a missing-art one; compare with Arctic Fuse `Cnjbn1f.jpeg` for 56.
 - [ ] **Step 5:** Commit; push.
 
-### P7: Packaging (original Task 12)
+### Task 7: Packaging (original Task 12)
 
 As original plan Task 12, plus: include `scripts/`; exclude `tests/`, `tools/`, `docs/`, `screenshots/`, `.superpowers/`, `xml/Custom_1199_LogProbe.xml`, `requirements-dev.txt`; Shield install notes say "Settings → Media → Videos → Default select action = Show information" is offered by the skin on first launch.
 
@@ -99,6 +99,6 @@ As original plan Task 12, plus: include `scripts/`; exclude `tests/`, `tools/`, 
 - [ ] **Step 3:** Tests pass; install the zip on this Mac via Kodi's install-from-zip (or document the manual step), run the suite against the installed copy; restore the symlink.
 - [ ] **Step 4:** Commit; push; hand over the zip path and Shield steps.
 
-### P8: Fusion logo (Addendum item 11) — deferred
+### Task 8: Fusion logo (Addendum item 11) — deferred
 
 Not planned here: needs the owner's direction first. Raised after P7.
