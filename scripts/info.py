@@ -177,7 +177,11 @@ def menu(item):
         entries.append((word(13511), "SendClick(12003,10)"))
     if cond("Control.IsEnabled(6)"):
         entries.append((word(184), "SendClick(12003,6)"))
-    choice = xbmcgui.Dialog().select(xbmc.getInfoLabel("ListItem.Title") or xbmc.getInfoLabel("ListItem.Label"), [label for label, _ in entries])
+    # Kodi centres its context menu on the focused control: park focus on the invisible centre anchor
+    xbmc.executebuiltin("SetFocus(405)", True)
+    time.sleep(0.1)
+    choice = xbmcgui.Dialog().contextmenu([label for label, _ in entries])
+    xbmc.executebuiltin("SetFocus(404)")
     if choice < 0:
         return
     action = entries[choice][1]

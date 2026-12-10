@@ -195,10 +195,22 @@ def test_backdrop_geometry():
     assert 'colordiffuse="surface_base">fusion/gradient_bottom.png' in xml
 
 
-def test_more_menu_centred():
-    """Dialog().contextmenu opens at the focused control (top-left here); select is centred."""
-    src = (ROOT / "scripts" / "info.py").read_text()
-    assert "Dialog().select(" in src and "Dialog().contextmenu(" not in src
+def _assert_panel_centred(shot):
+    """The context menu panel (surface_group, 131314) is the only large area of that exact grey."""
+    from PIL import Image
+    img = Image.open(shot).convert("RGB")
+    w, h = img.size
+    row = img.crop((0, h // 2, w, h // 2 + 1)).getdata()
+    xs = [x for x, (r, g, b) in enumerate(row) if (r, g, b) == (0x13, 0x13, 0x14)]
+    assert xs, "context menu panel not found"
+    spans, start = [], xs[0]
+    for prev, x in zip(xs, xs[1:] + [None]):
+        if x is None or x - prev > 40:  # text inside the panel leaves short gaps
+            spans.append((start, prev))
+            start = x
+    lo, hi = max(spans, key=lambda sp: sp[1] - sp[0])
+    centre = (lo + hi) / 2 / w
+    assert abs(centre - 0.5) < 0.04, f"panel centre at {centre:.2f} of the width"
 
 
 def test_more_button_opens_context(kodi):
@@ -206,11 +218,14 @@ def test_more_button_opens_context(kodi):
     kodi.builtin(f"SetFocus({MORE})")
     assert kodi.wait_for(f"Control.HasFocus({MORE})", 3)
     kodi.press("Select")
-    assert kodi.wait_for("Window.IsActive(selectdialog)", 5), "⋯ did not open the centred select menu"
+    assert kodi.wait_for("Window.IsActive(contextmenu)", 5), "⋯ did not open Kodi's context menu"
     time.sleep(0.8)
-    kodi.screenshot("08-more-menu", use_builtin=True)
+    # a real Kodi context menu: no Cancel button, panel centred on the screen
+    assert not kodi.cond("Control.IsVisible(1000)"), "template button visible"
+    shot = kodi.screenshot("p3-more-menu", use_builtin=True)
+    _assert_panel_centred(shot)
     kodi.press("Back")
-    assert kodi.wait_for(f"!Window.IsActive(selectdialog) + Window.IsActive({INFO})", 5)
+    assert kodi.wait_for(f"!Window.IsActive(contextmenu) + Window.IsActive({INFO})", 5)
     kodi.assert_focus_visible("after menu")
 
 
@@ -384,9 +399,9 @@ def test_hidden_kodi_buttons_answer_clicks(kodi):
     """The ⋯ menu reaches Kodi's buttons by SendClick; they work while hidden (10: choose art)."""
     _movie_info(kodi, _movie(kodi)["movieid"])
     kodi.builtin(f"SendClick({INFO},10)")
-    assert kodi.wait_for("Window.IsActive(selectdialog)", 5)
+    assert kodi.wait_for("Window.IsActive(contextmenu)", 5)
     kodi.press("Back")
-    assert kodi.wait_for(f"Window.IsActive({INFO}) + !Window.IsActive(selectdialog)", 5)
+    assert kodi.wait_for(f"Window.IsActive({INFO}) + !Window.IsActive(contextmenu)", 5)
 
 
 def test_plot_expands(kodi):
