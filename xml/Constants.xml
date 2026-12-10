@@ -17,4 +17,7 @@
 	<constant name="bar_h">5</constant>
 	<constant name="topbar_h">68</constant>
 	<constant name="grid_columns">7</constant>
+	<constant name="row_inset_plain">88</constant>
+	<constant name="row_inset_label2">280</constant>
+	<constant name="row_label2_w">180</constant>
 </includes>

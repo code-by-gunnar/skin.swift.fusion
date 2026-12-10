@@ -60,6 +60,39 @@
 		</definition>
 	</include>
 
+	<!-- Row title: inset on the right only when the row has a Label2. -->
+	<include name="DialogRowTitle">
+		<param name="text_left">32</param>
+		<param name="textcolor">text_primary</param>
+		<param name="scroll">false</param>
+		<definition>
+			<control type="label">
+				<left>$PARAM[text_left]</left>
+				<right>row_inset_plain</right>
+				<height>row_h</height>
+				<font>list_title</font>
+				<aligny>center</aligny>
+				<scroll>$PARAM[scroll]</scroll>
+				<textcolor>$PARAM[textcolor]</textcolor>
+				<selectedcolor>$PARAM[textcolor]</selectedcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>String.IsEmpty(ListItem.Label2)</visible>
+			</control>
+			<control type="label">
+				<left>$PARAM[text_left]</left>
+				<right>row_inset_label2</right>
+				<height>row_h</height>
+				<font>list_title</font>
+				<aligny>center</aligny>
+				<scroll>$PARAM[scroll]</scroll>
+				<textcolor>$PARAM[textcolor]</textcolor>
+				<selectedcolor>$PARAM[textcolor]</selectedcolor>
+				<label>$INFO[ListItem.Label]</label>
+				<visible>!String.IsEmpty(ListItem.Label2)</visible>
+			</control>
+		</definition>
+	</include>
+
 	<!-- Row layouts for a list/panel inside a dialog: row_h high, white fill + dark text on focus.
 	     thumb=true adds a square thumbnail (select dialog list 6, incl. PVR timer icons). -->
 	<include name="DialogRow">
@@ -96,31 +129,14 @@
 					<aspectratio>keep</aspectratio>
 					<visible>$PARAM[thumb] + ListItem.Property(PVR.IsRemindingTimer)</visible>
 				</control>
+				<include content="DialogRowTitle">
+					<param name="text_left" value="$PARAM[text_left]" />
+					<param name="textcolor" value="text_primary" />
+					<param name="scroll" value="false" />
+				</include>
 				<control type="label">
-					<left>$PARAM[text_left]</left>
-					<right>88</right>
-					<height>row_h</height>
-					<font>list_title</font>
-					<aligny>center</aligny>
-					<textcolor>text_primary</textcolor>
-					<selectedcolor>text_primary</selectedcolor>
-					<label>$INFO[ListItem.Label]</label>
-					<visible>String.IsEmpty(ListItem.Label2)</visible>
-				</control>
-				<control type="label">
-					<left>$PARAM[text_left]</left>
-					<right>280</right>
-					<height>row_h</height>
-					<font>list_title</font>
-					<aligny>center</aligny>
-					<textcolor>text_primary</textcolor>
-					<selectedcolor>text_primary</selectedcolor>
-					<label>$INFO[ListItem.Label]</label>
-					<visible>!String.IsEmpty(ListItem.Label2)</visible>
-				</control>
-				<control type="label">
-					<right>88</right>
-					<width>180</width>
+					<right>row_inset_plain</right>
+					<width>row_label2_w</width>
 					<height>row_h</height>
 					<font>body</font>
 					<align>right</align>
@@ -174,33 +190,14 @@
 					<aspectratio>keep</aspectratio>
 					<visible>$PARAM[thumb] + ListItem.Property(PVR.IsRemindingTimer)</visible>
 				</control>
+				<include content="DialogRowTitle">
+					<param name="text_left" value="$PARAM[text_left]" />
+					<param name="textcolor" value="text_on_focus" />
+					<param name="scroll" value="true" />
+				</include>
 				<control type="label">
-					<left>$PARAM[text_left]</left>
-					<right>88</right>
-					<height>row_h</height>
-					<font>list_title</font>
-					<aligny>center</aligny>
-					<scroll>true</scroll>
-					<textcolor>text_on_focus</textcolor>
-					<selectedcolor>text_on_focus</selectedcolor>
-					<label>$INFO[ListItem.Label]</label>
-					<visible>String.IsEmpty(ListItem.Label2)</visible>
-				</control>
-				<control type="label">
-					<left>$PARAM[text_left]</left>
-					<right>280</right>
-					<height>row_h</height>
-					<font>list_title</font>
-					<aligny>center</aligny>
-					<scroll>true</scroll>
-					<textcolor>text_on_focus</textcolor>
-					<selectedcolor>text_on_focus</selectedcolor>
-					<label>$INFO[ListItem.Label]</label>
-					<visible>!String.IsEmpty(ListItem.Label2)</visible>
-				</control>
-				<control type="label">
-					<right>88</right>
-					<width>180</width>
+					<right>row_inset_plain</right>
+					<width>row_label2_w</width>
 					<height>row_h</height>
 					<font>body</font>
 					<align>right</align>

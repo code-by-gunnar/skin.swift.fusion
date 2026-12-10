@@ -1,4 +1,5 @@
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
@@ -55,8 +56,6 @@ def test_dialog_opens_renders_and_closes(kodi, name, active, how, focus_id):
     mark = kodi.log_mark()
     _open(kodi, how)
     assert kodi.wait_for(active, 8), f"{name} did not open"
-    import time
-
     time.sleep(0.8)  # let the open animation finish
     if focus_id is not None:
         # context menu buttons are cloned from template 1000 into list 996, so accept the 996 group itself
@@ -79,12 +78,9 @@ def test_context_menu_from_home_widget_stays_on_screen(kodi):
     kodi.builtin("ActivateWindow(home)")
     assert kodi.wait_for("Window.IsActive(home)", 5)
     kodi.builtin("SetFocus(5300)")  # Recently added movies widget
-    if not kodi.wait_for("Control.HasFocus(5300)", 3):
-        pytest.skip("no widget with items on Home")
+    assert kodi.wait_for("Control.HasFocus(5300)", 3), "Home widget 5300 has no items to focus"
     kodi.press("ContextMenu")
     assert kodi.wait_for("Window.IsActive(contextmenu)", 5)
-    import time
-
     time.sleep(0.8)
     kodi.screenshot("05-contextmenu-home-widget")
     kodi.press("Back")

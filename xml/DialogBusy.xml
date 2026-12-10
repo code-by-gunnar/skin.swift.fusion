@@ -34,17 +34,14 @@
 					<animation effect="rotate" end="-360" center="auto" time="1200" loop="true" reversible="false" condition="true">Conditional</animation>
 					<texture colordiffuse="focus_fill">spinner.png</texture>
 				</control>
-				<control type="label">
-					<left>0</left>
-					<right>0</right>
-					<bottom>14</bottom>
-					<height>32</height>
-					<font>caption</font>
-					<align>center</align>
-					<aligny>center</aligny>
-					<textcolor>text_secondary</textcolor>
-					<label>$INFO[Control.GetLabel(10),,%]</label>
-					<visible>!String.IsEmpty(Control.GetLabel(10))</visible>
+				<control type="progress" id="10">
+					<description>Kodi reports busy progress to id 10; hidden by Kodi when none is reported</description>
+					<left>24</left>
+					<right>24</right>
+					<bottom>20</bottom>
+					<height>bar_h</height>
+					<texturebg border="2" colordiffuse="ring_track">fusion/bar.png</texturebg>
+					<midtexture border="2" colordiffuse="accent">fusion/bar.png</midtexture>
 				</control>
 			</control>
 		</control>
