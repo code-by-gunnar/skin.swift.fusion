@@ -179,8 +179,8 @@
 				<texture>frame/osdfade.png</texture>
 			</control>
 			<control type="group">
-				<!-- Swift Fusion: DialogSeekBar shows the title block above its bar -->
-				<visible>!Window.IsVisible(seekbar)</visible>
+				<!-- Swift Fusion: for video DialogSeekBar shows the title block above its bar; music keeps this one -->
+				<visible>![Window.IsVisible(seekbar) + Player.HasVideo]</visible>
 				<animation effect="slide" end="90,0" time="0" condition="Skin.HasSetting(touchmode)">conditional</animation>
 				<control type="grouplist">
 					<visible>!String.IsEmpty(Player.Art(tvshow.clearlogo)) | !String.IsEmpty(Player.Art(clearlogo))</visible>

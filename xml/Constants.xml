@@ -120,6 +120,13 @@
 	<constant name="osd_button_gap">16</constant>
 	<constant name="osd_glyph_inset">20</constant><!-- (button_h - icon_size) / 2: glyph centred in the circle -->
 	<constant name="osd_pause_glyph">30</constant><!-- pause sign before the elapsed time (Swiftly) -->
+	<constant name="osd_pause_glyph_top">5</constant><!-- (osd_time_h - osd_pause_glyph) / 2 -->
+	<constant name="osd_pause_gap">12</constant><!-- pause sign to elapsed time -->
+	<constant name="osd_title_w">1000</constant><!-- title and subline column, left -->
+	<constant name="osd_side_w">800</constant><!-- right column of the title rows: help text, media flags, recording -->
+	<constant name="osd_row_w">1000</constant><!-- each button grouplist; together wider than list_w, aligned left / right -->
+	<constant name="osd_flag_w">80</constant>
+	<constant name="osd_flag_gap">8</constant>
 	<constant name="osd_info_top">380</constant><!-- Info panel (plot, poster) above the title block -->
 	<constant name="osd_info_h">340</constant>
 	<constant name="osd_info_pad">24</constant>

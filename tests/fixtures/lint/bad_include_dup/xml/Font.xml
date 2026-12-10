@@ -1,0 +1,14 @@
+<fonts>
+	<fontset id="Default">
+		<font>
+			<name>role_body</name>
+			<filename>x.ttf</filename>
+			<size>24</size>
+		</font>
+		<font>
+			<name>font10</name>
+			<filename>x.ttf</filename>
+			<size>23</size>
+		</font>
+	</fontset>
+</fonts>

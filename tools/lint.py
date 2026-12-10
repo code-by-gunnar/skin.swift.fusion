@@ -134,6 +134,18 @@ def _check_general(skin, trees, paths, add):
     strings = _defined_strings(skin)
     media = skin / "media"
 
+    # Kodi keeps the first definition of an include name and silently ignores later ones.
+    first: dict[str, str] = {}
+    for name, tree in xml_trees.items():
+        for el in tree.iter("include"):
+            inc = el.get("name")
+            if not inc:
+                continue
+            if inc in first:
+                add(paths[name], el, "include-unique", f"include '{inc}' already defined in {first[inc]}")
+            else:
+                first[inc] = name
+
     for name, tree in xml_trees.items():
         path = paths[name]
         for el in tree.iter():

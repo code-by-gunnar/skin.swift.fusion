@@ -21,16 +21,17 @@
 			<texture colordiffuse="surface_overlay">fusion/gradient_bottom.png</texture>
 		</control>
 
-		<!-- Title block: with the OSD, Info, time or paused; not while only seeking. Replaces the title
-		     of the top overlay (Custom_1109), which hides its own while this dialog shows. -->
+		<!-- Title block (video): with the OSD, Info, time or paused; not while only seeking. Replaces the
+		     title of the top overlay (Custom_1109), which hides its own for video while this dialog shows;
+		     music keeps the overlay's artist / album title. -->
 		<control type="group">
 			<visible>Window.IsVisible(videoosd) | Window.IsVisible(musicosd) | Player.ShowInfo | Window.IsActive(fullscreeninfo) | Player.ShowTime | Window.IsActive(playerprocessinfo) | Player.Paused</visible>
-			<visible>!Player.HasGame</visible>
+			<visible>Player.HasVideo + !Player.HasGame</visible>
 			<animation effect="fade" time="200">VisibleChange</animation>
 			<control type="label">
 				<left>edge_page</left>
 				<top>osd_title_top</top>
-				<width>1000</width>
+				<width>osd_title_w</width>
 				<height>osd_title_h</height>
 				<aligny>center</aligny>
 				<font>list_title</font>
@@ -40,7 +41,7 @@
 			<control type="label">
 				<left>edge_page</left>
 				<top>osd_subline_top</top>
-				<width>1000</width>
+				<width>osd_title_w</width>
 				<height>osd_subline_h</height>
 				<aligny>center</aligny>
 				<font>caption</font>
@@ -51,7 +52,7 @@
 				<description>recording</description>
 				<right>edge_page</right>
 				<top>osd_subline_top</top>
-				<width>600</width>
+				<width>osd_side_w</width>
 				<height>osd_subline_h</height>
 				<align>right</align>
 				<aligny>center</aligny>
@@ -67,45 +68,45 @@
 		<control type="grouplist">
 			<right>edge_page</right>
 			<top>osd_title_top</top>
-			<width>800</width>
+			<width>osd_side_w</width>
 			<height>osd_title_h</height>
 			<align>right</align>
 			<orientation>horizontal</orientation>
-			<itemgap>8</itemgap>
+			<itemgap>osd_flag_gap</itemgap>
 			<visible>[Player.ShowInfo | Window.IsActive(fullscreeninfo)] + !Player.ChannelPreviewActive + Window.IsActive(fullscreenvideo) + !Window.IsVisible(videoosd)</visible>
 			<animation effect="fade" start="0" end="100" time="200" delay="1000">Visible</animation>
 			<include content="MediaFlag">
-				<param name="width" value="80" />
+				<param name="width" value="osd_flag_w" />
 				<param name="height" value="osd_title_h" />
 				<param name="texture" value="$INFO[VideoPlayer.VideoCodec,flags/videocodec/,.png]" />
 				<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoCodec)" />
 			</include>
 			<include content="MediaFlag">
-				<param name="width" value="80" />
+				<param name="width" value="osd_flag_w" />
 				<param name="height" value="osd_title_h" />
 				<param name="texture" value="$INFO[VideoPlayer.VideoResolution,flags/videoresolution/,.png]" />
 				<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoResolution)" />
 			</include>
 			<include content="MediaFlag">
-				<param name="width" value="80" />
+				<param name="width" value="osd_flag_w" />
 				<param name="height" value="osd_title_h" />
 				<param name="texture" value="$INFO[VideoPlayer.HdrType,flags/videohdr/,.png]" />
 				<param name="visible" value="!String.IsEmpty(VideoPlayer.HdrType)" />
 			</include>
 			<include content="MediaFlag">
-				<param name="width" value="80" />
+				<param name="width" value="osd_flag_w" />
 				<param name="height" value="osd_title_h" />
 				<param name="texture" value="$INFO[VideoPlayer.VideoAspect,flags/aspectratio/,.png]" />
 				<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoAspect)" />
 			</include>
 			<include content="MediaFlag">
-				<param name="width" value="80" />
+				<param name="width" value="osd_flag_w" />
 				<param name="height" value="osd_title_h" />
 				<param name="texture" value="$INFO[VideoPlayer.AudioCodec,flags/audiocodec/,.png]" />
 				<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)" />
 			</include>
 			<include content="MediaFlag">
-				<param name="width" value="80" />
+				<param name="width" value="osd_flag_w" />
 				<param name="height" value="osd_title_h" />
 				<param name="texture" value="$INFO[VideoPlayer.AudioChannels,flags/audiochannel/,.png]" />
 				<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioChannels)" />
@@ -115,7 +116,7 @@
 		<control type="label">
 			<right>edge_page</right>
 			<top>osd_title_top</top>
-			<width>800</width>
+			<width>osd_side_w</width>
 			<height>osd_title_h</height>
 			<align>right</align>
 			<aligny>center</aligny>
@@ -251,11 +252,11 @@
 				<width>osd_time_w</width>
 				<height>osd_time_h</height>
 				<orientation>horizontal</orientation>
-				<itemgap>12</itemgap>
+				<itemgap>osd_pause_gap</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>!Player.ChannelPreviewActive | VideoPlayer.HasEpg</visible>
 				<control type="image">
-					<top>5</top>
+					<top>osd_pause_glyph_top</top>
 					<width>osd_pause_glyph</width>
 					<height>osd_pause_glyph</height>
 					<texture colordiffuse="text_primary">fusion/icons/pause.png</texture>

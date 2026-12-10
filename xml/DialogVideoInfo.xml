@@ -184,7 +184,7 @@
 						<param name="onright" value="401" />
 						<param name="ondown" value="61" />
 					</include>
-					<include content="IconButton">
+					<include content="FusionIconButton">
 						<param name="left" value="focus_ring" />
 						<param name="top" value="focus_ring" />
 						<param name="id" value="401" />
@@ -195,7 +195,7 @@
 						<param name="onright" value="402" />
 						<param name="ondown" value="61" />
 					</include>
-					<include content="IconButton">
+					<include content="FusionIconButton">
 						<param name="left" value="focus_ring" />
 						<param name="top" value="focus_ring" />
 						<param name="id" value="402" />
@@ -207,7 +207,7 @@
 						<param name="onright" value="11" />
 						<param name="ondown" value="61" />
 					</include>
-					<include content="IconButton">
+					<include content="FusionIconButton">
 						<param name="left" value="focus_ring" />
 						<param name="top" value="focus_ring" />
 						<param name="id" value="11" />
@@ -218,7 +218,7 @@
 						<param name="onright" value="403" />
 						<param name="ondown" value="61" />
 					</include>
-					<include content="IconButton">
+					<include content="FusionIconButton">
 						<param name="left" value="focus_ring" />
 						<param name="top" value="focus_ring" />
 						<param name="id" value="403" />
@@ -230,7 +230,7 @@
 						<param name="onright" value="404" />
 						<param name="ondown" value="61" />
 					</include>
-					<include content="IconButton">
+					<include content="FusionIconButton">
 						<param name="left" value="focus_ring" />
 						<param name="top" value="focus_ring" />
 						<param name="id" value="404" />

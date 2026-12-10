@@ -1011,7 +1011,7 @@
 
 	<!-- Square symbol button (button_h): surface_control, white when focused. active=true tints the
 	     glyph accent (watched, in favourites). -->
-	<include name="IconButton">
+	<include name="FusionIconButton">
 		<param name="visible">true</param>
 		<param name="active">false</param>
 		<param name="onleft"></param>
@@ -1261,11 +1261,11 @@
 
 	<!-- ============ Player (VideoOSD, DialogSeekBar) ============ -->
 
-	<!-- Title line: the show for an episode, else the title (programme for live TV). -->
+	<!-- Title line (video only; music keeps the top overlay's title): the show for an episode, else
+	     the title (programme for live TV). -->
 	<variable name="FusionPlayerTitle">
 		<value condition="!String.IsEmpty(VideoPlayer.TVShowTitle)">$INFO[VideoPlayer.TVShowTitle]</value>
-		<value condition="Player.HasVideo">$INFO[VideoPlayer.Title]</value>
-		<value>$INFO[Player.Title]</value>
+		<value>$INFO[VideoPlayer.Title]</value>
 	</variable>
 	<!-- Under the title: "S1 · E3 · Episode title", the channel for live TV, else the year. -->
 	<variable name="FusionPlayerSubline">
@@ -1286,7 +1286,7 @@
 		<value>$INFO[Player.TimeRemaining,-]</value>
 	</variable>
 	<!-- Round OSD button: one radiobutton (a grouplist moves focus only between its direct children,
-	     so IconButton's group would trap focus). Circle on surface_overlay over the picture, white
+	     so FusionIconButton's group would trap focus). Circle on surface_overlay over the picture, white
 	     fill with a text_on_focus glyph when focused. While active is true the glyph is icon_on,
 	     tinted tint_on when unfocused (record: same glyph, accent; play/pause: pause, white).
 	     Radio textures take no $VAR, hence the selected state for play/pause. -->

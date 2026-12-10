@@ -27,7 +27,7 @@
 				<description>what the focused button does</description>
 				<right>edge_page</right>
 				<top>osd_title_top</top>
-				<width>800</width>
+				<width>osd_side_w</width>
 				<height>osd_title_h</height>
 				<align>right</align>
 				<aligny>center</aligny>
@@ -41,7 +41,7 @@
 				<control type="grouplist" id="201">
 					<description>transport, left</description>
 					<left>edge_page</left>
-					<width>1000</width>
+					<width>osd_row_w</width>
 					<height>button_h</height>
 					<itemgap>osd_button_gap</itemgap>
 					<orientation>horizontal</orientation>
@@ -116,7 +116,7 @@
 				<control type="grouplist" id="202">
 					<description>tools, right</description>
 					<right>edge_page</right>
-					<width>1000</width>
+					<width>osd_row_w</width>
 					<height>button_h</height>
 					<align>right</align>
 					<itemgap>osd_button_gap</itemgap>
