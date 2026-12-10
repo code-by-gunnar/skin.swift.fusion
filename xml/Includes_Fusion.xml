@@ -520,32 +520,21 @@
 						<param name="selected" value="Window.IsActive(settings)" />
 					</include>
 				</control>
-				<control type="label">
-					<right>176</right>
-					<top>edge_top</top>
-					<width>200</width>
-					<height>topbar_h</height>
-					<font>clock</font>
-					<align>right</align>
-					<aligny>center</aligny>
-					<textcolor>text_secondary</textcolor>
-					<label>$INFO[System.Time]</label>
-				</control>
-				<!-- Today's weather (Weather add-on), left of the clock; hidden until data has been fetched -->
+				<!-- Weather (Weather add-on, hidden until fetched) and clock as one evenly spaced cluster left of power -->
 				<control type="grouplist">
-					<right>weather_right</right>
+					<right>clock_right</right>
 					<top>edge_top</top>
-					<width>weather_w</width>
+					<width>clock_cluster_w</width>
 					<height>topbar_h</height>
 					<orientation>horizontal</orientation>
 					<align>right</align>
-					<itemgap>8</itemgap>
-					<visible>Weather.IsFetched + !String.IsEmpty(Weather.Temperature)</visible>
+					<itemgap>16</itemgap>
 					<control type="image">
-						<width>check_size</width>
+						<width>weather_icon</width>
 						<height>topbar_h</height>
 						<aspectratio>keep</aspectratio>
 						<texture>$INFO[Weather.ConditionsIcon]</texture>
+						<visible>Weather.IsFetched + !String.IsEmpty(Weather.Temperature)</visible>
 					</control>
 					<control type="label">
 						<width min="0" max="120">auto</width>
@@ -554,6 +543,15 @@
 						<aligny>center</aligny>
 						<textcolor>text_secondary</textcolor>
 						<label>$INFO[Weather.Temperature]</label>
+						<visible>Weather.IsFetched + !String.IsEmpty(Weather.Temperature)</visible>
+					</control>
+					<control type="label">
+						<width min="0" max="200">auto</width>
+						<height>topbar_h</height>
+						<font>clock</font>
+						<aligny>center</aligny>
+						<textcolor>text_secondary</textcolor>
+						<label>$INFO[System.Time]</label>
 					</control>
 				</control>
 				<control type="button" id="9020">

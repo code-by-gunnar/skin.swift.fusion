@@ -139,9 +139,10 @@
 	<constant name="osd_info_tv_plot_top">76</constant><!-- osd_info_pad + osd_title_h + 12: live-TV plot under the channel line -->
 	<constant name="osd_info_tv_plot_h">200</constant><!-- osd_info_footer_top - osd_info_tv_plot_top - 8 -->
 	<constant name="osd_info_footer_top">284</constant><!-- osd_info_h - osd_info_pad - osd_subline_h -->
-	<!-- Top bar weather group: right edge = clock right (176) + clock width (200) + 16 gap -->
-	<constant name="weather_right">392</constant>
-	<constant name="weather_w">180</constant><!-- icon check_size + gap + temperature (max 120) -->
+	<!-- Top bar cluster (weather, clock) ends clock_right from the edge: left of the power circle -->
+	<constant name="clock_right">176</constant>
+	<constant name="clock_cluster_w">500</constant><!-- room for icon + temperature + clock -->
+	<constant name="weather_icon">48</constant>
 	<!-- Search (Custom_1121_Search): field under the top bar, result rails below it -->
 	<constant name="search_left">440</constant><!-- (1920 - detail_w) / 2: the field is centred, the rails stay at edge_page -->
 	<constant name="search_rails_top">292</constant><!-- rails_top + button_h + 48 -->
