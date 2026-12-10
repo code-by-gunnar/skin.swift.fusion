@@ -60,6 +60,9 @@
 	<constant name="episode_list_w">1840</constant><!-- 1920 - 2 x rail_list_left -->
 	<constant name="episode_row_h">292</constant><!-- tile_focus_pad + landscape_h + 20 -->
 	<constant name="episode_text_left">528</constant><!-- tile_gap + landscape_w + tile_gap: text column right of the still -->
+	<constant name="check_size">40</constant><!-- watched check on library rows -->
+	<constant name="check_inset">28</constant><!-- its distance from the row's right edge -->
+	<constant name="back_button_d">96</constant><!-- round back button that stands in for Kodi's ".." item -->
 	<constant name="tab_pad">28</constant>
 	<constant name="focus_time">140</constant>
 </includes>

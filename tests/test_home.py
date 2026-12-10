@@ -262,3 +262,34 @@ def test_plugin_tile_opens_info(kodi, library, rail):
     kodi.press("Back")
     assert kodi.wait_for("Window.IsActive(home)", 8)
     assert kodi.window() == 10000
+
+
+def test_select_info_prompt_once(kodi):
+    """First Home load asks once whether library Select should open details (myvideos.selectaction=3,
+    "Show information"; 2 would be "Resume"). Owner-approved: the test answers Yes and leaves it set."""
+    kodi.rpc("Settings.SetSettingValue", {"setting": "myvideos.selectaction", "value": 1})
+    kodi.builtin("Skin.Reset(select_info_asked)")
+    kodi.builtin("ClearProperty(myvideos.selectaction,home)")
+    assert kodi.wait_for("!Skin.HasSetting(select_info_asked)", 3)
+    kodi.builtin(f"ActivateWindow({MORE})")
+    assert kodi.wait_for(f"Window.IsActive({MORE})", 8)
+    kodi.rpc("GUI.ActivateWindow", {"window": "home"})  # Home's onload runs again
+    assert kodi.wait_for("Window.IsActive(yesnodialog)", 10), "prompt did not appear"
+    time.sleep(0.8)
+    texts = kodi.info("Control.GetLabel(1)", "Control.GetLabel(9)")
+    assert texts["Control.GetLabel(1)"] == "Open details first?", texts
+    kodi.screenshot("07-select-info-prompt", use_builtin=True)
+    kodi.builtin(f"SetFocus({kodi.YES_BUTTON_ID})")
+    assert kodi.wait_for(f"Control.HasFocus({kodi.YES_BUTTON_ID})", 3)
+    kodi.press("Select")
+    assert kodi.wait_for("!Window.IsActive(yesnodialog)", 5)
+    end = time.time() + 5
+    while kodi.rpc("Settings.GetSettingValue", {"setting": "myvideos.selectaction"})["value"] != 3:
+        assert time.time() < end, "Yes did not set myvideos.selectaction to 3"
+        time.sleep(0.25)
+    assert kodi.cond("Skin.HasSetting(select_info_asked)")
+    # asked once: another Home load does not prompt
+    kodi.builtin(f"ActivateWindow({MORE})")
+    assert kodi.wait_for(f"Window.IsActive({MORE})", 8)
+    _home(kodi)
+    assert not kodi.wait_for("Window.IsActive(yesnodialog)", 4)

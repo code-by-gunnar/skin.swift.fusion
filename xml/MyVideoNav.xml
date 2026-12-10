@@ -8,6 +8,7 @@
 	<backgroundcolor>surface_base</backgroundcolor>
 	<views>51,53,52,50</views>
 	<menucontrol>9000</menucontrol>
+	<onunload>ClearProperty(fusion_folder,home)</onunload>
 	<controls>
 		<control type="group">
 			<animation effect="fade" start="100" end="0" time="200" tween="sine" condition="$EXP[infodialog_active]">Conditional</animation>

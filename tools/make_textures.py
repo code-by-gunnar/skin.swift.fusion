@@ -20,7 +20,7 @@ SS = 4  # supersampling factor
 TRACK_W, TRACK_H, KNOB = 84, 50, 40  # toggle geometry (toggle_track/knob and toggle_on/off)
 ICONS = ["play", "pause", "rotate-ccw", "rotate-cw", "skip-forward", "skip-back", "subtitles", "audio-lines",
          "list", "settings", "bookmark", "film", "circle-check", "ellipsis", "search", "power", "star",
-         "chevron-down", "headphones", "puzzle", "image", "tv", "cloud-sun", "folder"]
+         "chevron-down", "headphones", "puzzle", "image", "tv", "cloud-sun", "folder", "arrow-left"]
 
 
 def png(im: Image.Image) -> bytes:

@@ -620,10 +620,10 @@
 		<param name="top">0</param>
 		<definition>
 			<control type="image">
-				<right>28</right>
+				<right>check_inset</right>
 				<top>$PARAM[top]</top>
-				<width>40</width>
-				<height>40</height>
+				<width>check_size</width>
+				<height>check_size</height>
 				<texture colordiffuse="$PARAM[color]">fusion/icons/circle-check.png</texture>
 				<visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
 			</control>
@@ -739,6 +739,7 @@
 			<control type="group">
 				<left>tile_gap</left>
 				<top>tile_focus_pad</top>
+				<visible>!ListItem.IsParentFolder</visible>
 				<control type="group">
 					<animation effect="zoom" start="100" end="$PARAM[zoom]" time="focus_time" tween="cubic" easing="out" center="$PARAM[center]" condition="$PARAM[focused]">Conditional</animation>
 					<include content="TileCard">
@@ -761,10 +762,54 @@
 		</definition>
 	</include>
 
-	<!-- itemlayout + focusedlayout for a tile list; only the focused item of a focused list zooms. -->
+	<!-- Kodi's ".." item: a round back button centred in a w x h slot instead of a title card. Shown
+	     per item by visibility: Kodi evaluates <itemlayout condition> once per container, not per item. -->
+	<include name="ParentFolderButton">
+		<definition>
+			<control type="group">
+				<left>tile_gap</left>
+				<top>tile_focus_pad</top>
+				<width>$PARAM[w]</width>
+				<height>$PARAM[h]</height>
+				<visible>ListItem.IsParentFolder</visible>
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>back_button_d</width>
+					<height>back_button_d</height>
+					<texture colordiffuse="$PARAM[fill]">fusion/circle.png</texture>
+				</control>
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>check_size</width>
+					<height>check_size</height>
+					<texture colordiffuse="$PARAM[glyph]">fusion/icons/arrow-left.png</texture>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- the focused ".." button is white while its view has focus (only library views list "..") -->
+	<variable name="FusionParentFill">
+		<value condition="Control.HasFocus(50) | Control.HasFocus(51) | Control.HasFocus(52) | Control.HasFocus(53)">focus_fill</value>
+		<value>surface_control</value>
+	</variable>
+	<variable name="FusionParentGlyph">
+		<value condition="Control.HasFocus(50) | Control.HasFocus(51) | Control.HasFocus(52) | Control.HasFocus(53)">text_on_focus</value>
+		<value>text_primary</value>
+	</variable>
+
+	<!-- itemlayout + focusedlayout for a tile list; only the focused item of a focused list zooms.
+	     A ".." item (library folders) shows the round back button instead. -->
 	<include name="TileLayouts">
 		<definition>
 			<itemlayout width="$PARAM[item_w]" height="$PARAM[list_h]">
+				<include content="ParentFolderButton">
+					<param name="w" value="$PARAM[w]" />
+					<param name="h" value="$PARAM[h]" />
+					<param name="fill" value="surface_control" />
+					<param name="glyph" value="text_primary" />
+				</include>
 				<include content="TileBody">
 					<param name="focused" value="false" />
 					<param name="w" value="$PARAM[w]" />
@@ -781,6 +826,12 @@
 				</include>
 			</itemlayout>
 			<focusedlayout width="$PARAM[item_w]" height="$PARAM[list_h]">
+				<include content="ParentFolderButton">
+					<param name="w" value="$PARAM[w]" />
+					<param name="h" value="$PARAM[h]" />
+					<param name="fill" value="$VAR[FusionParentFill]" />
+					<param name="glyph" value="$VAR[FusionParentGlyph]" />
+				</include>
 				<include content="TileBody">
 					<param name="focused" value="Control.HasFocus($PARAM[list_id])" />
 					<param name="w" value="$PARAM[w]" />

@@ -16,13 +16,14 @@ EMPTY = "videodb://musicvideos/titles/"  # this library has no music videos
 VIEWS = (50, 51, 52, 53)
 LIBRARY_FILES = {"MyVideoNav.xml", "View_50_RowList.xml", "View_51_PosterGrid.xml",
                  "View_52_LandscapeGrid.xml", "View_53_EpisodeList.xml"}
-# NEEDS_CONTEXT: Kodi ignores <onclick> on MyVideoNav's view containers (probe: an unconditional
-# onclick never ran and the default action still did). Select follows myvideos.selectaction (a user
-# setting, here Play) for movies and always opens seasons for shows.
-SELECT_REASON = "library Select cannot be redirected to Info by the skin; awaiting a decision"
-# run=False: the default action would start playback of a real movie
-MOVIE_SELECT_PENDING = pytest.mark.xfail(run=False, reason=SELECT_REASON)
-SHOW_SELECT_PENDING = pytest.mark.xfail(strict=True, reason=SELECT_REASON)
+SELECT_INFO = 3  # myvideos.selectaction "Show information" (2 is "Resume"); owner-approved, left set
+
+
+@pytest.fixture
+def select_opens_info(kodi):
+    """Library Select runs Kodi's myvideos.selectaction (skin onclicks are ignored by media-window
+    views); the skin's one-time Home prompt sets it to Show information."""
+    kodi.rpc("Settings.SetSettingValue", {"setting": "myvideos.selectaction", "value": SELECT_INFO})
 
 
 @pytest.fixture(autouse=True)
@@ -131,8 +132,7 @@ def test_landscape_grid(kodi):
         _set_view(kodi, original)
 
 
-@MOVIE_SELECT_PENDING
-def test_movie_select_opens_info(kodi):
+def test_movie_select_opens_info(kodi, select_opens_info):
     mid = _first_movie(kodi)
     props = ["playcount", "lastplayed", "resume"]
     before = kodi.rpc("VideoLibrary.GetMovieDetails", {"movieid": mid, "properties": props})["moviedetails"]
@@ -141,7 +141,10 @@ def test_movie_select_opens_info(kodi):
         assert kodi.wait_for("Control.HasFocus(51)", 3)
         kodi.press("Select")
         assert kodi.wait_for("Window.IsActive(12003)", 8)
+        time.sleep(1)
         assert not kodi.cond("Player.HasVideo")
+        kodi.press("Back")
+        assert kodi.wait_for("!Window.IsActive(12003) + Window.IsActive(10025)", 5)
     finally:
         if kodi.cond("Player.HasMedia"):
             kodi.rpc("Player.Stop", {"playerid": 1})
@@ -149,13 +152,32 @@ def test_movie_select_opens_info(kodi):
         kodi.rpc("VideoLibrary.SetMovieDetails", {"movieid": mid, **{p: before[p] for p in props}})
 
 
-@SHOW_SELECT_PENDING
-def test_show_select_opens_info(kodi):
+def test_show_select_opens_seasons(kodi, select_opens_info):
+    """Kodi behaviour: Select on a show is folder navigation (selectaction does not apply); Info on
+    a show comes from the Info key, and Back returns to the shows."""
     _open(kodi, SHOWS, "tvshows")
-    kodi.builtin("SetFocus(51)")
-    assert kodi.wait_for("Control.HasFocus(51)", 3)
+    assert kodi.wait_for("Control.HasFocus(51) + !Container(51).ListItem.IsParentFolder", 3)
     kodi.press("Select")
-    assert kodi.wait_for("Window.IsActive(12003)", 8)
+    assert kodi.wait_for("Container.Content(seasons) | Container.Content(episodes)", 8)
+    kodi.press("Back")
+    assert kodi.wait_for("Container.Content(tvshows)", 8)
+
+
+def test_parent_item_skipped_and_back_goes_up(kodi):
+    """Kodi's ".." is a small back button, not the default focus; Back still goes up a level."""
+    _open(kodi, SHOWS, "tvshows")
+    assert kodi.wait_for("Control.HasFocus(51) + !Container(51).ListItem.IsParentFolder", 3)
+    kodi.press("Select")  # into the show (seasons, or episodes for a flattened one-season show)
+    assert kodi.wait_for("Container.Content(seasons) | Container.Content(episodes)", 8)
+    view = kodi.assert_focus_visible("in show")
+    assert kodi.wait_for("!ListItem.IsParentFolder", 3), "opened on the .. item"
+    kodi.builtin(f"SetFocus({view},0,absolute)")  # still reachable, and focus stays on it
+    assert kodi.wait_for("ListItem.IsParentFolder", 3)
+    time.sleep(0.6)
+    assert kodi.cond("ListItem.IsParentFolder")
+    kodi.screenshot("07-parent-back-button")
+    kodi.press("Back")
+    assert kodi.wait_for("Container.Content(tvshows)", 8)
 
 
 def test_episode_list_view(kodi):

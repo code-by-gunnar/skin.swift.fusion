@@ -15,6 +15,12 @@
 			<onup>9050</onup>
 			<visible>Container.Content(episodes)</visible>
 			<itemlayout width="episode_list_w" height="episode_row_h">
+				<include content="ParentFolderButton">
+					<param name="w" value="landscape_w" />
+					<param name="h" value="landscape_h" />
+					<param name="fill" value="surface_control" />
+					<param name="glyph" value="text_primary" />
+				</include>
 				<include content="FusionEpisodeRow">
 					<param name="focused" value="false" />
 				</include>
@@ -26,8 +32,14 @@
 					<right>0</right>
 					<bottom>0</bottom>
 					<texture border="26" colordiffuse="surface_focus">fusion/rr26.png</texture>
-					<visible>Control.HasFocus(53)</visible>
+					<visible>Control.HasFocus(53) + !ListItem.IsParentFolder</visible>
 				</control>
+				<include content="ParentFolderButton">
+					<param name="w" value="landscape_w" />
+					<param name="h" value="landscape_h" />
+					<param name="fill" value="$VAR[FusionParentFill]" />
+					<param name="glyph" value="$VAR[FusionParentGlyph]" />
+				</include>
 				<include content="FusionEpisodeRow">
 					<param name="focused" value="Control.HasFocus(53)" />
 				</include>
@@ -43,55 +55,58 @@
 	<include name="FusionEpisodeRow">
 		<definition>
 			<control type="group">
-				<left>tile_gap</left>
-				<top>tile_focus_pad</top>
-				<animation effect="zoom" start="100" end="103" time="focus_time" tween="cubic" easing="out" center="224,126" condition="$PARAM[focused]">Conditional</animation>
-				<include content="TileCard">
-					<param name="w" value="landscape_w" />
-					<param name="h" value="landscape_h" />
-					<param name="label_w" value="landscape_label_w" />
-					<param name="art" value="$VAR[FusionLandscapeArt]" />
-					<param name="mask" value="fusion/mask_tile24_wide.png" />
+				<visible>!ListItem.IsParentFolder</visible>
+				<control type="group">
+					<left>tile_gap</left>
+					<top>tile_focus_pad</top>
+					<animation effect="zoom" start="100" end="103" time="focus_time" tween="cubic" easing="out" center="224,126" condition="$PARAM[focused]">Conditional</animation>
+					<include content="TileCard">
+						<param name="w" value="landscape_w" />
+						<param name="h" value="landscape_h" />
+						<param name="label_w" value="landscape_label_w" />
+						<param name="art" value="$VAR[FusionLandscapeArt]" />
+						<param name="mask" value="fusion/mask_tile24_wide.png" />
+					</include>
+				</control>
+				<control type="group">
+					<left>episode_text_left</left>
+					<top>tile_focus_pad</top>
+					<right>row_inset_plain</right>
+					<control type="label">
+						<left>0</left>
+						<top>16</top>
+						<right>0</right>
+						<height>caption_line</height>
+						<font>list_title</font>
+						<aligny>center</aligny>
+						<scroll>$PARAM[focused]</scroll>
+						<textcolor>text_primary</textcolor>
+						<label>$VAR[FusionEpisodeRowTitle]</label>
+					</control>
+					<control type="label">
+						<left>0</left>
+						<top>58</top>
+						<right>0</right>
+						<height>subline_h</height>
+						<font>caption</font>
+						<aligny>center</aligny>
+						<textcolor>text_secondary</textcolor>
+						<label>$INFO[ListItem.Duration(mins),, $LOCALIZE[32012]]$INFO[ListItem.Premiered, · ]</label>
+					</control>
+					<control type="textbox">
+						<left>0</left>
+						<top>100</top>
+						<right>0</right>
+						<height>76</height>
+						<font>body</font>
+						<textcolor>text_secondary</textcolor>
+						<label>$INFO[ListItem.Plot]</label>
+					</control>
+				</control>
+				<include content="WatchedCheck">
+					<param name="top" value="36" />
 				</include>
 			</control>
-			<control type="group">
-				<left>episode_text_left</left>
-				<top>tile_focus_pad</top>
-				<right>row_inset_plain</right>
-				<control type="label">
-					<left>0</left>
-					<top>16</top>
-					<right>0</right>
-					<height>caption_line</height>
-					<font>list_title</font>
-					<aligny>center</aligny>
-					<scroll>$PARAM[focused]</scroll>
-					<textcolor>text_primary</textcolor>
-					<label>$VAR[FusionEpisodeRowTitle]</label>
-				</control>
-				<control type="label">
-					<left>0</left>
-					<top>58</top>
-					<right>0</right>
-					<height>subline_h</height>
-					<font>caption</font>
-					<aligny>center</aligny>
-					<textcolor>text_secondary</textcolor>
-					<label>$INFO[ListItem.Duration(mins),, $LOCALIZE[32012]]$INFO[ListItem.Premiered, · ]</label>
-				</control>
-				<control type="textbox">
-					<left>0</left>
-					<top>100</top>
-					<right>0</right>
-					<height>76</height>
-					<font>body</font>
-					<textcolor>text_secondary</textcolor>
-					<label>$INFO[ListItem.Plot]</label>
-				</control>
-			</control>
-			<include content="WatchedCheck">
-				<param name="top" value="36" />
-			</include>
 		</definition>
 	</include>
 </includes>

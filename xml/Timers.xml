@@ -15,4 +15,21 @@
         <reset>Player.Seeking | Player.Forwarding | Player.Rewinding | Player.HasPerformedSeek(1)</reset>
         <stop>Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(1109_topbaroverlay),5) | Player.Playing</stop>
     </timer>
+    <timer>
+        <name>fusion_skip_parent</name>
+        <description>Library: once per folder visit (fusion_folder remembers the folder), move focus off Kodi's ".." item so a folder opens on its first real item. ".." stays reachable with Left/Up; Back goes up as usual.</description>
+        <start reset="true">Window.IsActive(videos) + !Container.IsUpdating + [Control.HasFocus(50) | Control.HasFocus(51) | Control.HasFocus(52) | Control.HasFocus(53)] + !String.IsEqual(Window(home).Property(fusion_folder),Container.FolderPath)</start>
+        <onstart condition="ListItem.IsParentFolder + Integer.IsGreater(Container.NumItems,0) + [Control.HasFocus(51) | Control.HasFocus(52)]">Action(Right)</onstart>
+        <onstart condition="ListItem.IsParentFolder + Integer.IsGreater(Container.NumItems,0) + [Control.HasFocus(50) | Control.HasFocus(53)]">Action(Down)</onstart>
+        <onstart>SetProperty(fusion_folder,$INFO[Container.FolderPath],home)</onstart>
+        <stop>String.IsEqual(Window(home).Property(fusion_folder),Container.FolderPath)</stop>
+    </timer>
+    <timer>
+        <name>fusion_select_info</name>
+        <description>Once per skin install: offer to make library Select open the Info dialog (Kodi setting myvideos.selectaction = 3, "Show information"). Home's onload fetches the current value into Window(home).Property(myvideos.selectaction).</description>
+        <start>Window.IsActive(home) + !System.HasActiveModalDialog + !Skin.HasSetting(select_info_asked) + !String.IsEmpty(Window(home).Property(myvideos.selectaction)) + !String.IsEqual(Window(home).Property(myvideos.selectaction),3)</start>
+        <onstart>Skin.SetBool(select_info_asked)</onstart>
+        <onstart>RunScript(script.embuary.helper,action=dialogyesno,header=$LOCALIZE[32013],message=$LOCALIZE[32014],yesaction=RunScript(script.embuary.helper,action=setkodisetting,setting=myvideos.selectaction,value=3))</onstart>
+        <stop>Skin.HasSetting(select_info_asked)</stop>
+    </timer>
 </timers>

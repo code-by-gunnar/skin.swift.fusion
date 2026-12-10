@@ -999,3 +999,15 @@ msgstr ""
 msgctxt "#32012"
 msgid "min"
 msgstr ""
+
+#: /xml/Timers.xml
+#. One-time prompt heading
+msgctxt "#32013"
+msgid "Open details first?"
+msgstr ""
+
+#: /xml/Timers.xml
+#. One-time prompt text
+msgctxt "#32014"
+msgid "Selecting a movie or episode in your library will open its detail page instead of playing it. You can change this later in Settings → Media → Videos → Default select action."
+msgstr ""
