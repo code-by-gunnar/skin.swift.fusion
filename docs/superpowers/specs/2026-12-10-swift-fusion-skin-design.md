@@ -137,3 +137,23 @@ Everything else from Estuary (settings windows, add-on browser, file manager, mu
 - Texture production method (SVG → PNG script is fine).
 - Exact helper add-on calls for Continue watching / Next up / Search, as long as they give a mixed movie+episode rail and the next unwatched episode per in-progress show.
 - Order of work; suggested: scaffold fork + tokens/fonts/focus → common dialogs → Home → Library → Info → OSD → Search → sweep of inherited windows.
+
+---
+
+## Addendum 1 — Polish round (owner feedback, 2026-12-10)
+
+Owner reviewed v0.1 live on the Mac. Reference for look and feel (inspiration only, nothing copied): Arctic Fuse screenshots in `~/git_repo/kodi-arctic-fuse/` — keep Swiftly's minimal, smooth style.
+
+1. **Detail page backdrop** — anchor the fanart top-right, about 2/3 of the screen wide and reaching roughly halfway down, fading out to the left and bottom into `surface_base`, so most of the image is visible behind the text (Swiftly TV / Arctic Fuse style). Text column stays left.
+2. **Add-on settings dialogs** (seen with Gismeteo) — the right-hand OK / Cancel / Defaults buttons are oversized blocks, and the selected category is a light-grey fill. Restyle DialogAddonSettings (and DialogSettings, same structure) to compact Swiftly buttons and the standard category focus/selected states.
+3. **Weather in the top bar** — when a weather add-on provides current conditions, show today's icon + temperature next to the clock (hidden otherwise).
+4. **More library views** — add the four Embuary-style views, re-implemented in this skin's style (Embuary's layouts as reference only, no code copied): Poster list (list left, big poster + plot right), Big poster wall (5 per row), Info wall (poster wall with backdrop + details of the focused item above), Banner list (TV shows). Each shows the extra movie/show info it needs.
+5. **Search field** — centred under the top bar.
+6. **Landscape grid** — 4 per row with slightly smaller tiles, filling the width.
+7. **Detail page ⋯ menu** — appears top-left; centre it like the other dialogs.
+8. **Episode list back item** — the ".." back button at the very top looks out of place; integrate it (e.g. inline with the header) or drop it in favour of Back.
+9. **Weather window** — the focused summary card is solid white, making its white text invisible; use the inherited translucent focus or dark text.
+10. **Finish Task 11** — review and complete the partial inherited-window sweep (committed as 9f6ca9e, unreviewed), including the two flaky tests.
+11. **Logo / wordmark** for "Fusion" — at the very end, separate step.
+
+Owner notes: leftover test watch-state stays (useful for viewing). Repo remote: github.com/code-by-gunnar/skin.swift.fusion (private).
