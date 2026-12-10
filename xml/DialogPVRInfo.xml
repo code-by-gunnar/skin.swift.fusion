@@ -57,7 +57,7 @@
 					<top>600</top>
 					<width>1520</width>
 					<height>160</height>
-					<itemgap>10</itemgap>
+					<itemgap>info_button_gap</itemgap>
 					<align>center</align>
 					<orientation>horizontal</orientation>
 					<defaultcontrol always="true">5</defaultcontrol>
@@ -66,48 +66,41 @@
 					<onup>61</onup>
 					<ondown>61</ondown>
 					<include content="InfoDialogButton">
-						<param name="width" value="275" />
 						<param name="id" value="5" />
 						<param name="icon" value="icons/infodialogs/launch.png" />
 						<param name="label" value="$LOCALIZE[19165]" />
 						<param name="visible" value="Window.IsActive(PVRGuideInfo)" />
 					</include>
 					<include content="InfoDialogButton">
-						<param name="width" value="275" />
 						<param name="id" value="10" />
 						<param name="icon" value="icons/infodialogs/cinema.png" />
 						<param name="label" value="$LOCALIZE[19190]" />
 						<param name="visible" value="Window.IsActive(PVRGuideInfo)" />
 					</include>
 					<include content="InfoDialogButton">
-						<param name="width" value="275" />
 						<param name="id" value="8" />
 						<param name="icon" value="icons/infodialogs/play_record.png" />
 						<param name="label" value="$LOCALIZE[19687]" />
 						<param name="visible" value="Window.IsActive(PVRGuideInfo) | Window.IsActive(PVRRecordingInfo)" />
 					</include>
 					<include content="InfoDialogButton">
-						<param name="width" value="275" />
 						<param name="id" value="6" />
 						<param name="icon" value="icons/infodialogs/record.png" />
 						<param name="visible" value="Window.IsActive(PVRGuideInfo)" />
 					</include>
 					<include content="InfoDialogButton">
-						<param name="width" value="275" />
 						<param name="id" value="9" />
 						<param name="icon" value="icons/infodialogs/timer.png" />
 						<param name="label" value="$LOCALIZE[19061]" />
 						<param name="visible" value="Window.IsActive(PVRGuideInfo)" />
 					</include>
 					<include content="InfoDialogButton">
-						<param name="width" value="275" />
 						<param name="id" value="11" />
 						<param name="icon" value="icons/infodialogs/bell.png" />
 						<param name="label" value="$LOCALIZE[826]" />
 						<param name="visible" value="Window.IsActive(PVRGuideInfo)" />
 					</include>
 					<include content="InfoDialogButton">
-						<param name="width" value="275" />
 						<param name="id" value="4" />
 						<param name="icon" value="icons/infodialogs/similar.png" />
 						<param name="label" value="$LOCALIZE[19003]" />

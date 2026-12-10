@@ -358,10 +358,10 @@
 					<onup>130</onup>
 					<ondown>50</ondown>
 					<align>center</align>
-					<itemgap>-15</itemgap>
+					<itemgap>info_button_gap</itemgap>
 					<orientation>horizontal</orientation>
 					<control type="group" id="420">
-						<width>264</width>
+						<width>info_button_w</width>
 						<visible>String.IsEqual(ListItem.DBType,album) | String.IsEqual(ListItem.DBType,song)</visible>
 						<control type="button" id="7">
 							<include content="VideoInfoButtonsCommon">
@@ -378,14 +378,14 @@
 							<label>$INFO[ListItem.UserRating]</label>
 							<font>font45_title</font>
 							<left>0</left>
-							<top>24</top>
-							<width>264</width>
+							<top>14</top>
+							<width>info_button_w</width>
 							<align>center</align>
 						</control>
 						<control type="image">
 							<texture>icons/infodialogs/rating.png</texture>
-							<left>108</left>
-							<top>30</top>
+							<left>76</left>
+							<top>20</top>
 							<width>48</width>
 							<height>48</height>
 							<align>center</align>

@@ -15,13 +15,14 @@
 				<param name="header_label" value="" />
 				<param name="header_id" value="2" />
 			</include>
+			<!-- columns: categories x 40-380, settings panel 410-1470, buttons 1500-1780; nothing touches -->
 			<control type="grouplist" id="3">
 				<description>Categories Area</description>
-				<left>29</left>
-				<top>80</top>
-				<width>400</width>
-				<height>596</height>
-				<itemgap>12</itemgap>
+				<left>40</left>
+				<top>96</top>
+				<width>340</width>
+				<height>520</height>
+				<itemgap>8</itemgap>
 				<orientation>vertical</orientation>
 				<onleft>9000</onleft>
 				<onright>5</onright>
@@ -30,31 +31,31 @@
 			</control>
 			<control type="button" id="10">
 				<description>Default Category Button</description>
-				<height>row_h</height>
-				<width>390</width>
-				<textoffsetx>20</textoffsetx>
-				<align>center</align>
+				<height>64</height>
+				<width>340</width>
+				<textoffsetx>28</textoffsetx>
+				<align>left</align>
 				<aligny>center</aligny>
-				<font>font25_title</font>
+				<font>body</font>
 				<textcolor>text_secondary</textcolor>
 				<focusedcolor>text_primary</focusedcolor>
 				<selectedcolor>text_primary</selectedcolor>
 				<texturefocus border="16">fusion/category_selected.png</texturefocus>
-				<texturenofocus border="16" colordiffuse="surface_control">fusion/rr16.png</texturenofocus>
+				<texturenofocus />
 			</control>
 			<control type="image">
 				<left>410</left>
-				<top>80</top>
-				<width>1100</width>
-				<height>740</height>
+				<top>96</top>
+				<width>1060</width>
+				<height>640</height>
 				<texture border="16" colordiffuse="surface_control">fusion/rr16.png</texture>
 			</control>
 			<control type="grouplist" id="5">
 				<description>control area</description>
-				<left>429</left>
-				<top>100</top>
-				<width>1060</width>
-				<height>700</height>
+				<left>426</left>
+				<top>112</top>
+				<width>1012</width>
+				<height>608</height>
 				<pagecontrol>60</pagecontrol>
 				<onleft>3</onleft>
 				<onright>60</onright>
@@ -63,13 +64,13 @@
 			</control>
 			<control type="textbox" id="6">
 				<description>description area</description>
-				<left>50</left>
-				<top>815</top>
-				<right>50</right>
-				<height>70</height>
-				<font>font12</font>
-				<align>justify</align>
-				<textcolor>button_focus</textcolor>
+				<left>410</left>
+				<top>756</top>
+				<width>1060</width>
+				<height>110</height>
+				<font>caption</font>
+				<align>left</align>
+				<textcolor>text_secondary</textcolor>
 				<autoscroll time="3000" delay="5000" repeat="5000">true</autoscroll>
 			</control>
 			<control type="button" id="7">
@@ -107,10 +108,10 @@
 				<include>DefaultSettingButton</include>
 			</control>
 			<control type="grouplist" id="9000">
-				<left>1510</left>
-				<top>92</top>
+				<left>1500</left>
+				<top>96</top>
 				<orientation>vertical</orientation>
-				<width>300</width>
+				<width>280</width>
 				<height>300</height>
 				<itemgap>12</itemgap>
 				<onleft>5</onleft>
@@ -118,34 +119,40 @@
 				<include content="DefaultDialogButton">
 					<param name="id" value="28" />
 					<param name="height" value="button_h" />
+					<param name="width" value="280" />
+					<param name="font" value="body" />
 					<param name="label" value="" />
 				</include>
 				<include content="DefaultDialogButton">
 					<param name="id" value="29" />
 					<param name="height" value="button_h" />
+					<param name="width" value="280" />
+					<param name="font" value="body" />
 					<param name="label" value="" />
 				</include>
 				<include content="DefaultDialogButton">
 					<param name="id" value="30" />
 					<param name="height" value="button_h" />
+					<param name="width" value="280" />
+					<param name="font" value="body" />
 					<param name="label" value="" />
 				</include>
 			</control>
 			<control type="radiobutton" id="20">
-				<left>29</left>
-				<top>700</top>
-				<width>390</width>
-				<height>120</height>
-				<font>font25_title</font>
+				<left>40</left>
+				<top>656</top>
+				<width>340</width>
+				<height>80</height>
+				<font>body</font>
 				<aligny>center</aligny>
 				<onclick>SettingsLevelChange</onclick>
-				<textoffsetx>100</textoffsetx>
+				<textoffsetx>84</textoffsetx>
 				<textoffsety>0</textoffsety>
 				<texturenofocus />
-				<radioposx>40</radioposx>
+				<radioposx>28</radioposx>
 				<radioposy>0</radioposy>
-				<radiowidth>40</radiowidth>
-				<radioheight>40</radioheight>
+				<radiowidth>36</radiowidth>
+				<radioheight>36</radioheight>
 				<onleft>9000</onleft>
 				<onright>5</onright>
 				<onup>3</onup>
@@ -156,10 +163,10 @@
 				<textureradiooffnofocus>icons/settings.png</textureradiooffnofocus>
 			</control>
 			<control type="scrollbar" id="60">
-				<left>1489</left>
-				<top>100</top>
-				<width>12</width>
-				<height>700</height>
+				<left>1450</left>
+				<top>112</top>
+				<width>8</width>
+				<height>608</height>
 				<orientation>vertical</orientation>
 				<onleft>5</onleft>
 				<onright>9000</onright>

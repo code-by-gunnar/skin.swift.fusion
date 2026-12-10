@@ -15,6 +15,11 @@
 	<constant name="detail_w">1040</constant>
 	<constant name="button_h">76</constant>
 	<constant name="chip_h">56</constant>
+	<!-- info-dialog action buttons (add-on, music, PVR info): icon over label, in a row with real gaps -->
+	<constant name="info_button_w">200</constant>
+	<constant name="info_button_h">124</constant>
+	<constant name="info_button_gap">12</constant>
+	<constant name="info_button_text_y">80</constant>
 	<constant name="row_h">84</constant>
 	<constant name="bar_h">5</constant>
 	<constant name="topbar_h">68</constant>

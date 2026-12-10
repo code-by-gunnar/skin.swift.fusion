@@ -57,4 +57,4 @@ def test_weather_icons_cover_every_kodi_code():
         im = Image.open(FUSION / "weather" / f"{code}.png").convert("RGBA")
         assert im.size == (128, 128)
         assert im.getpixel((0, 0))[3] == 0
-        assert max(px[3] for px in im.getdata()) == 255
+        assert im.getchannel("A").getextrema()[1] == 255

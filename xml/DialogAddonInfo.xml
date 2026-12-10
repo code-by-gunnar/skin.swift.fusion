@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Add-on info. Grid: icon card x 80-620; right column x 660-1840 (screenshots row, then the
+     description card 660-1420 and the details card 1440-1840, both ending with the icon card at y 702);
+     button row y 744; disclaimer y 900. Nothing overlaps, every gap is >= 20. -->
 <window>
 	<defaultcontrol always="true">9000</defaultcontrol>
 	<onload condition="!ListItem.Property(addon.isinstalled) + Window.IsActive(addonbrowser)">SetFocus(6)</onload>
@@ -12,13 +15,93 @@
 			<width>1920</width>
 			<control type="group">
 				<include>OpenClose_Right</include>
+				<!-- screenshots: three 16:9 tiles of 380 x 214, 20 apart -->
+				<control type="group">
+					<left>660</left>
+					<top>162</top>
+					<visible>Integer.IsEqual(Container(50).NumItems,0)</visible>
+					<control type="image">
+						<width>380</width>
+						<height>214</height>
+						<texture border="16" colordiffuse="surface_group">fusion/rr16.png</texture>
+					</control>
+					<control type="image">
+						<left>400</left>
+						<width>380</width>
+						<height>214</height>
+						<texture border="16" colordiffuse="surface_group">fusion/rr16.png</texture>
+					</control>
+					<control type="image">
+						<left>800</left>
+						<width>380</width>
+						<height>214</height>
+						<texture border="16" colordiffuse="surface_group">fusion/rr16.png</texture>
+					</control>
+				</control>
+				<control type="panel" id="50">
+					<left>660</left>
+					<top>162</top>
+					<width>1200</width>
+					<height>214</height>
+					<ondown>5000</ondown>
+					<onup>9000</onup>
+					<orientation>horizontal</orientation>
+					<itemlayout height="214" width="400">
+						<control type="image">
+							<width>380</width>
+							<height>214</height>
+							<texture border="16" colordiffuse="surface_group">fusion/rr16.png</texture>
+						</control>
+						<control type="image">
+							<width>380</width>
+							<height>214</height>
+							<texture background="true">$INFO[ListItem.Icon]</texture>
+							<aspectratio>scale</aspectratio>
+						</control>
+					</itemlayout>
+					<focusedlayout height="214" width="400">
+						<control type="image">
+							<width>380</width>
+							<height>214</height>
+							<texture border="16" colordiffuse="surface_group">fusion/rr16.png</texture>
+						</control>
+						<control type="image">
+							<width>380</width>
+							<height>214</height>
+							<texture background="true">$INFO[ListItem.Icon]</texture>
+							<aspectratio>scale</aspectratio>
+						</control>
+						<control type="image">
+							<width>380</width>
+							<height>214</height>
+							<texture border="8" colordiffuse="button_focus">buttons/thumbnail_focused.png</texture>
+							<visible>Control.HasFocus(50)</visible>
+						</control>
+					</focusedlayout>
+				</control>
+				<include content="LeftRightArrows">
+					<param name="list_id" value="50" />
+					<param name="left_posx" value="626" />
+					<param name="right_posx" value="1846" />
+					<param name="posy" value="245" />
+					<param name="visible" value="true" />
+				</include>
+				<!-- description card: the card is an image, the button only adds a translucent focus wash so the text stays readable -->
+				<control type="image">
+					<left>660</left>
+					<top>402</top>
+					<width>760</width>
+					<height>300</height>
+					<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
+				</control>
 				<control type="button" id="5000">
-					<left>605</left>
-					<top>400</top>
-					<width>755</width>
-					<height>435</height>
+					<left>660</left>
+					<top>402</top>
+					<width>760</width>
+					<height>300</height>
 					<label></label>
-					<texturenofocus border="26" colordiffuse="surface_group">fusion/rr26.png</texturenofocus>
+					<texturefocus border="26" colordiffuse="surface_focus">fusion/rr26.png</texturefocus>
+					<texturenofocus />
 					<onup>50</onup>
 					<ondown>9000</ondown>
 					<onclick>SetProperty(TextViewer_Header,$LOCALIZE[31141] $INFO[ListItem.AddonVersion],home)</onclick>
@@ -27,219 +110,117 @@
 					<enable>!String.IsEmpty(ListItem.AddonNews)</enable>
 				</control>
 				<control type="textbox">
-					<left>650</left>
-					<top>430</top>
-					<width>665</width>
-					<height>375</height>
+					<left>690</left>
+					<top>426</top>
+					<width>700</width>
+					<height>252</height>
+					<font>body</font>
+					<textcolor>text_primary</textcolor>
 					<label>$INFO[ListItem.AddonSummary,[B],[/B][CR]]$INFO[ListItem.AddonDescription][CR]$VAR[AddonNewsVar,[I][CR][CR],[/I]]</label>
 					<autoscroll delay="5000" repeat="7500" time="5000">true</autoscroll>
 				</control>
-				<control type="group">
-					<left>606</left>
-					<top>160</top>
-					<visible>Integer.IsEqual(Container(50).NumItems,0)</visible>
-					<control type="image">
-						<width>425</width>
-						<height>260</height>
-						<texture background="true">DefaultNoPreview.png</texture>
-						<aspectratio>scale</aspectratio>
-						<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-						<bordersize>20</bordersize>
-					</control>
-					<control type="image">
-						<left>405</left>
-						<width>425</width>
-						<height>260</height>
-						<texture background="true">DefaultNoPreview.png</texture>
-						<aspectratio>scale</aspectratio>
-						<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-						<bordersize>20</bordersize>
-					</control>
-					<control type="image">
-						<left>810</left>
-						<width>425</width>
-						<height>260</height>
-						<texture background="true">DefaultNoPreview.png</texture>
-						<aspectratio>scale</aspectratio>
-						<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-						<bordersize>20</bordersize>
-					</control>
+				<!-- details card -->
+				<control type="image">
+					<left>1440</left>
+					<top>402</top>
+					<width>400</width>
+					<height>300</height>
+					<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
 				</control>
-				<control type="panel" id="50">
-					<left>618</left>
-					<top>160</top>
-					<width>1215</width>
-					<height>273</height>
-					<ondown>5000</ondown>
-					<onup>9000</onup>
-					<orientation>horizontal</orientation>
-					<itemlayout height="225" width="405">
-						<control type="image">
-							<left>-12</left>
-							<width>425</width>
-							<height>260</height>
-							<texture background="true">DefaultNoPreview.png</texture>
-							<aspectratio>scale</aspectratio>
-							<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-							<bordersize>20</bordersize>
+				<control type="list">
+					<left>1464</left>
+					<top>424</top>
+					<width>352</width>
+					<height>272</height>
+					<pagecontrol/>
+					<itemlayout height="68">
+						<control type="label">
+							<width>352</width>
+							<height>24</height>
+							<font>caption</font>
+							<textcolor>text_secondary</textcolor>
+							<label>$INFO[ListItem.Label]</label>
+						</control>
+						<control type="label">
+							<top>30</top>
+							<width>312</width>
+							<height>28</height>
+							<font>body</font>
+							<textcolor>text_primary</textcolor>
+							<label>$INFO[ListItem.Label2]</label>
 						</control>
 						<control type="image">
-							<left>-12</left>
-							<width>425</width>
-							<height>260</height>
-							<texture background="true">$INFO[ListItem.Icon]</texture>
-							<aspectratio>scale</aspectratio>
-							<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-							<bordersize>20</bordersize>
+							<right>0</right>
+							<top>30</top>
+							<width>28</width>
+							<height>28</height>
+							<texture>$INFO[ListItem.Icon]</texture>
 						</control>
 					</itemlayout>
-					<focusedlayout height="225" width="405">
-						<control type="image">
-							<left>-12</left>
-							<width>425</width>
-							<height>260</height>
-							<texture background="true">DefaultNoPreview.png</texture>
-							<aspectratio>scale</aspectratio>
-							<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-							<bordersize>20</bordersize>
+					<focusedlayout height="68">
+						<control type="label">
+							<width>352</width>
+							<height>24</height>
+							<font>caption</font>
+							<textcolor>text_secondary</textcolor>
+							<label>$INFO[ListItem.Label]</label>
+						</control>
+						<control type="label">
+							<top>30</top>
+							<width>312</width>
+							<height>28</height>
+							<font>body</font>
+							<textcolor>text_primary</textcolor>
+							<label>$INFO[ListItem.Label2]</label>
 						</control>
 						<control type="image">
-							<left>-12</left>
-							<width>425</width>
-							<height>260</height>
-							<texture background="true">$INFO[ListItem.Icon]</texture>
-							<aspectratio>scale</aspectratio>
-							<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-							<bordersize>20</bordersize>
-						</control>
-						<control type="image">
-							<left>4</left>
-							<top>16</top>
-							<width>393</width>
-							<height>228</height>
-							<texture border="8" colordiffuse="button_focus">buttons/thumbnail_focused.png</texture>
+							<right>0</right>
+							<top>30</top>
+							<width>28</width>
+							<height>28</height>
+							<texture>$INFO[ListItem.Icon]</texture>
 						</control>
 					</focusedlayout>
-				</control>
-				<include content="LeftRightArrows">
-					<param name="list_id" value="50" />
-					<param name="left_posx" value="590" />
-					<param name="right_posx" value="1840" />
-					<param name="posy" value="280" />
-					<param name="visible" value="true" />
-				</include>
-				<control type="group">
-					<control type="image">
-						<left>1370</left>
-						<top>420</top>
-						<width>450</width>
-						<height>396</height>
-						<aspectratio>scale</aspectratio>
-						<texture colordiffuse="AAFFFFFF">colors/black.png</texture>
-					</control>
-					<control type="group">
-						<left>1340</left>
-						<top>430</top>
-						<control type="list">
-							<left>42</left>
-							<top>0</top>
-							<width>446</width>
-							<height>385</height>
-							<pagecontrol/>
-							<itemlayout height="75">
-								<control type="label">
-									<left>10</left>
-									<top>0</top>
-									<width>410</width>
-									<height>30</height>
-									<font>font27_narrow</font>
-									<label>$INFO[ListItem.Label,[COLOR button_focus],[/COLOR]]</label>
-								</control>
-								<control type="label">
-									<left>10</left>
-									<top>30</top>
-									<width>380</width>
-									<height>30</height>
-									<font>font27_narrow</font>
-									<label>$INFO[ListItem.Label2]</label>
-								</control>
-								<control type="image">
-									<right>25</right>
-									<top>35</top>
-									<width>32</width>
-									<height>32</height>
-									<texture>$INFO[ListItem.Icon]</texture>
-								</control>
-							</itemlayout>
-							<focusedlayout height="75">
-								<control type="label">
-									<left>10</left>
-									<top>0</top>
-									<width>410</width>
-									<height>30</height>
-									<font>font27_narrow</font>
-									<label>$INFO[ListItem.Label,[COLOR button_focus],[/COLOR]]</label>
-									<scroll>false</scroll>
-								</control>
-								<control type="label">
-									<left>10</left>
-									<top>30</top>
-									<width>380</width>
-									<height>30</height>
-									<font>font27_narrow</font>
-									<label>$INFO[ListItem.Label2]</label>
-									<scroll>false</scroll>
-								</control>
-								<control type="image">
-									<right>25</right>
-									<top>35</top>
-									<width>32</width>
-									<height>32</height>
-									<texture>$INFO[ListItem.Icon]</texture>
-								</control>
-							</focusedlayout>
-							<content>
-								<item>
-									<label>$LOCALIZE[21866]:</label>
-									<label2>$INFO[ListItem.AddonType]</label2>
-									<visible>!String.IsEmpty(ListItem.AddonType)</visible>
-								</item>
-								<item>
-									<label>$LOCALIZE[31150]:</label>
-									<label2>$INFO[ListItem.AddonOrigin]</label2>
-									<icon>$VAR[AddonsOriginVar]</icon>
-									<visible>!String.IsEmpty(ListItem.AddonOrigin)</visible>
-								</item>
-								<item>
-									<label>$LOCALIZE[22031]:</label>
-									<label2>$INFO[ListItem.AddonSize]</label2>
-									<visible>!String.IsEmpty(ListItem.AddonSize)</visible>
-								</item>
-								<item>
-									<label>$LOCALIZE[467]:</label>
-									<label2>$LOCALIZE[31135]</label2>
-									<visible>ListItem.Property(Addon.IsBinary)</visible>
-								</item>
-								<item>
-									<label>$LOCALIZE[126]:</label>
-									<label2>$INFO[ListItem.Property(Addon.Status)]$INFO[ListItem.Property(Addon.ValidUpdateVersion),[CR]($LOCALIZE[19114]: ,)]</label2>
-									<visible>!String.IsEmpty(ListItem.Property(Addon.Status))</visible>
-								</item>
-							</content>
-						</control>
-					</control>
+					<content>
+						<item>
+							<label>$LOCALIZE[21866]</label>
+							<label2>$INFO[ListItem.AddonType]</label2>
+							<visible>!String.IsEmpty(ListItem.AddonType)</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[31150]</label>
+							<label2>$INFO[ListItem.AddonOrigin]</label2>
+							<icon>$VAR[AddonsOriginVar]</icon>
+							<visible>!String.IsEmpty(ListItem.AddonOrigin)</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[22031]</label>
+							<label2>$INFO[ListItem.AddonSize]</label2>
+							<visible>!String.IsEmpty(ListItem.AddonSize)</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[467]</label>
+							<label2>$LOCALIZE[31135]</label2>
+							<visible>ListItem.Property(Addon.IsBinary)</visible>
+						</item>
+						<item>
+							<label>$LOCALIZE[126]</label>
+							<label2>$INFO[ListItem.Property(Addon.Status)]$INFO[ListItem.Property(Addon.ValidUpdateVersion), (,)]</label2>
+							<visible>!String.IsEmpty(ListItem.Property(Addon.Status))</visible>
+						</item>
+					</content>
 				</control>
 				<control type="grouplist" id="9000">
-					<left>90</left>
-					<top>840</top>
-					<width>1740</width>
-					<height>300</height>
+					<left>80</left>
+					<top>744</top>
+					<width>1760</width>
+					<height>124</height>
 					<onleft>9000</onleft>
 					<onright>9000</onright>
 					<onup>5000</onup>
 					<ondown>9000</ondown>
 					<align>center</align>
-					<itemgap>-18</itemgap>
+					<itemgap>info_button_gap</itemgap>
 					<orientation>horizontal</orientation>
 					<include content="InfoDialogButton">
 						<param name="id" value="12" />
@@ -252,15 +233,18 @@
 						<param name="label" value="$LOCALIZE[24020]" />
 					</include>
 					<control type="radiobutton" id="13">
-						<width>262</width>
-						<height>140</height>
+						<width>info_button_w</width>
+						<height>info_button_h</height>
 						<align>center</align>
 						<aligny>top</aligny>
-						<textoffsetx>35</textoffsetx>
-						<textoffsety>76</textoffsety>
-						<radioposx>81</radioposx>
-						<radioposy>17</radioposy>
-						<radiowidth>100</radiowidth>
+						<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
+						<texturenofocus border="16" colordiffuse="surface_control">fusion/rr16.png</texturenofocus>
+						<textoffsetx>10</textoffsetx>
+						<textoffsety>info_button_text_y</textoffsety>
+						<radioposx>58</radioposx>
+						<radioposy>20</radioposy>
+						<radiowidth>84</radiowidth>
+						<radioheight>50</radioheight>
 						<font>font12</font>
 						<visible>Control.IsEnabled(13)</visible>
 					</control>
@@ -297,41 +281,33 @@
 			</control>
 			<control type="group">
 				<include>OpenClose_Left</include>
-				<top>158</top>
 				<left>80</left>
+				<top>162</top>
 				<control type="image">
-					<left>-6</left>
-					<top>4</top>
 					<width>540</width>
 					<height>540</height>
-					<aspectratio>scale</aspectratio>
 					<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
-					<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
-					<bordersize>20</bordersize>
 				</control>
 				<control type="image">
-					<left>14</left>
-					<top>24</top>
-					<width>500</width>
-					<height>500</height>
-					<aspectratio aligny="top">scale</aspectratio>
+					<left>30</left>
+					<top>30</top>
+					<width>480</width>
+					<height>480</height>
+					<aspectratio>keep</aspectratio>
 					<fadetime>300</fadetime>
 					<texture fallback="DefaultAddon.png" background="true">$INFO[ListItem.Art(thumb)]</texture>
 				</control>
 				<control type="group">
 					<visible>String.IsEqual(ListItem.AddonLifecycleType,$LOCALIZE[24170]) | String.IsEqual(ListItem.AddonLifecycleType,$LOCALIZE[24171])</visible>
 					<control type="image">
-						<left>14</left>
-						<top>24</top>
-						<width>500</width>
-						<height>500</height>
-						<texture colordiffuse="AAFFFFFF">colors/black.png</texture>
+						<width>540</width>
+						<height>540</height>
+						<texture border="26" colordiffuse="CC0A0A0B">fusion/rr26.png</texture>
 					</control>
 					<control type="textbox">
-						<left>25</left>
-						<top>24</top>
-						<width>478</width>
-						<height>500</height>
+						<left>30</left>
+						<width>480</width>
+						<height>540</height>
 						<align>center</align>
 						<aligny>center</aligny>
 						<label>$VAR[AddonLifecycleType]</label>
@@ -341,15 +317,16 @@
 			</control>
 			<control type="textbox">
 				<left>150</left>
-				<top>980</top>
+				<top>900</top>
 				<width>1620</width>
-				<height>82</height>
+				<height>70</height>
 				<align>center</align>
 				<aligny>center</aligny>
+				<font>caption</font>
 				<animation effect="fade" start="0" end="100" time="300" delay="300">WindowOpen</animation>
 				<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
 				<label>[I]$INFO[ListItem.AddonDisclaimer][/I]</label>
-				<textcolor>88FFFFFF</textcolor>
+				<textcolor>text_tertiary</textcolor>
 				<autoscroll time="2000" delay="3000" repeat="5000">true</autoscroll>
 			</control>
 			<include content="InfoDialogTopBarInfo">

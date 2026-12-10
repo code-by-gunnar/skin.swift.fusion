@@ -20,9 +20,9 @@
 			<control type="grouplist" id="5">
 				<description>control area</description>
 				<top>133</top>
-				<left>470</left>
+				<left>500</left>
 				<pagecontrol>60</pagecontrol>
-				<right>0</right>
+				<right>edge_page</right>
 				<bottom>137</bottom>
 				<onleft>3</onleft>
 				<onright>60</onright>
@@ -30,16 +30,16 @@
 				<ondown>5</ondown>
 			</control>
 			<control type="image">
-				<left>470</left>
+				<left>500</left>
 				<top>130</top>
-				<right>0</right>
+				<right>edge_page</right>
 				<height>2</height>
 				<texture colordiffuse="border_hairline" border="2">dialogs/separator-grey.png</texture>
 			</control>
 			<control type="image">
-				<left>470</left>
+				<left>500</left>
 				<bottom>135</bottom>
-				<right>0</right>
+				<right>edge_page</right>
 				<height>2</height>
 				<texture colordiffuse="border_hairline" border="2">dialogs/separator-grey.png</texture>
 			</control>
@@ -116,7 +116,7 @@
 			</control>
 		</control>
 		<control type="group">
-			<right>0</right>
+			<right>20</right>
 			<top>133</top>
 			<bottom>137</bottom>
 			<width>60</width>
@@ -173,9 +173,9 @@
 			<include>OpenClose_Right</include>
 			<control type="textbox" id="6">
 				<description>description area</description>
-				<left>510</left>
+				<left>530</left>
 				<bottom>25</bottom>
-				<right>60</right>
+				<right>edge_page</right>
 				<height>104</height>
 				<font>font12</font>
 				<align>justify</align>

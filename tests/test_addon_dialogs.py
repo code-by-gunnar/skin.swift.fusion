@@ -30,7 +30,29 @@ def test_category_buttons_use_inherited_focus_states():
         assert "<include>DialogBackdrop</include>" in (XML / f"{name}.xml").read_text()
     assert "<focusedcolor>text_primary</focusedcolor>" in cat  # never dark text on the selected row
     assert "<selectedcolor>text_primary</selectedcolor>" in cat
-    assert "<height>row_h</height>" in cat
+    assert "<height>64</height>" in cat
+
+
+def test_addon_settings_columns_do_not_overlap():
+    # categories x 40-380, settings panel 410-1470, buttons 1500-1780: each column ends before the next starts
+    text = (XML / "DialogAddonSettings.xml").read_text()
+    cats = _control(text, '<control type="grouplist" id="3">')
+    btns = _control(text, '<control type="grouplist" id="9000">')
+    assert "<left>40</left>" in cats and "<width>340</width>" in cats
+    assert "<left>410</left>" in text and "<width>1060</width>" in text
+    assert "<left>1500</left>" in btns and "<width>280</width>" in btns
+
+
+def test_info_dialog_buttons_have_real_gaps():
+    # Estuary's negative itemgaps assumed padded button textures; Fusion's rr16 has no padding, so they overlapped
+    for name in ("DialogAddonInfo", "DialogMusicInfo", "DialogPVRInfo"):
+        row = _control((XML / f"{name}.xml").read_text(), '<control type="grouplist" id="9000">')
+        assert "<itemgap>info_button_gap</itemgap>" in row, name
+
+
+def test_addon_description_focus_keeps_text_readable():
+    card = _control((XML / "DialogAddonInfo.xml").read_text(), '<control type="button" id="5000">')
+    assert 'colordiffuse="surface_focus"' in card and "focus_fill" not in card
 
 
 def test_weather_summary_focus_keeps_text_readable():
