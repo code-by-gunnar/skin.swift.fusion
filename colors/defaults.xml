@@ -1,21 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <colors>
-	<color name="primary_background">FF0E597E</color>
-	<color name="secondary_background">330BAA8E</color>
-	<color name="dialog_tint">FF1A2123</color>
-	<color name="background">FF000000</color>
-	<color name="bg_image">FF909090</color>
-	<color name="bg_overlay">30FFFFFF</color>
-	<color name="black">FF000000</color>
-	<color name="white">FFF0F0F0</color>
-	<color name="grey">FFA0A0A0</color>
-	<color name="blue">FF7ACAFE</color>
-	<color name="red">FFCE4421</color>
-	<color name="button_focus">FF12A0C7</color>
-	<color name="button_alt_focus">8012A0C7</color>
-	<color name="text_shadow">22000000</color>
-	<color name="border_alpha">60FFFFFF</color>
-	<color name="disabled">40FFFFFF</color>
-	<color name="selected">FFFFB70F</color>
-	<color name="invalid">FFFF0000</color>
+	<!-- Swiftly design tokens (AARRGGBB) -->
+	<color name="surface_base">FF0A0A0B</color>
+	<color name="surface_group">FF131314</color>
+	<color name="surface_control">FF1A1A1C</color>
+	<color name="surface_raised">FF232326</color>
+	<color name="surface_pressed">FF2C2C30</color>
+	<color name="surface_focus">1FFFFFFF</color>
+	<color name="surface_overlay">80000000</color>
+	<color name="text_primary">FFF5F5F7</color>
+	<color name="text_secondary">FFB4B4B9</color>
+	<color name="text_tertiary">FF9A9A9C</color>
+	<color name="text_on_accent">FF061212</color>
+	<color name="text_on_focus">FF0A0A0B</color>
+	<color name="accent">FF50D5DA</color>
+	<color name="accent_light">FF7AE6EA</color>
+	<color name="accent_quiet">FF113435</color>
+	<color name="border_hairline">1AFFFFFF</color>
+	<color name="state_warning">FFE8833A</color>
+	<color name="state_error">FFEF6567</color>
+	<color name="ring_track">4DFFFFFF</color>
+	<color name="badge_resolution">FF7E3BB7</color>
+	<color name="badge_video">FF3F4C9D</color>
+	<color name="badge_audio">FF3B3B40</color>
+	<color name="badge_range">FF784C28</color>
+	<!-- Focus fill is white (kept as its own token; Kodi colors cannot reference other colors) -->
+	<color name="focus_fill">FFFFFFFF</color>
+
+	<!-- Estuary names remapped so inherited windows pick up the tokens above -->
+	<color name="primary_background">FF0A0A0B</color>
+	<color name="secondary_background">1FFFFFFF</color>
+	<color name="dialog_tint">FF131314</color>
+	<color name="background">FF0A0A0B</color>
+	<color name="bg_image">FF9A9A9C</color>
+	<color name="bg_overlay">1FFFFFFF</color>
+	<color name="black">FF0A0A0B</color>
+	<color name="white">FFF5F5F7</color>
+	<color name="grey">FF9A9A9C</color>
+	<color name="lightgrey">FFB4B4B9</color>
+	<color name="blue">FF50D5DA</color>
+	<color name="red">FFEF6567</color>
+	<color name="button_focus">FFFFFFFF</color>
+	<color name="button_alt_focus">1FFFFFFF</color>
+	<color name="text_shadow">00000000</color>
+	<color name="border_alpha">1AFFFFFF</color>
+	<color name="disabled">4DFFFFFF</color>
+	<color name="selected">FF50D5DA</color>
+	<color name="invalid">FFEF6567</color>
 </colors>

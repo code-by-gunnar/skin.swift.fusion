@@ -35,6 +35,7 @@
 		<textoffsetx>7</textoffsetx>
 		<aligny>center</aligny>
 		<pulseonselect>no</pulseonselect>
+		<focusedcolor>text_on_focus</focusedcolor>
 	</default>
 	<default type="togglebutton">
 		<texturefocus border="21" colordiffuse="button_focus">buttons/button-fo.png</texturefocus>
@@ -45,6 +46,7 @@
 		<font>font13</font>
 		<disabledcolor>disabled</disabledcolor>
 		<pulseonselect>no</pulseonselect>
+		<focusedcolor>text_on_focus</focusedcolor>
 	</default>
 	<default type="textbox">
 		<align>left</align>
@@ -114,6 +116,7 @@
 		<align>left</align>
 		<aligny>center</aligny>
 		<pulseonselect>no</pulseonselect>
+		<focusedcolor>text_on_focus</focusedcolor>
 	</default>
 	<default type="colorbutton">
 		<colorwidth>150</colorwidth>
