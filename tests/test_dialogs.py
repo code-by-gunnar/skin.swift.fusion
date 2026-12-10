@@ -20,6 +20,7 @@ BESPOKE = {
 DIALOGS = [
     ("contextmenu", "Window.IsActive(contextmenu)", ("dialog", "contextmenu"), 1000),
     ("select", "Window.IsActive(selectdialog)", ("dialog", "select"), 3),
+    ("multiselect", "Window.IsActive(selectdialog)", ("dialog", "multiselect"), 3),
     ("yesno", "Window.IsActive(yesnodialog)", ("dialog", "yesno"), None),
     ("ok", "Window.IsActive(okdialog)", ("dialog", "ok"), None),
     ("progress", "Window.IsActive(progressdialog)", ("dialog", "progress"), None),
@@ -70,4 +71,22 @@ def test_dialog_opens_renders_and_closes(kodi, name, active, how, focus_id):
     else:
         kodi.press("Back")
     assert kodi.wait_for(f"!{active}", 6), f"{name} did not close"
+    assert kodi.log_errors_since(mark) == []
+
+
+def test_context_menu_from_home_widget_stays_on_screen(kodi):
+    mark = kodi.log_mark()
+    kodi.builtin("ActivateWindow(home)")
+    assert kodi.wait_for("Window.IsActive(home)", 5)
+    kodi.builtin("SetFocus(5300)")  # Recently added movies widget
+    if not kodi.wait_for("Control.HasFocus(5300)", 3):
+        pytest.skip("no widget with items on Home")
+    kodi.press("ContextMenu")
+    assert kodi.wait_for("Window.IsActive(contextmenu)", 5)
+    import time
+
+    time.sleep(0.8)
+    kodi.screenshot("05-contextmenu-home-widget")
+    kodi.press("Back")
+    assert kodi.wait_for("!Window.IsActive(contextmenu)", 5)
     assert kodi.log_errors_since(mark) == []

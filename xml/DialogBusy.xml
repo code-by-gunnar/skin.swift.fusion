@@ -34,6 +34,18 @@
 					<animation effect="rotate" end="-360" center="auto" time="1200" loop="true" reversible="false" condition="true">Conditional</animation>
 					<texture colordiffuse="focus_fill">spinner.png</texture>
 				</control>
+				<control type="label">
+					<left>0</left>
+					<right>0</right>
+					<bottom>14</bottom>
+					<height>32</height>
+					<font>caption</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>text_secondary</textcolor>
+					<label>$INFO[Control.GetLabel(10),,%]</label>
+					<visible>!String.IsEmpty(Control.GetLabel(10))</visible>
+				</control>
 			</control>
 		</control>
 	</controls>

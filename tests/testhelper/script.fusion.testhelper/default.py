@@ -31,3 +31,5 @@ elif kind == "select":
     xbmcgui.Dialog().select("Fusion test", ["First option", "Second option", "Third option"])
 elif kind == "contextmenu":
     xbmcgui.Dialog().contextmenu(["Play", "Mark as watched", "Information", "Remove"])
+elif kind == "multiselect":
+    xbmcgui.Dialog().multiselect("Fusion test", ["First option", "Second option", "Third option"], preselect=[1])

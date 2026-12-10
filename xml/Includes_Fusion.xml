@@ -68,7 +68,7 @@
 		<param name="thumb">false</param>
 		<param name="text_left">32</param>
 		<definition>
-			<itemlayout height="84" width="$PARAM[width]">
+			<itemlayout height="row_h" width="$PARAM[width]">
 				<control type="image">
 					<left>16</left>
 					<top>8</top>
@@ -98,25 +98,47 @@
 				</control>
 				<control type="label">
 					<left>$PARAM[text_left]</left>
-					<right>260</right>
-					<height>84</height>
+					<right>88</right>
+					<height>row_h</height>
 					<font>list_title</font>
 					<aligny>center</aligny>
 					<textcolor>text_primary</textcolor>
+					<selectedcolor>text_primary</selectedcolor>
 					<label>$INFO[ListItem.Label]</label>
+					<visible>String.IsEmpty(ListItem.Label2)</visible>
 				</control>
 				<control type="label">
-					<right>32</right>
-					<width>220</width>
-					<height>84</height>
+					<left>$PARAM[text_left]</left>
+					<right>280</right>
+					<height>row_h</height>
+					<font>list_title</font>
+					<aligny>center</aligny>
+					<textcolor>text_primary</textcolor>
+					<selectedcolor>text_primary</selectedcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>!String.IsEmpty(ListItem.Label2)</visible>
+				</control>
+				<control type="label">
+					<right>88</right>
+					<width>180</width>
+					<height>row_h</height>
 					<font>body</font>
 					<align>right</align>
 					<aligny>center</aligny>
 					<textcolor>text_secondary</textcolor>
+					<selectedcolor>text_secondary</selectedcolor>
 					<label>$INFO[ListItem.Label2]</label>
 				</control>
+				<control type="image">
+					<right>28</right>
+					<centertop>50%</centertop>
+					<width>40</width>
+					<height>40</height>
+					<texture colordiffuse="accent">fusion/icons/circle-check.png</texture>
+					<visible>ListItem.IsSelected</visible>
+				</control>
 			</itemlayout>
-			<focusedlayout height="84" width="$PARAM[width]">
+			<focusedlayout height="row_h" width="$PARAM[width]">
 				<control type="image">
 					<left>0</left>
 					<top>4</top>
@@ -154,23 +176,46 @@
 				</control>
 				<control type="label">
 					<left>$PARAM[text_left]</left>
-					<right>260</right>
-					<height>84</height>
+					<right>88</right>
+					<height>row_h</height>
 					<font>list_title</font>
 					<aligny>center</aligny>
 					<scroll>true</scroll>
 					<textcolor>text_on_focus</textcolor>
+					<selectedcolor>text_on_focus</selectedcolor>
 					<label>$INFO[ListItem.Label]</label>
+					<visible>String.IsEmpty(ListItem.Label2)</visible>
 				</control>
 				<control type="label">
-					<right>32</right>
-					<width>220</width>
-					<height>84</height>
+					<left>$PARAM[text_left]</left>
+					<right>280</right>
+					<height>row_h</height>
+					<font>list_title</font>
+					<aligny>center</aligny>
+					<scroll>true</scroll>
+					<textcolor>text_on_focus</textcolor>
+					<selectedcolor>text_on_focus</selectedcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>!String.IsEmpty(ListItem.Label2)</visible>
+				</control>
+				<control type="label">
+					<right>88</right>
+					<width>180</width>
+					<height>row_h</height>
 					<font>body</font>
 					<align>right</align>
 					<aligny>center</aligny>
 					<textcolor>text_on_focus</textcolor>
+					<selectedcolor>text_on_focus</selectedcolor>
 					<label>$INFO[ListItem.Label2]</label>
+				</control>
+				<control type="image">
+					<right>28</right>
+					<centertop>50%</centertop>
+					<width>40</width>
+					<height>40</height>
+					<texture colordiffuse="text_on_focus">fusion/icons/circle-check.png</texture>
+					<visible>ListItem.IsSelected</visible>
 				</control>
 			</focusedlayout>
 		</definition>
