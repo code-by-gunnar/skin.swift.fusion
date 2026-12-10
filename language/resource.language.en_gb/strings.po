@@ -1002,14 +1002,14 @@ msgstr ""
 
 #: /xml/Timers.xml
 #. One-time prompt heading
-msgctxt "#32013"
-msgid "Open details first?"
+msgctxt "#32015"
+msgid "Recommended settings"
 msgstr ""
 
 #: /xml/Timers.xml
 #. One-time prompt text
-msgctxt "#32014"
-msgid "Selecting a movie or episode in your library will open its detail page instead of playing it. You can change this later in Settings → Media → Videos → Default select action."
+msgctxt "#32016"
+msgid "Selecting a movie or episode in your library will open its detail page instead of playing it, and the \"..\" back item is no longer listed in folders (press Back to go up). You can change both later in Settings → Media → Videos (Default select action) and Settings → Media → General (Show parent folder items)."
 msgstr ""
 
 msgctxt "#32020"

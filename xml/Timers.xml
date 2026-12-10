@@ -16,13 +16,6 @@
         <stop>Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(1109_topbaroverlay),5) | Player.Playing</stop>
     </timer>
     <timer>
-        <name>fusion_skip_parent_episodes</name>
-        <description>Episode list: ".." is invisible there, so focus that reaches it (Up from the first episode) moves straight back down.</description>
-        <start reset="true">Control.HasFocus(53) + ListItem.IsParentFolder + Integer.IsGreater(Container.NumItems,0)</start>
-        <onstart>Action(Down)</onstart>
-        <stop>!ListItem.IsParentFolder</stop>
-    </timer>
-    <timer>
         <name>fusion_skip_parent</name>
         <description>Library: once per folder visit (fusion_folder remembers the folder), move focus off Kodi's ".." item so a folder opens on its first real item. ".." stays reachable with Left/Up; Back goes up as usual.</description>
         <start reset="true">Window.IsActive(videos) + !Container.IsUpdating + [Control.HasFocus(50) | Control.HasFocus(51) | Control.HasFocus(52) | Control.HasFocus(53)] + !String.IsEqual(Window(home).Property(fusion_folder),Container.FolderPath)</start>
@@ -33,10 +26,10 @@
     </timer>
     <timer>
         <name>fusion_select_info</name>
-        <description>Once per skin install: offer to make library Select open the Info dialog (Kodi setting myvideos.selectaction = 3, "Show information"). Home's onload fetches the current value into Window(home).Property(myvideos.selectaction).</description>
-        <start>Window.IsActive(home) + !System.HasActiveModalDialog + !Skin.HasSetting(select_info_asked) + !String.IsEmpty(Window(home).Property(myvideos.selectaction)) + !String.IsEqual(Window(home).Property(myvideos.selectaction),3)</start>
+        <description>Once per skin install: offer the recommended settings, library Select opens the Info dialog (myvideos.selectaction = 3, "Show information") and no ".." items in file lists (filelists.showparentdiritems off). Home's onload fetches selectaction into Window(home).Property(myvideos.selectaction).</description>
+        <start>Window.IsActive(home) + !System.HasActiveModalDialog + !Skin.HasSetting(select_info_asked) + !String.IsEmpty(Window(home).Property(myvideos.selectaction)) + [!String.IsEqual(Window(home).Property(myvideos.selectaction),3) | System.GetBool(filelists.showparentdiritems)]</start>
         <onstart>Skin.SetBool(select_info_asked)</onstart>
-        <onstart>RunScript(script.embuary.helper,action=dialogyesno,header=$LOCALIZE[32013],message=$LOCALIZE[32014],yesaction=RunScript(script.embuary.helper,action=setkodisetting,setting=myvideos.selectaction,value=3))</onstart>
+        <onstart>RunScript(script.embuary.helper,action=dialogyesno,header=$LOCALIZE[32015],message=$LOCALIZE[32016],yesaction=RunScript(script.embuary.helper,action=setkodisetting,setting=myvideos.selectaction,value=3)|RunScript(script.embuary.helper,action=setkodisetting,setting=filelists.showparentdiritems,value=false))</onstart>
         <stop>Skin.HasSetting(select_info_asked)</stop>
     </timer>
 </timers>

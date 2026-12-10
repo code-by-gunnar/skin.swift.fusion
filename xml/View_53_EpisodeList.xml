@@ -3,8 +3,6 @@
 	<!-- Season's episodes: still 448x252 left (the landscape tile card), then "N. Title", runtime,
 	     two lines of plot and the watched check. Focus zooms the still (wide 1.03) and lays a
 	     surface_focus panel behind the row. -->
-	<!-- Kodi's ".." item draws nothing here (FusionEpisodeRow hides it) and Timers.xml keeps focus off
-	     it: Back goes up. -->
 	<include name="View_53_EpisodeList">
 		<control type="list" id="53">
 			<left>rail_list_left</left>
@@ -28,7 +26,7 @@
 					<right>0</right>
 					<bottom>0</bottom>
 					<texture border="26" colordiffuse="surface_focus">fusion/rr26.png</texture>
-					<visible>Control.HasFocus(53) + !ListItem.IsParentFolder</visible>
+					<visible>Control.HasFocus(53)</visible>
 				</control>
 				<include content="FusionEpisodeRow">
 					<param name="focused" value="Control.HasFocus(53)" />
@@ -45,7 +43,6 @@
 	<include name="FusionEpisodeRow">
 		<definition>
 			<control type="group">
-				<visible>!ListItem.IsParentFolder</visible>
 				<control type="group">
 					<left>tile_gap</left>
 					<top>tile_focus_pad</top>

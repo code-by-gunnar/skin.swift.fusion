@@ -2,7 +2,7 @@
 <!-- Swiftly-style Home: top bar, then a vertical stack of rails. Empty rails hide and the stack closes up. -->
 <window>
 	<defaultcontrol always="true">5000</defaultcontrol>
-	<!-- one-time "open details first?" offer: fetch myvideos.selectaction for the fusion_select_info timer -->
+	<!-- one-time "recommended settings" offer: fetch myvideos.selectaction for the fusion_select_info timer -->
 	<onload condition="!Skin.HasSetting(select_info_asked)">RunScript(script.embuary.helper,action=getkodisetting,setting=myvideos.selectaction)</onload>
 	<backgroundcolor>surface_base</backgroundcolor>
 	<controls>

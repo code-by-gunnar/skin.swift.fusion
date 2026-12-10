@@ -71,7 +71,6 @@
 	<constant name="episode_text_left">528</constant><!-- tile_gap + landscape_w + tile_gap: text column right of the still -->
 	<constant name="check_size">40</constant><!-- watched check on library rows -->
 	<constant name="check_inset">28</constant><!-- its distance from the row's right edge -->
-	<constant name="back_button_d">96</constant><!-- round back button that stands in for Kodi's ".." item -->
 	<!-- Info dialog (DialogVideoInfo): Swiftly's detail block, left edge_page, top detail_top, text width detail_w -->
 	<constant name="detail_top">180</constant>
 	<constant name="title_h">62</constant><!-- 48 Bold title line (Swiftly titleSlot) -->

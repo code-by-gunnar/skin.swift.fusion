@@ -126,7 +126,7 @@ def test_landscape_grid(kodi):
         _set_view(kodi, 52)
         assert kodi.info("Container.ViewMode")["Container.ViewMode"] == "Landscape grid"
         assert _columns(kodi, 52) == 4
-        kodi.builtin("SetFocus(52,0,absolute)")  # row 0, column 0 ("..")
+        kodi.builtin("SetFocus(52,0,absolute)")  # row 0, column 0
         assert kodi.wait_for("Container(52).Row(0) + Container(52).Column(0)", 3)
         row = "0"
         for _ in range(3):
@@ -172,7 +172,17 @@ def test_show_select_opens_seasons(kodi, select_opens_info):
     assert kodi.wait_for("Container.Content(tvshows)", 8)
 
 
-def test_parent_item_skipped_and_back_goes_up(kodi):
+@pytest.fixture
+def parent_items_on(kodi):
+    """A user who declined the recommended settings still sees Kodi's ".."; restored afterwards."""
+    key = {"setting": "filelists.showparentdiritems"}
+    was = kodi.rpc("Settings.GetSettingValue", key)["value"]
+    kodi.rpc("Settings.SetSettingValue", {**key, "value": True})
+    yield
+    kodi.rpc("Settings.SetSettingValue", {**key, "value": was})
+
+
+def test_parent_item_skipped_and_back_goes_up(kodi, parent_items_on):
     """Kodi's ".." is a small back button, not the default focus; Back still goes up a level.
     Kodi remembers the last focused item per folder (and keeps Videos in a subfolder of the path it
     is asked for), so the test starts from the shows list, makes a real item the remembered one,
@@ -189,13 +199,11 @@ def test_parent_item_skipped_and_back_goes_up(kodi):
     assert kodi.wait_for("Container.Content(seasons) | Container.Content(episodes)", 8)
     view = kodi.assert_focus_visible("in show again")
     assert kodi.wait_for("!ListItem.IsParentFolder", 3), "opened on the .. item"
-    if view == 53:  # a flattened one-season show: ".." is invisible there and focus skips it
-        return kodi.press("Back")
     kodi.builtin(f"SetFocus({view},0,absolute)")  # still reachable, and focus stays on it
     assert kodi.wait_for("ListItem.IsParentFolder", 3)
     time.sleep(0.6)
     assert kodi.cond("ListItem.IsParentFolder")
-    kodi.screenshot("07-parent-back-button")
+    kodi.screenshot("p5-parent-item-on")
     kodi.builtin(f"SetFocus({view},1,absolute)")  # leave a real item remembered for the next run
     assert kodi.wait_for("!ListItem.IsParentFolder", 3)
     kodi.press("Back")
@@ -234,14 +242,11 @@ def test_episode_list_view(kodi):
     assert _view(kodi) == 53
     assert kodi.info("Container.ViewMode")["Container.ViewMode"] == "Episodes"
     time.sleep(1.5)
-    # ".." is invisible here: the first item is an episode, Up from it never rests on "..", Back goes up
-    assert kodi.wait_for("!ListItem.IsParentFolder", 3)
-    assert kodi.info("ListItem.Label")["ListItem.Label"] != ".."
-    kodi.press("Up")
-    time.sleep(1.2)
-    assert not kodi.cond("ListItem.IsParentFolder")
-    kodi.builtin("SetFocus(53,1,absolute)")
+    # with "show parent folder items" off (the recommended setting) no ".." is listed
     assert kodi.wait_for("Control.HasFocus(53) + !ListItem.IsParentFolder", 3)
+    kodi.builtin("SetFocus(53,0,absolute)")
+    assert kodi.wait_for("Container(53).Row(0)", 3)
+    assert not kodi.cond("ListItem.IsParentFolder")
     time.sleep(1)
     kodi.screenshot("p5-episode-list")
     kodi.press("Back")
