@@ -1,0 +1,29 @@
+import sys
+import time
+from urllib.parse import parse_qsl
+
+import xbmc
+import xbmcgui
+
+# Kodi passes params as key=value argv entries (or one query string); handle both.
+params = {}
+for arg in sys.argv[1:]:
+    params.update(parse_qsl(arg.lstrip("?")))
+
+if "builtin" in params:
+    xbmc.executebuiltin(params["builtin"])
+
+kind = params.get("dialog")
+if kind == "yesno":
+    xbmcgui.Dialog().yesno("Fusion test", "Yes or no?")
+elif kind == "ok":
+    xbmcgui.Dialog().ok("Fusion test", "OK dialog")
+elif kind == "progress":
+    d = xbmcgui.DialogProgress()
+    d.create("Fusion test", "Working...")
+    d.update(40)
+    for _ in range(100):  # stay open ~10s or until closed by the test
+        if d.iscanceled():
+            break
+        xbmc.sleep(100)
+    d.close()

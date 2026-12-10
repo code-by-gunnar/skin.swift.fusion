@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="script.fusion.testhelper" name="Fusion Test Helper" version="0.1.0" provider-name="swift-fusion">
+  <requires>
+    <import addon="xbmc.python" version="3.0.1"/>
+  </requires>
+  <extension point="xbmc.python.script" library="default.py"/>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Dev-only helper for Swift Fusion tests</summary>
+    <description lang="en_GB">Runs builtins and opens dialogs on request. Never packaged.</description>
+    <platform>all</platform>
+  </extension>
+</addon>
