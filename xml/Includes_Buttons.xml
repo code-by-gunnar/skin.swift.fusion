@@ -158,7 +158,7 @@
 		<width>120</width>
 		<height>120</height>
 		<textoffsety>27</textoffsety>
-		<texturefocus colordiffuse="focus_fill">fusion/circle.png</texturefocus>
+		<texturefocus colordiffuse="focus_fill">fusion/circle_inset.png</texturefocus>
 		<texturenofocus />
 		<align>center</align>
 		<aligny>top</aligny>
@@ -195,7 +195,7 @@
 				<onclick>$PARAM[onclick_2]</onclick>
 				<font></font>
 				<label>$PARAM[label]</label>
-				<texturefocus colordiffuse="focus_fill">fusion/circle.png</texturefocus>
+				<texturefocus colordiffuse="focus_fill">fusion/circle_inset.png</texturefocus>
 				<texturenofocus />
 				<radioposx>40</radioposx>
 				<radioposy>0</radioposy>
@@ -220,7 +220,7 @@
 				<onclick>$PARAM[onclick]</onclick>
 				<font></font>
 				<label>$PARAM[label]</label>
-				<texturefocus colordiffuse="focus_fill">fusion/circle.png</texturefocus>
+				<texturefocus colordiffuse="focus_fill">fusion/circle_inset.png</texturefocus>
 				<texturenofocus />
 				<radioposx>40</radioposx>
 				<radioposy>0</radioposy>

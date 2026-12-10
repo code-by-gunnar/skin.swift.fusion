@@ -76,7 +76,7 @@
 				<height>16</height>
 				<info>Player.Progress</info>
 				<texturebg border="3" colordiffuse="60FFFFFF">colors/white50.png</texturebg>
-				<midtexture colordiffuse="button_focus">colors/white.png</midtexture>
+				<midtexture colordiffuse="accent">colors/white.png</midtexture>
 				<visible>!VideoPlayer.Content(LiveTV)</visible>
 			</control>
 			<control type="slider">
@@ -134,7 +134,7 @@
 				<height>8</height>
 				<texturebg border="3" colordiffuse="00FFFFFF">colors/white50.png</texturebg>
 				<lefttexture>colors/white.png</lefttexture>
-				<midtexture colordiffuse="FFFF0000">colors/white.png</midtexture>
+				<midtexture colordiffuse="state_error">colors/white.png</midtexture>
 				<righttexture>colors/white.png</righttexture>
 				<info>Player.Editlist</info>
 			</control>

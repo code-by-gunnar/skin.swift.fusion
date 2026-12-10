@@ -34,14 +34,14 @@
 				<top>130</top>
 				<right>0</right>
 				<height>2</height>
-				<texture colordiffuse="button_focus" border="2">dialogs/separator-grey.png</texture>
+				<texture colordiffuse="border_hairline" border="2">dialogs/separator-grey.png</texture>
 			</control>
 			<control type="image">
 				<left>470</left>
 				<bottom>135</bottom>
 				<right>0</right>
 				<height>2</height>
-				<texture colordiffuse="button_focus" border="2">dialogs/separator-grey.png</texture>
+				<texture colordiffuse="border_hairline" border="2">dialogs/separator-grey.png</texture>
 			</control>
 		</control>
 		<control type="button" id="7">
@@ -65,7 +65,7 @@
 		<control type="image" id="11">
 			<description>separator image</description>
 			<height>3</height>
-			<texture colordiffuse="AAAAAAAA" border="3">dialogs/separator-grey.png</texture>
+			<texture colordiffuse="border_hairline" border="3">dialogs/separator-grey.png</texture>
 		</control>
 		<control type="label" id="14">
 			<description>Default Label</description>
@@ -92,9 +92,9 @@
 			</include>
 			<control type="grouplist" id="3">
 				<description>button area</description>
-				<left>0</left>
+				<left>edge_page</left>
 				<top>130</top>
-				<width>470</width>
+				<width>390</width>
 				<height>810</height>
 				<usecontrolcoords>true</usecontrolcoords>
 				<onleft>5</onleft>
@@ -106,8 +106,8 @@
 				<description>Default Category Button</description>
 				<left>0</left>
 				<height>85</height>
-				<width>470</width>
-				<textoffsetx>40</textoffsetx>
+				<width>390</width>
+				<textoffsetx>28</textoffsetx>
 				<aligny>center</aligny>
 				<font>font37</font>
 				<texturefocus border="16" colordiffuse="surface_focus">fusion/rr16.png</texturefocus>
@@ -145,17 +145,17 @@
 			<depth>DepthContentPanel</depth>
 			<include>OpenClose_Left</include>
 			<control type="radiobutton" id="20">
-				<width>470</width>
-				<left>0</left>
+				<width>390</width>
+				<left>edge_page</left>
 				<bottom>70</bottom>
 				<height>90</height>
 				<aligny>center</aligny>
 				<onclick>SettingsLevelChange</onclick>
-				<textoffsetx>100</textoffsetx>
+				<textoffsetx>88</textoffsetx>
 				<textoffsety>0</textoffsety>
 				<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
 				<texturenofocus />
-				<radioposx>40</radioposx>
+				<radioposx>28</radioposx>
 				<radioposy>0</radioposy>
 				<radiowidth>40</radiowidth>
 				<radioheight>40</radioheight>

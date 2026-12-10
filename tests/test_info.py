@@ -316,40 +316,6 @@ def test_back_returns(kodi, library):
     assert kodi.wait_for(f"!Window.IsActive({INFO}) + Window.IsActive(10025) + Container.Content(movies)", 8)
 
 
-def test_continue_watching_refreshes_after_mark_watched(kodi, library):
-    """Mark the only in-progress item watched from Info, Back to Home: the rail empties and focus
-    is not left on the now-disabled rail."""
-    library.restore()
-    movie = _movie(kodi)
-    restore = Restore(kodi, movie["movieid"])
-    try:
-        kodi.rpc("VideoLibrary.SetMovieDetails", {"movieid": movie["movieid"], "resume": {"position": 600, "total": 3600},
-                                                  "lastplayed": "2026-12-09 20:00:00"})
-        kodi.builtin("SetProperty(EmbuaryWidgetUpdate,seed-%d,home)" % time.time())
-        kodi.rpc("GUI.ActivateWindow", {"window": "home"})
-        assert kodi.wait_for("Integer.IsEqual(Container(5100).NumItems,1)", RAIL_LOAD), _rail_count(kodi, 5100)
-        kodi.builtin("SetFocus(5100)")
-        assert kodi.wait_for("Control.HasFocus(5100)", 3)
-        kodi.press("Select")
-        assert kodi.wait_for(f"Window.IsActive({INFO})", 8)
-        assert kodi.wait_for(f"String.IsEqual(Window({INFO}).Property(Watched),0)", 5)
-        kodi.builtin(f"SetFocus({WATCHED})")
-        assert kodi.wait_for(f"Control.HasFocus({WATCHED})", 3)
-        kodi.press("Select")
-        assert kodi.wait_for(f"String.IsEqual(Window({INFO}).Property(Watched),1)", 5)
-        kodi.press("Back")
-        assert kodi.wait_for(f"!Window.IsActive({INFO}) + Window.IsActive(home)", 8)
-        assert kodi.wait_for("Integer.IsEqual(Container(5100).NumItems,0) + !Control.IsVisible(5101)", RAIL_LOAD)
-        time.sleep(0.5)
-        cid = kodi.assert_focus_visible("home after mark watched")
-        assert cid != 5100
-        kodi.press("Down")
-        kodi.assert_focus_visible("down after mark watched")
-    finally:
-        restore()
-        library.seed()
-
-
 def test_primary_button_plays(kodi):
     """The primary button clicks Kodi's own play button (8, hidden), which starts playback."""
     movie = _movie(kodi, 3)

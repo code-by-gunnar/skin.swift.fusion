@@ -34,7 +34,7 @@
 				<width>400</width>
 				<height>112</height>
 				<texturebg border="2" colordiffuse="ring_track">fusion/bar.png</texturebg>
-				<midtexture colordiffuse="button_focus">colors/white.png</midtexture>
+				<midtexture colordiffuse="accent">colors/white.png</midtexture>
 				<info>Player.Volume</info>
 			</control>
 			<control type="slider">

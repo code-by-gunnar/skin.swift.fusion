@@ -77,6 +77,8 @@ def assert_focus_visible(where: str) -> int:
     """Something is focused, and it is visible and enabled; returns its id."""
     cid = int(info("System.CurrentControlId")["System.CurrentControlId"] or 0)
     assert cid != 0, f"{where}: nothing focused"
+    if cid < 0:  # controls Kodi builds itself (settings rows, -200...) have negative ids no condition can query
+        return cid
     assert cond(f"Control.IsVisible({cid}) + Control.IsEnabled({cid})"), f"{where}: focus on hidden/disabled {cid}"
     return cid
 
@@ -114,6 +116,7 @@ def screenshot(name: str, use_builtin: bool = False) -> Path:
             if not src.exists() or src.stat().st_size != size:
                 continue  # still being written
             dst = SHOTS / f"{name}.png"
+            dst.parent.mkdir(exist_ok=True)
             src.replace(dst)
             return dst
         time.sleep(0.2)
@@ -123,7 +126,12 @@ def screenshot(name: str, use_builtin: bool = False) -> Path:
 _WARN_WORDS = ("skin", "include", "texture", "font", "variable")
 # Known noise seen in kodi.log, unrelated to the skin: the NAS being unreachable
 # (SMB/TRUENAS lookups, permission errors) and Kodi's own cache/seek warnings.
-_IGNORE = ("TRUENAS", "SMBFile", "unix_err", "CFileCache")
+_IGNORE = ("TRUENAS", "SMBFile", "unix_err", "CFileCache",
+           # Kodi-internal: CGUIDialogContextMenu deletes its cloned buttons without freeing their
+           # textures, so after any context menu the next skin unload warns about the template's
+           # focus texture (reproduced: swapping the template texture moves the warning with it).
+           # The template has a file of its own so only this one warning is ignored.
+           "Having to cleanup texture fusion/menu_focus.png")
 
 
 def log_mark() -> int:

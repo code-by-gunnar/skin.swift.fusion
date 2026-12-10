@@ -87,8 +87,18 @@ def build() -> dict[Path, bytes]:
     files: dict[Path, Image.Image] = {}
     for r in (14, 16, 24, 26):
         files[OUT / f"rr{r}.png"] = rounded(4 * r, 4 * r, r)
+    # The context menu's button template is cloned by Kodi, and Kodi deletes the clones without
+    # releasing their textures (GUIDialogContextMenu), so the template's focus texture leaks until the
+    # next skin unload logs "Having to cleanup texture". A file of its own (an rr16 copy) keeps that
+    # Kodi warning, which tools/kodi.py ignores, from masking a real leak of rr16.
+    files[OUT / "menu_focus.png"] = rounded(64, 64, 16)
     files[OUT / "pill.png"] = rounded(112, 56, 28)
     files[OUT / "circle.png"] = rounded(128, 128, 64)
+    # keyboard/numeric keys: Estuary's roundbutton-fo geometry (80 px circle centred in 120), so the
+    # focus circle of a key in a tight grid (negative itemgap) does not overlap its neighbours
+    inset = Image.new("RGBA", (120, 120), (255, 255, 255, 0))
+    inset.paste(rounded(80, 80, 40), (20, 20))
+    files[OUT / "circle_inset.png"] = inset
     files[OUT / "toggle_track.png"] = rounded(TRACK_W, TRACK_H, TRACK_H / 2)
     files[OUT / "toggle_knob.png"] = rounded(KNOB, KNOB, KNOB / 2)
     files[OUT / "toggle_on.png"] = toggle(True)

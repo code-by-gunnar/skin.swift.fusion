@@ -19,8 +19,6 @@
 	<include file="View_55_WideList.xml" />
 	<include file="View_503_NowPlaying.xml" />
 	<include file="View_500_Wall.xml" />
-	<include file="View_501_Banner.xml" />
-	<include file="View_502_FanArt.xml" />
 	<include file="View_50_RowList.xml" />
 	<include file="View_51_PosterGrid.xml" />
 	<include file="View_52_LandscapeGrid.xml" />
@@ -955,10 +953,10 @@
 				<texturefocus />
 				<texturenofocus />
 				<label></label>
-				<textureradioofffocus colordiffuse="EEFFFFFF">dialogs/close.png</textureradioofffocus>
-				<textureradiooffnofocus colordiffuse="EEFFFFFF">special://xbmc/media/vendor_icon.png</textureradiooffnofocus>
-				<textureradioonfocus colordiffuse="EEFFFFFF">dialogs/close.png</textureradioonfocus>
-				<textureradioonnofocus colordiffuse="EEFFFFFF">special://xbmc/media/vendor_icon.png</textureradioonnofocus>
+				<textureradioofffocus colordiffuse="text_primary">dialogs/close.png</textureradioofffocus>
+				<textureradiooffnofocus colordiffuse="text_tertiary">dialogs/close.png</textureradiooffnofocus>
+				<textureradioonfocus colordiffuse="text_primary">dialogs/close.png</textureradioonfocus>
+				<textureradioonnofocus colordiffuse="text_tertiary">dialogs/close.png</textureradioonnofocus>
 				<onclick>Action(close)</onclick>
 				<visible>!Skin.HasSetting(touchmode)</visible>
 			</control>
@@ -975,7 +973,7 @@
 		</control>
 	</include>
 	<include name="TopBar">
-		<param name="sublabel">$INFO[Container.SortMethod,$LOCALIZE[31022]: ,  ∙  ]$INFO[Container.CurrentItem,, / ]$INFO[Container.NumItems]</param>
+		<param name="sublabel">$INFO[Container.SortMethod,$LOCALIZE[31022]: ,  ·  ]$INFO[Container.CurrentItem,, / ]$INFO[Container.NumItems]</param>
 		<definition>
 			<control type="group">
 				<animation effect="slide" end="0,-112" time="300" tween="sine" easing="inout" condition="$EXP[infodialog_active]">conditional</animation>
@@ -1436,7 +1434,7 @@
 				<height>15</height>
 				<info>Player.Progress</info>
 				<texturebg border="2" colordiffuse="ring_track">fusion/bar.png</texturebg>
-				<midtexture colordiffuse="button_focus">colors/white.png</midtexture>
+				<midtexture colordiffuse="accent">colors/white.png</midtexture>
 			</control>
 			<control type="button" id="87">
 				<include>HiddenObject</include>
@@ -1533,7 +1531,7 @@
 					<height>120</height>
 					<label></label>
 					<onclick>ActivateWindow(1103)</onclick>
-					<texturefocus colordiffuse="focus_fill">fusion/circle.png</texturefocus>
+					<texturefocus colordiffuse="focus_fill">fusion/circle_inset.png</texturefocus>
 					<texturenofocus />
 					<radioposx>34</radioposx>
 					<radioposy>34</radioposy>
@@ -1564,7 +1562,7 @@
 			<onclick>Action(Back)</onclick>
 			<animation effect="fade" start="0" end="100" time="400" condition="Window.Previous(home)">WindowOpen</animation>
 			<animation effect="fade" start="100" end="0" time="300" condition="Window.Next(home)">WindowClose</animation>
-			<texturefocus colordiffuse="focus_fill">fusion/circle.png</texturefocus>
+			<texturefocus colordiffuse="focus_fill">fusion/circle_inset.png</texturefocus>
 			<texturenofocus />
 			<radioposx>30</radioposx>
 			<radiowidth>60</radiowidth>
@@ -1585,7 +1583,7 @@
 			<aligny>center</aligny>
 			<onclick>Dialog.Close(all,true)</onclick>
 			<onclick>Action(FullScreen)</onclick>
-			<texturefocus colordiffuse="focus_fill">fusion/circle.png</texturefocus>
+			<texturefocus colordiffuse="focus_fill">fusion/circle_inset.png</texturefocus>
 			<texturenofocus />
 			<radioposx>30</radioposx>
 			<radiowidth>60</radiowidth>
@@ -1606,7 +1604,7 @@
 			<align>center</align>
 			<aligny>center</aligny>
 			<onfocus>Action(Back)</onfocus>
-			<texturefocus colordiffuse="focus_fill">fusion/circle.png</texturefocus>
+			<texturefocus colordiffuse="focus_fill">fusion/circle_inset.png</texturefocus>
 			<texturenofocus />
 			<radioposx>30</radioposx>
 			<radiowidth>60</radiowidth>

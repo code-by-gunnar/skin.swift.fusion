@@ -33,3 +33,9 @@ elif kind == "contextmenu":
     xbmcgui.Dialog().contextmenu(["Play", "Mark as watched", "Information", "Remove"])
 elif kind == "multiselect":
     xbmcgui.Dialog().multiselect("Fusion test", ["First option", "Second option", "Third option"], preselect=[1])
+elif kind == "keyboard":
+    xbmcgui.Dialog().input("Fusion test", "Kodi")
+elif kind == "numeric":
+    xbmcgui.Dialog().numeric(0, "Fusion test", "1234")
+elif kind == "textviewer":
+    xbmcgui.Dialog().textviewer("Fusion test", "Text viewer body.\n\n" + "A longer paragraph of text. " * 30)

@@ -310,7 +310,7 @@
 					<info2>PVR.TimeshiftProgressEpgStart</info2>
 					<info>PVR.TimeshiftProgressPlayPos</info>
 					<texturebg border="2" colordiffuse="ring_track">fusion/bar.png</texturebg>
-					<midtexture colordiffuse="button_focus">colors/white.png</midtexture>
+					<midtexture colordiffuse="accent">colors/white.png</midtexture>
 				</control>
 				<control type="progress">
 					<left>0</left>
@@ -365,7 +365,7 @@
 				<height>16</height>
 				<info>PVR.EpgEventProgress</info>
 				<texturebg border="2" colordiffuse="ring_track">fusion/bar.png</texturebg>
-				<midtexture colordiffuse="button_focus">colors/white.png</midtexture>
+				<midtexture colordiffuse="accent">colors/white.png</midtexture>
 			</control>
 		</control>
 	</include>
@@ -543,7 +543,7 @@
 				<onup>$PARAM[control_onupdown_id]</onup>
 				<ondown>$PARAM[control_onupdown_id]</ondown>
 				<viewtype label="$PARAM[viewtype_label]">list</viewtype>
-				<progresstexture border="$PARAM[progress_texture_border]" colordiffuse="button_focus">$PARAM[progress_texture]</progresstexture>
+				<progresstexture border="$PARAM[progress_texture_border]" colordiffuse="accent">$PARAM[progress_texture]</progresstexture>
 				<rulerdatelayout width="1700" height="45" condition="$PARAM[has_rulerdate_layout]">
 					<control type="label">
 						<width>1700</width>

@@ -39,7 +39,7 @@
 			<textoffsetx>28</textoffsetx>
 			<textcolor>text_primary</textcolor>
 			<focusedcolor>text_on_focus</focusedcolor>
-			<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
+			<texturefocus border="16" colordiffuse="focus_fill">fusion/menu_focus.png</texturefocus><!-- not rr16: see tools/make_textures.py -->
 			<texturenofocus />
 		</control>
 	</controls>

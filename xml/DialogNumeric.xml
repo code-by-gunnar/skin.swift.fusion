@@ -168,12 +168,12 @@
 						<description>prev button</description>
 						<width>125</width>
 						<height>125</height>
-						<texturefocus colordiffuse="focus_fill">fusion/circle.png</texturefocus>
+						<texturefocus colordiffuse="focus_fill">fusion/circle_inset.png</texturefocus>
 						<texturenofocus />
 						<textureradioonfocus colordiffuse="text_on_focus">icons/keyboard/arrowleft.png</textureradioonfocus>
-						<textureradioonnofocus colordiffuse="FFFFFFFF">icons/keyboard/arrowleft.png</textureradioonnofocus>
+						<textureradioonnofocus colordiffuse="text_primary">icons/keyboard/arrowleft.png</textureradioonnofocus>
 						<textureradioofffocus colordiffuse="text_on_focus">icons/keyboard/arrowleft.png</textureradioofffocus>
-						<textureradiooffnofocus colordiffuse="FFFFFFFF">icons/keyboard/arrowleft.png</textureradiooffnofocus>
+						<textureradiooffnofocus colordiffuse="text_primary">icons/keyboard/arrowleft.png</textureradiooffnofocus>
 						<radioposx>40</radioposx>
 						<radiowidth>36</radiowidth>
 						<radioheight>36</radioheight>
@@ -191,12 +191,12 @@
 						<description>next button</description>
 						<width>125</width>
 						<height>125</height>
-						<texturefocus colordiffuse="focus_fill">fusion/circle.png</texturefocus>
+						<texturefocus colordiffuse="focus_fill">fusion/circle_inset.png</texturefocus>
 						<texturenofocus />
 						<textureradioonfocus colordiffuse="text_on_focus">icons/keyboard/arrowright.png</textureradioonfocus>
-						<textureradioonnofocus colordiffuse="FFFFFFFF">icons/keyboard/arrowright.png</textureradioonnofocus>
+						<textureradioonnofocus colordiffuse="text_primary">icons/keyboard/arrowright.png</textureradioonnofocus>
 						<textureradioofffocus colordiffuse="text_on_focus">icons/keyboard/arrowright.png</textureradioofffocus>
-						<textureradiooffnofocus colordiffuse="FFFFFFFF">icons/keyboard/arrowright.png</textureradiooffnofocus>
+						<textureradiooffnofocus colordiffuse="text_primary">icons/keyboard/arrowright.png</textureradiooffnofocus>
 						<radioposx>45</radioposx>
 						<radiowidth>36</radiowidth>
 						<radioheight>36</radioheight>

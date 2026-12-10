@@ -239,7 +239,7 @@
 					<label/>
 					<textoffsetx>40</textoffsetx>
 					<textwidth>230</textwidth>
-					<texturefocus colordiffuse="focus_fill">fusion/circle.png</texturefocus>
+					<texturefocus colordiffuse="focus_fill">fusion/circle_inset.png</texturefocus>
 					<texturenofocus />
 					<radioposx>39</radioposx>
 					<radioposy>0</radioposy>
@@ -285,7 +285,7 @@
 					<label/>
 					<textoffsetx>40</textoffsetx>
 					<textwidth>230</textwidth>
-					<texturefocus colordiffuse="focus_fill">fusion/circle.png</texturefocus>
+					<texturefocus colordiffuse="focus_fill">fusion/circle_inset.png</texturefocus>
 					<texturenofocus />
 					<radioposx>40</radioposx>
 					<radioposy>0</radioposy>

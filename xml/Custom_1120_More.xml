@@ -118,7 +118,7 @@
 					<item>
 						<label>$LOCALIZE[24001]</label>
 						<icon>fusion/icons/puzzle.png</icon>
-						<onclick>ActivateWindow(AddonBrowser,addons://,return)</onclick>
+						<onclick>ActivateWindow(AddonBrowser,root,return)</onclick>
 					</item>
 					<item>
 						<label>$LOCALIZE[1]</label>

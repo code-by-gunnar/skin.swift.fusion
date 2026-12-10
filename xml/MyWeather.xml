@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
-	<defaultcontrol always="true">15100</defaultcontrol>
+	<defaultcontrol always="true">2000</defaultcontrol>
 	<backgroundcolor>background</backgroundcolor>
 	<menucontrol>10000</menucontrol>
 	<controls>
@@ -51,6 +51,9 @@
 			<visible>!Player.HasMedia</visible>
 		</control>
 		<control type="grouplist" id="2000">
+			<!-- the daily forecast when it is fetched, else the group's first focusable control (the
+			     location button); a window default of 15100 left nothing focused before the fetch -->
+			<defaultcontrol always="true">15100</defaultcontrol>
 			<orientation>vertical</orientation>
 			<top>0</top>
 			<height>100%</height>

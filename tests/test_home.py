@@ -10,6 +10,7 @@ import lint
 
 ROOT = Path(__file__).resolve().parent.parent
 MORE = 1120  # Custom_1120_More.xml (1100 is Estuary's add-on launcher)
+ADDONS_ROOT = "addons://"
 RAIL_LOAD = 20  # embuary plugin rails can be slow on first load
 
 # tab button id, expected window, expected folder path prefix
@@ -25,7 +26,7 @@ TABS = [
 # position in the More panel, expected window, expected folder path prefix
 MORE_ITEMS = [
     pytest.param(0, 10502, None, id="music"),
-    pytest.param(1, 10040, None, id="addons"),
+    pytest.param(1, 10040, ADDONS_ROOT, id="addons"),
     pytest.param(2, 10002, None, id="pictures"),
     pytest.param(3, "tv", None, id="tv"),
     pytest.param(4, 10060, None, id="favourites"),
@@ -143,14 +144,15 @@ def test_tabs_reach(kodi, tab, win, path):
     assert kodi.log_errors_since(mark) == []
 
 
-# Inherited Estuary windows with known log noise, fixed in the Task 11 sweep.
-INHERITED_NOISE = ("Control 15100 in window 12600 has been asked to focus",)
-
-
 @pytest.mark.parametrize("pos,win,path", MORE_ITEMS)
 def test_more_reaches_all(kodi, pos, win, path):
     if win == "tv":  # without a PVR add-on, Live TV offers the PVR client list (as Estuary does)
         win = 10700 if kodi.cond("System.HasPVRAddon") else 10040
+    if path == ADDONS_ROOT:
+        # Kodi remembers the add-on browser's last folder; More must still open its root, so that
+        # Back returns to More (an earlier test or visit leaving a subfolder made this flaky)
+        kodi.rpc("GUI.ActivateWindow", {"window": "addonbrowser", "parameters": ["addons://user/xbmc.gui.skin/"]})
+        assert kodi.wait_for("String.StartsWith(Container.FolderPath,addons://user/)", 8)
     mark = kodi.log_mark()
     _home(kodi)
     kodi.builtin(f"ActivateWindow({MORE})")
@@ -164,10 +166,11 @@ def test_more_reaches_all(kodi, pos, win, path):
     assert kodi.wait_for(f"Window.IsActive({win})", 8), f"More item {pos} did not open {win}"
     if path:
         assert kodi.wait_for(f"String.StartsWith(Container.FolderPath,{path})", 8)
+    if path == ADDONS_ROOT:
+        assert kodi.wait_for(f"String.IsEqual(Container.FolderPath,{ADDONS_ROOT})", 8), kodi.info("Container.FolderPath")
     kodi.press("Back")
     assert kodi.wait_for(f"Window.IsActive({MORE})", 8), (kodi.window(), kodi.info("Container.FolderPath"))
-    errors = [e for e in kodi.log_errors_since(mark) if not any(n in e for n in INHERITED_NOISE)]
-    assert errors == []
+    assert kodi.log_errors_since(mark) == []
 
 
 def test_power_opens_shutdown_menu(kodi):

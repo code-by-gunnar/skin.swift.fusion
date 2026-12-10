@@ -1,0 +1,31 @@
+# Inherited Estuary windows visited by tests/test_inherited.py.
+# name (screenshot name)   window that must become active   how to open it
+#   window:<name>[,<param>...]  JSON-RPC GUI.ActivateWindow
+#   dialog:<kind>               script.fusion.testhelper opens an xbmcgui dialog
+#   special:<name>              a step sequence in test_inherited.py
+settings            settings            window:settings
+systemsettings      systemsettings      window:systemsettings
+playersettings      playersettings      window:playersettings
+mediasettings       mediasettings       window:mediasettings
+pvrsettings         pvrsettings         window:pvrsettings
+servicesettings     servicesettings     window:servicesettings
+interfacesettings   interfacesettings   window:interfacesettings
+profiles            profiles            window:profiles
+skinsettings        skinsettings        window:skinsettings
+systeminfo          systeminfo          window:systeminfo
+eventlog            eventlog            window:eventlog
+filemanager         filemanager         window:filemanager
+addonbrowser        addonbrowser        window:addonbrowser
+addoninfo           addoninformation    special:addoninfo
+music               music               window:music
+pictures            pictures            window:pictures
+tvguide             tvguide             special:pvr
+tvchannels          tvchannels          special:pvr
+favourites          favouritesbrowser   window:favouritesbrowser
+weather             weather             window:weather
+keyboard            virtualkeyboard     dialog:keyboard
+numeric             numericinput        dialog:numeric
+slider              sliderdialog        special:slider
+textviewer          textviewer          dialog:textviewer
+startup             home                window:startup
+shutdownmenu        shutdownmenu        window:shutdownmenu
