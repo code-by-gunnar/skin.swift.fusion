@@ -245,9 +245,9 @@
 					<radioposy>0</radioposy>
 					<radiowidth>40</radiowidth>
 					<radioheight>40</radioheight>
-					<textureradioonfocus>icons/submenu/add-ons.png</textureradioonfocus>
+					<textureradioonfocus colordiffuse="text_on_focus">icons/submenu/add-ons.png</textureradioonfocus>
 					<textureradioonnofocus>icons/submenu/add-ons.png</textureradioonnofocus>
-					<textureradioofffocus>icons/submenu/add-ons.png</textureradioofffocus>
+					<textureradioofffocus colordiffuse="text_on_focus">icons/submenu/add-ons.png</textureradioofffocus>
 					<textureradiooffnofocus>icons/submenu/add-ons.png</textureradiooffnofocus>
 				</control>
 				<control type="radiobutton" id="802">
@@ -268,9 +268,9 @@
 					<radiowidth>40</radiowidth>
 					<radioheight>40</radioheight>
 					<enable>Integer.IsGreater(Container(8000).NumItems,0)</enable>
-					<textureradioonfocus>icons/submenu/updatelibrary.png</textureradioonfocus>
+					<textureradioonfocus colordiffuse="text_on_focus">icons/submenu/updatelibrary.png</textureradioonfocus>
 					<textureradioonnofocus>icons/submenu/updatelibrary.png</textureradioonnofocus>
-					<textureradioofffocus>icons/submenu/updatelibrary.png</textureradioofffocus>
+					<textureradioofffocus colordiffuse="text_on_focus">icons/submenu/updatelibrary.png</textureradioofffocus>
 					<textureradiooffnofocus>icons/submenu/updatelibrary.png</textureradiooffnofocus>
 					<textureradioondisabled colordiffuse="disabled">icons/submenu/updatelibrary.png</textureradioondisabled>
 					<textureradiooffdisabled colordiffuse="disabled">icons/submenu/updatelibrary.png</textureradiooffdisabled>
@@ -291,9 +291,9 @@
 					<radioposy>0</radioposy>
 					<radiowidth>40</radiowidth>
 					<radioheight>40</radioheight>
-					<textureradioonfocus>icons/settings.png</textureradioonfocus>
+					<textureradioonfocus colordiffuse="text_on_focus">icons/settings.png</textureradioonfocus>
 					<textureradioonnofocus>icons/settings.png</textureradioonnofocus>
-					<textureradioofffocus>icons/settings.png</textureradioofffocus>
+					<textureradioofffocus colordiffuse="text_on_focus">icons/settings.png</textureradioofffocus>
 					<textureradiooffnofocus>icons/settings.png</textureradiooffnofocus>
 				</control>
 				<control type="label" id="804">

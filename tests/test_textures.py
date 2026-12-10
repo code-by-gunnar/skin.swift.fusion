@@ -5,10 +5,9 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from make_textures import ICONS  # noqa: E402
 FUSION = ROOT / "media" / "fusion"
-ICONS = ["play", "pause", "rotate-ccw", "rotate-cw", "skip-forward", "skip-back", "subtitles", "audio-lines",
-         "list", "settings", "bookmark", "film", "circle-check", "ellipsis", "search", "power", "star",
-         "chevron-down"]
 
 
 def test_generator_is_in_sync():

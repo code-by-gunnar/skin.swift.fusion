@@ -93,9 +93,13 @@ def screenshot(name: str) -> Path:
     end = time.time() + 5
     while time.time() < end:
         new = [p for p in SHOTS.glob("screenshot*") if before.get(p) != p.stat().st_mtime]
+        new = [p for p in new if p.stat().st_size > 0]
         if new:
-            time.sleep(0.3)
             src = max(new, key=lambda p: p.stat().st_mtime)
+            size = src.stat().st_size
+            time.sleep(0.3)
+            if not src.exists() or src.stat().st_size != size:
+                continue  # still being written
             dst = SHOTS / f"{name}.png"
             src.replace(dst)
             return dst
