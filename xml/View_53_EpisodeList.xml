@@ -12,7 +12,6 @@
 			<width>episode_list_w</width>
 			<bottom>0</bottom>
 			<viewtype label="$LOCALIZE[20360]">biginfo</viewtype>
-			<focusposition>0</focusposition>
 			<scrolltime tween="cubic" easing="out">240</scrolltime>
 			<preloaditems>2</preloaditems>
 			<onup>9050</onup>
