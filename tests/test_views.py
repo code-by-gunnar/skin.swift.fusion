@@ -17,10 +17,10 @@ from test_library import MOVIES, SHOWS, _open, _show
 ROOT = Path(__file__).resolve().parent.parent
 XML = ROOT / "xml"
 SETS = "videodb://movies/sets/"
-ALL_VIEWS = tuple(range(50, 58))
+ALL_VIEWS = tuple(range(50, 59))
 NEW_FILES = {54: "View_54_BigList.xml", 55: "View_55_BannerList.xml",
-             56: "View_56_Seasons.xml", 57: "View_57_Sets.xml"}
-LABELS = {54: "Big list", 55: "Banners", 56: "Seasons", 57: "Sets"}
+             56: "View_56_Seasons.xml", 57: "View_57_Sets.xml", 58: "View_58_MediaInfo.xml"}
+LABELS = {54: "Big list", 55: "Banners", 56: "Seasons", 57: "Sets", 58: "Media info"}
 SHOW_ART = ("banner", "landscape", "fanart")
 
 
@@ -55,7 +55,10 @@ def _switched(kodi, view):
 
 
 def _focus(kodi, view, index=0):
-    kodi.builtin(f"SetFocus({view},{index},absolute)")
+    """Focuses the index-th real item. Kodi's ".." (on by default, owner's choice) takes position 0
+    but is not counted by Container.CurrentItem."""
+    position = index + 1 if kodi.cond("Container.HasParent") else index
+    kodi.builtin(f"SetFocus({view},{position},absolute)")
     assert kodi.wait_for(f"Control.HasFocus({view}) + Integer.IsEqual(Container({view}).CurrentItem,{index + 1})", 3)
     kodi.assert_focus_visible(f"view {view}")
 
@@ -70,7 +73,7 @@ def _labels(kodi, view):
 
 def test_views_registered_and_lint():
     nav = (XML / "MyVideoNav.xml").read_text()
-    assert "<views>51,53,52,50,54,55,56,57</views>" in nav
+    assert "<views>51,53,52,50,54,55,56,57,58</views>" in nav
     for view, name in NEW_FILES.items():
         assert f"<include>{Path(name).stem}</include>" in nav
     listed = {l.strip() for l in (ROOT / "tools" / "bespoke.txt").read_text().splitlines()}
@@ -84,7 +87,7 @@ def test_views_registered_and_lint():
         text = f.read_text()
         types += re.findall(r"<viewtype[^>]*>(\w+)</viewtype>", text)
         types += re.findall(r'<param name="viewtype" value="(\w+)"', text)
-    assert len(types) == 8 and len(set(types)) == 8, types
+    assert len(types) == 9 and len(set(types)) == 9, types
     assert not {"list", "auto"} & set(types)
 
 
@@ -145,13 +148,15 @@ def test_banner_list_and_missing_art(kodi):
     mark = kodi.log_mark()
     _open(kodi, SHOWS, "tvshows")
     with _switched(kodi, 55):
+        first = 1 if kodi.cond("Container.HasParent") else 0  # Kodi's ".." takes position 0
         _focus(kodi, 55, 0)
         _focus(kodi, 55, 2)
-        assert kodi.info("Container(55).Column")["Container(55).Column"] == "0", "not 2 per row"
+        column = kodi.info("Container(55).Column")["Container(55).Column"]
+        assert column == str((2 + first) % 2), "not 2 per row"
         time.sleep(1.5)
         kodi.screenshot("p6-view-55")
         ids = [int(kodi.info(f"Container(55).ListItemAbsolute({i}).DBID")[f"Container(55).ListItemAbsolute({i}).DBID"])
-               for i in (0, 1)]
+               for i in (first, first + 1)]
         before = {sid: _show_art(kodi, sid) for sid in ids}
         try:
             kodi.rpc("VideoLibrary.SetTVShowDetails", {"tvshowid": ids[0], "art": {"banner": None}})
@@ -159,7 +164,7 @@ def test_banner_list_and_missing_art(kodi):
             kodi.rpc("GUI.ActivateWindow", {"window": "home"})
             _open(kodi, SHOWS, "tvshows")
             assert _current(kodi) == 55
-            key = "Container(55).ListItemAbsolute(1).Art(fanart)"
+            key = f"Container(55).ListItemAbsolute({first + 1}).Art(fanart)"
             assert kodi.info(key)[key] == ""
             _focus(kodi, 55, 2)  # both tiles of the first row unfocused
             time.sleep(1.5)
@@ -184,7 +189,7 @@ def test_seasons_view(kodi):
         item = kodi.info("Container(56).ListItem.Label", "Container(56).ListItem.Property(TotalEpisodes)",
                          "Container.ShowPlot", "Container(56).ListItem.Plot")
         assert title == item["Container(56).ListItem.Label"]
-        assert meta.startswith(f'{item["Container(56).ListItem.Property(TotalEpisodes)"]} Episodes'), meta
+        assert meta.startswith(f'{item["Container(56).ListItem.Property(TotalEpisodes)"]} episodes'), meta
         assert plot == (item["Container(56).ListItem.Plot"] or item["Container.ShowPlot"])
         assert kodi.cond("Control.IsVisible(5603)") == bool(plot)
         time.sleep(1.5)
@@ -238,3 +243,14 @@ def test_status_badge_on_tiles_and_rows():
     badge = fusion[fusion.index('<include name="FusionStatusBadge">'):]
     assert "$EXP[fusion_item_watched]" in badge and "$EXP[fusion_item_unwatched_count]" in badge
     assert "UnWatchedEpisodes" in fusion
+
+
+def test_media_info_view_registered():
+    """Eminence's Media info (58): offered in the video library for movies, shows, seasons, episodes, sets."""
+    nav = (ROOT / "xml" / "MyVideoNav.xml").read_text()
+    assert "58" in nav[nav.index("<views>"):nav.index("</views>")].split(",")
+    assert "<include>View_58_MediaInfo</include>" in nav
+    view = (ROOT / "xml" / "View_58_MediaInfo.xml").read_text()
+    for content in ("movies", "tvshows", "seasons", "episodes", "sets"):
+        assert f"Container.Content({content})" in view
+    assert '<include content="FusionStatusBadge">' in view

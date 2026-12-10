@@ -1071,6 +1071,11 @@ msgctxt "#32045"
 msgid "unwatched"
 msgstr ""
 
+#. Library view name (MyVideoNav.xml): compact list on the left, the focused item's art and details on the right
+msgctxt "#32052"
+msgid "Media info"
+msgstr ""
+
 #. Library view name (MyVideoNav.xml): list rows with artwork, details and plot
 msgctxt "#32050"
 msgid "Big list"

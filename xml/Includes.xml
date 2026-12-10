@@ -27,6 +27,7 @@
 	<include file="View_55_BannerList.xml" />
 	<include file="View_56_Seasons.xml" />
 	<include file="View_57_Sets.xml" />
+	<include file="View_58_MediaInfo.xml" />
 	<include file="Variables.xml" />
 	<constant name="DepthDialog">0.50</constant>
 	<constant name="DepthDialog+">0.52</constant>

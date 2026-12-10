@@ -15,6 +15,7 @@ View_54_BigList.xml
 View_55_BannerList.xml
 View_56_Seasons.xml
 View_57_Sets.xml
+View_58_MediaInfo.xml
 DialogVideoInfo.xml
 VideoOSD.xml
 DialogSeekBar.xml
