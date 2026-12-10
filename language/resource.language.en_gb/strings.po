@@ -921,3 +921,51 @@ msgstr ""
 msgctxt "#31611"
 msgid "System"
 msgstr ""
+
+#: /xml/Home.xml
+#. Skin wordmark in the top bar
+msgctxt "#32000"
+msgid "Fusion"
+msgstr ""
+
+#: /xml/Home.xml
+#. Home rail: in-progress movies and episodes
+msgctxt "#32001"
+msgid "Continue watching"
+msgstr ""
+
+#: /xml/Home.xml
+#. Home rail: next unwatched episode of shows in progress
+msgctxt "#32002"
+msgid "Next up"
+msgstr ""
+
+#: /xml/Home.xml
+#. Home rail
+msgctxt "#32003"
+msgid "Recently added movies"
+msgstr ""
+
+#: /xml/Home.xml
+#. Home rail
+msgctxt "#32004"
+msgid "Recently added episodes"
+msgstr ""
+
+#: /xml/Home.xml
+#. Home rail: random unwatched movies
+msgctxt "#32005"
+msgid "Unwatched movies"
+msgstr ""
+
+#: /xml/Home.xml
+#. Top bar tab and title of the More page
+msgctxt "#32006"
+msgid "More"
+msgstr ""
+
+#: /xml/Home.xml
+#. More page tile
+msgctxt "#32007"
+msgid "Live TV"
+msgstr ""

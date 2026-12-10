@@ -20,4 +20,20 @@
 	<constant name="row_inset_plain">88</constant>
 	<constant name="row_inset_label2">280</constant>
 	<constant name="row_label2_w">180</constant>
+	<!-- Home rails (Kodi constants cannot add, so derived values are spelled out with their sum) -->
+	<constant name="rails_top">168</constant><!-- edge_top + topbar_h + 40 (Swiftly barBottom + 40) -->
+	<constant name="rail_header_h">56</constant>
+	<constant name="tile_focus_pad">20</constant><!-- room above a tile for its focus zoom -->
+	<constant name="rail_list_left">40</constant><!-- edge_page - tile_gap: each item carries its leading gap -->
+	<constant name="rail_tiles_top">60</constant><!-- rail_header_h + rail_header_gap - tile_focus_pad -->
+	<constant name="caption_line">34</constant>
+	<constant name="subline_h">30</constant>
+	<constant name="landscape_item_w">488</constant><!-- landscape_w + tile_gap -->
+	<constant name="poster_item_w">248</constant><!-- poster_w + tile_gap -->
+	<constant name="landscape_list_h">354</constant><!-- tile_focus_pad + landscape_h + 18 (caption gap) + caption_line + subline_h -->
+	<constant name="poster_list_h">414</constant><!-- tile_focus_pad + poster_h + 18 (caption gap) + caption_line + subline_h -->
+	<constant name="landscape_rail_h">414</constant><!-- rail_tiles_top + landscape_list_h -->
+	<constant name="poster_rail_h">474</constant><!-- rail_tiles_top + poster_list_h -->
+	<constant name="tab_pad">28</constant>
+	<constant name="focus_time">140</constant>
 </includes>

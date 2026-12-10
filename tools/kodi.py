@@ -83,13 +83,18 @@ def wait_for(expr: str, timeout: float = 5) -> bool:
         time.sleep(0.25)
 
 
-def screenshot(name: str) -> Path:
+def screenshot(name: str, use_builtin: bool = False) -> Path:
+    """use_builtin: the screenshot *action* closes some dialogs (e.g. the shutdown menu) before it
+    is taken; the TakeScreenshot builtin does not."""
     SHOTS.mkdir(exist_ok=True)
     if not _state["shots"]:
         rpc("Settings.SetSettingValue", {"setting": "debug.screenshotpath", "value": str(SHOTS) + "/"})
         _state["shots"] = True
     before = {p: p.stat().st_mtime for p in SHOTS.glob("screenshot*")}
-    action("screenshot")
+    if use_builtin:
+        builtin("TakeScreenshot")
+    else:
+        action("screenshot")
     end = time.time() + 5
     while time.time() < end:
         new = [p for p in SHOTS.glob("screenshot*") if before.get(p) != p.stat().st_mtime]

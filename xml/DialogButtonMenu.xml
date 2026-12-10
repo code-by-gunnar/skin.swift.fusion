@@ -3,19 +3,91 @@
 	<defaultcontrol>9000</defaultcontrol>
 	<include>Animation_DialogPopupOpenClose</include>
 	<controls>
+		<include>DialogBackdrop</include>
+		<!-- Power menu: a popover under the top bar's power button (right edge_page, below topbar). -->
 		<control type="group">
-			<centerleft>50%</centerleft>
-			<width>600</width>
-			<centertop>50%</centertop>
-			<height>700</height>
-			<include content="DialogBackgroundCommons">
-				<param name="width" value="600" />
-				<param name="height" value="80" />
-				<param name="header_label" value="$LOCALIZE[31072]" />
-				<param name="header_id" value="2" />
+			<right>edge_page</right>
+			<top>144</top>
+			<width>520</width>
+			<height>696</height>
+			<include content="PopoverPanel">
+				<param name="list_id" value="9000" />
+				<param name="rows" value="1" />
+				<param name="width" value="520" />
+				<param name="height" value="108" />
+				<param name="inner_w" value="516" />
+				<param name="inner_h" value="104" />
 			</include>
-			<control type="panel" id="9000">
-				<include>ButtonMenuList</include>
+			<include content="PopoverPanel">
+				<param name="list_id" value="9000" />
+				<param name="rows" value="2" />
+				<param name="width" value="520" />
+				<param name="height" value="192" />
+				<param name="inner_w" value="516" />
+				<param name="inner_h" value="188" />
+			</include>
+			<include content="PopoverPanel">
+				<param name="list_id" value="9000" />
+				<param name="rows" value="3" />
+				<param name="width" value="520" />
+				<param name="height" value="276" />
+				<param name="inner_w" value="516" />
+				<param name="inner_h" value="272" />
+			</include>
+			<include content="PopoverPanel">
+				<param name="list_id" value="9000" />
+				<param name="rows" value="4" />
+				<param name="width" value="520" />
+				<param name="height" value="360" />
+				<param name="inner_w" value="516" />
+				<param name="inner_h" value="356" />
+			</include>
+			<include content="PopoverPanel">
+				<param name="list_id" value="9000" />
+				<param name="rows" value="5" />
+				<param name="width" value="520" />
+				<param name="height" value="444" />
+				<param name="inner_w" value="516" />
+				<param name="inner_h" value="440" />
+			</include>
+			<include content="PopoverPanel">
+				<param name="list_id" value="9000" />
+				<param name="rows" value="6" />
+				<param name="width" value="520" />
+				<param name="height" value="528" />
+				<param name="inner_w" value="516" />
+				<param name="inner_h" value="524" />
+			</include>
+			<include content="PopoverPanel">
+				<param name="list_id" value="9000" />
+				<param name="rows" value="7" />
+				<param name="width" value="520" />
+				<param name="height" value="612" />
+				<param name="inner_w" value="516" />
+				<param name="inner_h" value="608" />
+			</include>
+			<include content="PopoverPanel">
+				<param name="list_id" value="9000" />
+				<param name="rows" value="8" />
+				<param name="width" value="520" />
+				<param name="height" value="696" />
+				<param name="inner_w" value="516" />
+				<param name="inner_h" value="692" />
+			</include>
+			<control type="list" id="9000">
+				<left>12</left>
+				<top>12</top>
+				<width>496</width>
+				<height>672</height>
+				<onup>9000</onup>
+				<ondown>9000</ondown>
+				<onleft>9000</onleft>
+				<onright>9000</onright>
+				<scrolltime>200</scrolltime>
+				<include content="DialogRow">
+					<param name="width" value="496" />
+					<param name="list_id" value="9000" />
+				</include>
 				<content>
 					<item>
 						<label>$LOCALIZE[13012]</label>

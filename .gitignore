@@ -4,3 +4,4 @@ dist/
 __pycache__/
 .superpowers/
 xml/Custom_1199_LogProbe.xml
+tests/fixtures/state.json

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- More: a grid of cards reaching every Kodi section the top bar does not (Music, Add-ons, Pictures,
+     Live TV, Favourites, Weather, video Files). Live TV without a PVR add-on opens the PVR client
+     list, as Estuary's Home does. Id 1120: 1100-1110 are Estuary custom windows. -->
+<window id="1120">
+	<defaultcontrol always="true">6000</defaultcontrol>
+	<backgroundcolor>surface_base</backgroundcolor>
+	<controls>
+		<control type="group">
+			<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
+			<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
+			<control type="label">
+				<left>edge_page</left>
+				<top>rails_top</top>
+				<width>1400</width>
+				<height>rail_header_h</height>
+				<font>section</font>
+				<aligny>center</aligny>
+				<textcolor>text_primary</textcolor>
+				<label>$LOCALIZE[32006]</label>
+			</control>
+			<control type="panel" id="6000">
+				<left>edge_page</left>
+				<top>248</top><!-- rails_top + rail_header_h + rail_header_gap -->
+				<width>1760</width>
+				<height>520</height>
+				<orientation>vertical</orientation>
+				<onup>9000</onup>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<itemlayout width="400" height="260">
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>360</width>
+						<height>220</height>
+						<texture border="24" colordiffuse="surface_control">fusion/rr24.png</texture>
+					</control>
+					<control type="image">
+						<left>36</left>
+						<top>36</top>
+						<width>64</width>
+						<height>64</height>
+						<texture colordiffuse="text_primary">$INFO[ListItem.Icon]</texture>
+					</control>
+					<control type="label">
+						<left>36</left>
+						<top>140</top>
+						<width>288</width>
+						<height>44</height>
+						<font>list_title</font>
+						<aligny>center</aligny>
+						<textcolor>text_primary</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+					</control>
+				</itemlayout>
+				<focusedlayout width="400" height="260">
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>360</width>
+						<height>220</height>
+						<texture border="24" colordiffuse="surface_control">fusion/rr24.png</texture>
+						<visible>!Control.HasFocus(6000)</visible>
+					</control>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>360</width>
+						<height>220</height>
+						<texture border="24" colordiffuse="focus_fill">fusion/rr24.png</texture>
+						<visible>Control.HasFocus(6000)</visible>
+					</control>
+					<control type="image">
+						<left>36</left>
+						<top>36</top>
+						<width>64</width>
+						<height>64</height>
+						<texture colordiffuse="text_primary">$INFO[ListItem.Icon]</texture>
+						<visible>!Control.HasFocus(6000)</visible>
+					</control>
+					<control type="image">
+						<left>36</left>
+						<top>36</top>
+						<width>64</width>
+						<height>64</height>
+						<texture colordiffuse="text_on_focus">$INFO[ListItem.Icon]</texture>
+						<visible>Control.HasFocus(6000)</visible>
+					</control>
+					<control type="label">
+						<left>36</left>
+						<top>140</top>
+						<width>288</width>
+						<height>44</height>
+						<font>list_title</font>
+						<aligny>center</aligny>
+						<textcolor>text_primary</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+						<visible>!Control.HasFocus(6000)</visible>
+					</control>
+					<control type="label">
+						<left>36</left>
+						<top>140</top>
+						<width>288</width>
+						<height>44</height>
+						<font>list_title</font>
+						<aligny>center</aligny>
+						<textcolor>text_on_focus</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+						<visible>Control.HasFocus(6000)</visible>
+					</control>
+				</focusedlayout>
+				<content>
+					<item>
+						<label>$LOCALIZE[2]</label>
+						<icon>fusion/icons/headphones.png</icon>
+						<onclick>ActivateWindow(Music,root,return)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[24001]</label>
+						<icon>fusion/icons/puzzle.png</icon>
+						<onclick>ActivateWindow(AddonBrowser,addons://,return)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[1]</label>
+						<icon>fusion/icons/image.png</icon>
+						<onclick>ActivateWindow(Pictures,sources://pictures/,return)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[32007]</label>
+						<icon>fusion/icons/tv.png</icon>
+						<onclick condition="System.HasPVRAddon">ActivateWindow(TVChannels)</onclick>
+						<onclick condition="!System.HasPVRAddon">ActivateWindow(AddonBrowser,addons://default_binary_addons_source/kodi.pvrclient,return)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[1036]</label>
+						<icon>fusion/icons/star.png</icon>
+						<onclick>ActivateWindow(FavouritesBrowser)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[8]</label>
+						<icon>fusion/icons/cloud-sun.png</icon>
+						<onclick>ActivateWindow(Weather)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[744]</label>
+						<icon>fusion/icons/folder.png</icon>
+						<onclick>ActivateWindow(Videos,sources://video/,return)</onclick>
+					</item>
+				</content>
+			</control>
+		</control>
+		<include content="FusionTopBar">
+			<param name="ondown" value="6000" />
+		</include>
+	</controls>
+</window>

@@ -3,3 +3,6 @@ DialogSelect.xml
 DialogConfirm.xml
 DialogNotification.xml
 DialogBusy.xml
+Home.xml
+Custom_1120_More.xml
+DialogButtonMenu.xml

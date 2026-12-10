@@ -274,6 +274,30 @@
 		</definition>
 	</include>
 
+	<!-- Popover panel (hairline + surface_group, corner 26) sized for `rows` rows of row_h plus
+	     12 px padding top and bottom; shown when the menu list has exactly that many items. -->
+	<include name="PopoverPanel">
+		<definition>
+			<control type="group">
+				<visible>Integer.IsEqual(Container($PARAM[list_id]).NumItems,$PARAM[rows])</visible>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>$PARAM[height]</height>
+					<texture border="26" colordiffuse="border_hairline">fusion/rr26.png</texture>
+				</control>
+				<control type="image">
+					<left>2</left>
+					<top>2</top>
+					<width>$PARAM[inner_w]</width>
+					<height>$PARAM[inner_h]</height>
+					<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
+				</control>
+			</control>
+		</definition>
+	</include>
+
 	<!-- Select dialog (list 3 plain / list 6 with thumbs, buttons 5/8/7). Game and video layouts stay Estuary's. -->
 	<include name="DialogSelectLayout">
 		<control type="group">
@@ -378,4 +402,429 @@
 			</control>
 		</control>
 	</include>
+
+	<!-- ============ Top bar, rails and tiles (Home, More; later Library and Search) ============ -->
+
+	<!-- Top-bar tab: pill button. White fill when focused; surface_focus pill when it is the current
+	     section (selected) and not focused. -->
+	<include name="TopBarTab">
+		<definition>
+			<control type="togglebutton" id="$PARAM[id]">
+				<width>auto</width>
+				<height>topbar_h</height>
+				<label>$PARAM[label]</label>
+				<altlabel>$PARAM[label]</altlabel>
+				<font>list_title</font>
+				<textoffsetx>tab_pad</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<textcolor>text_secondary</textcolor>
+				<focusedcolor>text_on_focus</focusedcolor>
+				<texturefocus border="28" colordiffuse="focus_fill">fusion/pill.png</texturefocus>
+				<texturenofocus />
+				<alttexturefocus border="28" colordiffuse="focus_fill">fusion/pill.png</alttexturefocus>
+				<alttexturenofocus border="28" colordiffuse="surface_focus">fusion/pill.png</alttexturenofocus>
+				<usealttexture>$PARAM[selected]</usealttexture>
+				<onclick>$PARAM[onclick]</onclick>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Swiftly top bar: wordmark, tabs (grouplist 9000, tabs 9010-9015), clock and power (9020).
+	     The current tab is derived from the active window, so callers only say where Down goes. -->
+	<include name="FusionTopBar">
+		<param name="ondown">noop</param>
+		<definition>
+			<control type="group">
+				<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
+				<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
+				<control type="grouplist" id="9000">
+					<left>edge_page</left>
+					<top>edge_top</top>
+					<width>1400</width>
+					<height>topbar_h</height>
+					<orientation>horizontal</orientation>
+					<itemgap>8</itemgap>
+					<onright>9020</onright>
+					<ondown>$PARAM[ondown]</ondown>
+					<control type="label">
+						<width>220</width>
+						<height>topbar_h</height>
+						<font>section</font>
+						<aligny>center</aligny>
+						<textcolor>text_primary</textcolor>
+						<label>$LOCALIZE[32000]</label>
+					</control>
+					<include content="TopBarTab">
+						<param name="id" value="9010" />
+						<param name="label" value="$LOCALIZE[10000]" />
+						<param name="onclick" value="ActivateWindow(home)" />
+						<param name="selected" value="Window.IsActive(home)" />
+					</include>
+					<include content="TopBarTab">
+						<param name="id" value="9011" />
+						<param name="label" value="$LOCALIZE[342]" />
+						<param name="onclick" value="ActivateWindow(Videos,videodb://movies/titles/,return)" />
+						<param name="selected" value="Window.IsActive(videos) + String.StartsWith(Container.FolderPath,videodb://movies/)" />
+					</include>
+					<include content="TopBarTab">
+						<param name="id" value="9012" />
+						<param name="label" value="$LOCALIZE[20343]" />
+						<param name="onclick" value="ActivateWindow(Videos,videodb://tvshows/titles/,return)" />
+						<param name="selected" value="Window.IsActive(videos) + String.StartsWith(Container.FolderPath,videodb://tvshows/)" />
+					</include>
+					<include content="TopBarTab">
+						<param name="id" value="9013" />
+						<param name="label" value="$LOCALIZE[137]" />
+						<param name="onclick" value="ActivateWindow(1121)" />
+						<param name="selected" value="Window.IsActive(1121)" />
+					</include>
+					<include content="TopBarTab">
+						<param name="id" value="9014" />
+						<param name="label" value="$LOCALIZE[32006]" />
+						<param name="onclick" value="ActivateWindow(1120)" />
+						<param name="selected" value="Window.IsActive(1120)" />
+					</include>
+					<include content="TopBarTab">
+						<param name="id" value="9015" />
+						<param name="label" value="$LOCALIZE[5]" />
+						<param name="onclick" value="ActivateWindow(Settings)" />
+						<param name="selected" value="Window.IsActive(settings)" />
+					</include>
+				</control>
+				<control type="label">
+					<right>176</right>
+					<top>edge_top</top>
+					<width>200</width>
+					<height>topbar_h</height>
+					<font>clock</font>
+					<align>right</align>
+					<aligny>center</aligny>
+					<textcolor>text_secondary</textcolor>
+					<label>$INFO[System.Time]</label>
+				</control>
+				<control type="button" id="9020">
+					<right>edge_page</right>
+					<top>edge_top</top>
+					<width>topbar_h</width>
+					<height>topbar_h</height>
+					<label />
+					<texturefocus colordiffuse="focus_fill">fusion/circle.png</texturefocus>
+					<texturenofocus colordiffuse="surface_control">fusion/circle.png</texturenofocus>
+					<onleft>9000</onleft>
+					<ondown>$PARAM[ondown]</ondown>
+					<onclick>ActivateWindow(ShutdownMenu)</onclick>
+				</control>
+				<control type="image">
+					<right>98</right>
+					<top>78</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="text_primary">fusion/icons/power.png</texture>
+					<visible>!Control.HasFocus(9020)</visible>
+				</control>
+				<control type="image">
+					<right>98</right>
+					<top>78</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="text_on_focus">fusion/icons/power.png</texture>
+					<visible>Control.HasFocus(9020)</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Thin rounded progress bar: accent on ring_track. -->
+	<include name="ProgressBar">
+		<param name="info">ListItem.PercentPlayed</param>
+		<param name="visible">Integer.IsGreater(ListItem.PercentPlayed,0)</param>
+		<definition>
+			<control type="progress">
+				<left>$PARAM[left]</left>
+				<right>$PARAM[right]</right>
+				<bottom>$PARAM[bottom]</bottom>
+				<height>bar_h</height>
+				<info>$PARAM[info]</info>
+				<texturebg border="2" colordiffuse="ring_track">fusion/bar.png</texturebg>
+				<midtexture border="2" colordiffuse="accent">fusion/bar.png</midtexture>
+				<lefttexture />
+				<righttexture />
+				<overlaytexture />
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+
+	<variable name="FusionTileTitle">
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.TVShowTitle]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<!-- Landscape tiles: "S1 · E3" for episodes, nothing for movies (Swiftly shows only the title). -->
+	<variable name="FusionEpisodeCode">
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,S, · ]$INFO[ListItem.Episode,E]</value>
+	</variable>
+	<!-- Poster tiles: the episode code, else the year. -->
+	<variable name="FusionTileSubline">
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[FusionEpisodeCode]</value>
+		<value>$INFO[ListItem.Year]</value>
+	</variable>
+	<variable name="FusionLandscapeArt">
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(tvshow.landscape))">$INFO[ListItem.Art(tvshow.landscape)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Art(tvshow.fanart)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+		<value>$INFO[ListItem.Art(thumb)]</value>
+	</variable>
+	<variable name="FusionPosterArt">
+		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
+		<value>$INFO[ListItem.Art(thumb)]</value>
+	</variable>
+
+	<!-- Fanart of the focused Home tile (optional backdrop, Skin.HasSetting(home_backdrop)). -->
+	<variable name="HomeBackdropArt">
+		<value condition="Control.HasFocus(5100)">$INFO[Container(5100).ListItem.Art(fanart)]</value>
+		<value condition="Control.HasFocus(5200)">$INFO[Container(5200).ListItem.Art(tvshow.fanart)]</value>
+		<value condition="Control.HasFocus(5300)">$INFO[Container(5300).ListItem.Art(fanart)]</value>
+		<value condition="Control.HasFocus(5400)">$INFO[Container(5400).ListItem.Art(tvshow.fanart)]</value>
+		<value condition="Control.HasFocus(5500)">$INFO[Container(5500).ListItem.Art(fanart)]</value>
+	</variable>
+
+	<!-- Picture part of a tile: surface_control card with the title (shows when art is missing or
+	     still loading), the masked artwork on top, and the progress bar inside the bottom edge. -->
+	<include name="TileCard">
+		<definition>
+			<control type="group">
+				<width>$PARAM[w]</width>
+				<height>$PARAM[h]</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[w]</width>
+					<height>$PARAM[h]</height>
+					<texture border="24" colordiffuse="surface_control">fusion/rr24.png</texture>
+				</control>
+				<control type="label">
+					<left>20</left>
+					<top>0</top>
+					<width>$PARAM[label_w]</width>
+					<height>$PARAM[h]</height>
+					<font>caption</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<wrapmultiline>true</wrapmultiline>
+					<textcolor>text_tertiary</textcolor>
+					<label>$VAR[FusionTileTitle]</label>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[w]</width>
+					<height>$PARAM[h]</height>
+					<aspectratio>scale</aspectratio>
+					<fadetime>120</fadetime>
+					<texture diffuse="$PARAM[mask]" background="true">$PARAM[art]</texture>
+				</control>
+				<include content="ProgressBar">
+					<param name="left" value="16" />
+					<param name="right" value="16" />
+					<param name="bottom" value="14" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Title and subline under a tile; on a focused tile they slide down by `shift` to clear the zoom. -->
+	<include name="TileCaption">
+		<definition>
+			<control type="group">
+				<animation effect="slide" end="0,$PARAM[shift]" time="focus_time" tween="cubic" easing="out" condition="$PARAM[focused]">Conditional</animation>
+				<control type="label">
+					<left>0</left>
+					<top>$PARAM[top]</top>
+					<width>$PARAM[w]</width>
+					<height>caption_line</height>
+					<font>body</font>
+					<aligny>center</aligny>
+					<scroll>$PARAM[focused]</scroll>
+					<textcolor>text_primary</textcolor>
+					<label>$VAR[FusionTileTitle]</label>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>$PARAM[subtop]</top>
+					<width>$PARAM[w]</width>
+					<height>subline_h</height>
+					<font>caption</font>
+					<aligny>center</aligny>
+					<textcolor>text_secondary</textcolor>
+					<label>$PARAM[subline]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- One tile in a list layout: card (zoomed by `zoom` about `center` when `focused`) and caption
+	     (slid down by `shift` to clear the zoom). The item carries its leading tile_gap. -->
+	<include name="TileBody">
+		<definition>
+			<control type="group">
+				<left>tile_gap</left>
+				<top>tile_focus_pad</top>
+				<control type="group">
+					<animation effect="zoom" start="100" end="$PARAM[zoom]" time="focus_time" tween="cubic" easing="out" center="$PARAM[center]" condition="$PARAM[focused]">Conditional</animation>
+					<include content="TileCard">
+						<param name="w" value="$PARAM[w]" />
+						<param name="h" value="$PARAM[h]" />
+						<param name="label_w" value="$PARAM[label_w]" />
+						<param name="art" value="$PARAM[art]" />
+						<param name="mask" value="$PARAM[mask]" />
+					</include>
+				</control>
+				<include content="TileCaption">
+					<param name="top" value="$PARAM[cap_top]" />
+					<param name="subtop" value="$PARAM[sub_top]" />
+					<param name="w" value="$PARAM[w]" />
+					<param name="subline" value="$PARAM[subline]" />
+					<param name="shift" value="$PARAM[shift]" />
+					<param name="focused" value="$PARAM[focused]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<!-- itemlayout + focusedlayout for a tile list; only the focused item of a focused list zooms. -->
+	<include name="TileLayouts">
+		<definition>
+			<itemlayout width="$PARAM[item_w]" height="$PARAM[list_h]">
+				<include content="TileBody">
+					<param name="focused" value="false" />
+					<param name="w" value="$PARAM[w]" />
+					<param name="h" value="$PARAM[h]" />
+					<param name="label_w" value="$PARAM[label_w]" />
+					<param name="art" value="$PARAM[art]" />
+					<param name="mask" value="$PARAM[mask]" />
+					<param name="zoom" value="$PARAM[zoom]" />
+					<param name="center" value="$PARAM[center]" />
+					<param name="cap_top" value="$PARAM[cap_top]" />
+					<param name="sub_top" value="$PARAM[sub_top]" />
+					<param name="shift" value="$PARAM[shift]" />
+					<param name="subline" value="$PARAM[subline]" />
+				</include>
+			</itemlayout>
+			<focusedlayout width="$PARAM[item_w]" height="$PARAM[list_h]">
+				<include content="TileBody">
+					<param name="focused" value="Control.HasFocus($PARAM[list_id])" />
+					<param name="w" value="$PARAM[w]" />
+					<param name="h" value="$PARAM[h]" />
+					<param name="label_w" value="$PARAM[label_w]" />
+					<param name="art" value="$PARAM[art]" />
+					<param name="mask" value="$PARAM[mask]" />
+					<param name="zoom" value="$PARAM[zoom]" />
+					<param name="center" value="$PARAM[center]" />
+					<param name="cap_top" value="$PARAM[cap_top]" />
+					<param name="sub_top" value="$PARAM[sub_top]" />
+					<param name="shift" value="$PARAM[shift]" />
+					<param name="subline" value="$PARAM[subline]" />
+				</include>
+			</focusedlayout>
+		</definition>
+	</include>
+
+	<!-- Landscape tile 448x252, zoom 1.06, title + "S1 · E3". Caption at landscape_h + 18 (Swiftly captionTop). -->
+	<include name="LandscapeTile">
+		<definition>
+			<include content="TileLayouts">
+				<param name="list_id" value="$PARAM[list_id]" />
+				<param name="item_w" value="landscape_item_w" />
+				<param name="list_h" value="landscape_list_h" />
+				<param name="w" value="landscape_w" />
+				<param name="h" value="landscape_h" />
+				<param name="label_w" value="408" />
+				<param name="art" value="$VAR[FusionLandscapeArt]" />
+				<param name="mask" value="fusion/mask_tile24_wide.png" />
+				<param name="zoom" value="106" />
+				<param name="center" value="224,126" />
+				<param name="cap_top" value="270" />
+				<param name="sub_top" value="304" />
+				<param name="shift" value="8" />
+				<param name="subline" value="$VAR[FusionEpisodeCode]" />
+			</include>
+		</definition>
+	</include>
+
+	<!-- Poster tile 208x312, zoom 1.1, title + year. Caption at poster_h + 18 (Swiftly captionTop). -->
+	<include name="PosterTile">
+		<definition>
+			<include content="TileLayouts">
+				<param name="list_id" value="$PARAM[list_id]" />
+				<param name="item_w" value="poster_item_w" />
+				<param name="list_h" value="poster_list_h" />
+				<param name="w" value="poster_w" />
+				<param name="h" value="poster_h" />
+				<param name="label_w" value="168" />
+				<param name="art" value="$VAR[FusionPosterArt]" />
+				<param name="mask" value="fusion/mask_tile24.png" />
+				<param name="zoom" value="110" />
+				<param name="center" value="104,156" />
+				<param name="cap_top" value="330" />
+				<param name="sub_top" value="364" />
+				<param name="shift" value="16" />
+				<param name="subline" value="$VAR[FusionTileSubline]" />
+			</include>
+		</definition>
+	</include>
+
+	<!-- One rail: 44 Bold header over a horizontal tile list; Select opens the Info dialog.
+	     Header and list hide while the list is empty and the caller closes the gap. A hidden parent
+	     group would stop the list loading, and so would a plain hidden list (Kodi skips content
+	     updates for hidden controls that cannot focus), hence allowhiddenfocus on the list; an
+	     empty list still cannot take focus once it has finished loading. scrolled_out fades the rail
+	     while a rail below it has focus (it has scrolled up under the top bar). -->
+	<include name="Rail">
+		<param name="layout">LandscapeTile</param>
+		<param name="list_h">landscape_list_h</param>
+		<param name="rail_h">landscape_rail_h</param>
+		<param name="onup">noop</param>
+		<param name="ondown">noop</param>
+		<param name="scrolled_out">false</param>
+		<definition>
+			<control type="group">
+				<width>1920</width>
+				<height>$PARAM[rail_h]</height>
+				<animation effect="fade" start="100" end="0" time="200" condition="$PARAM[scrolled_out]">Conditional</animation>
+				<control type="label">
+					<left>edge_page</left>
+					<top>0</top>
+					<width>1400</width>
+					<height>rail_header_h</height>
+					<font>section</font>
+					<aligny>center</aligny>
+					<textcolor>text_primary</textcolor>
+					<label>$PARAM[header]</label>
+					<visible>Integer.IsGreater(Container($PARAM[id]).NumItems,0)</visible>
+				</control>
+				<control type="list" id="$PARAM[id]">
+					<left>rail_list_left</left>
+					<top>rail_tiles_top</top>
+					<right>0</right>
+					<height>$PARAM[list_h]</height>
+					<orientation>horizontal</orientation>
+					<scrolltime tween="cubic" easing="out">240</scrolltime>
+					<preloaditems>2</preloaditems>
+					<onup>$PARAM[onup]</onup>
+					<ondown>$PARAM[ondown]</ondown>
+					<onclick>Action(Info)</onclick>
+					<visible allowhiddenfocus="true">Integer.IsGreater(Container($PARAM[id]).NumItems,0)</visible>
+					<include content="$PARAM[layout]">
+						<param name="list_id" value="$PARAM[id]" />
+					</include>
+					<content target="videos">$PARAM[content]</content>
+				</control>
+			</control>
+		</definition>
+	</include>
+
 </includes>

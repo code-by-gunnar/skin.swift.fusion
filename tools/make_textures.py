@@ -20,7 +20,7 @@ SS = 4  # supersampling factor
 TRACK_W, TRACK_H, KNOB = 84, 50, 40  # toggle geometry (toggle_track/knob and toggle_on/off)
 ICONS = ["play", "pause", "rotate-ccw", "rotate-cw", "skip-forward", "skip-back", "subtitles", "audio-lines",
          "list", "settings", "bookmark", "film", "circle-check", "ellipsis", "search", "power", "star",
-         "chevron-down"]
+         "chevron-down", "headphones", "puzzle", "image", "tv", "cloud-sun", "folder"]
 
 
 def png(im: Image.Image) -> bytes:
@@ -40,15 +40,16 @@ def rounded(w: int, h: int, r: float) -> Image.Image:
 
 
 def ramp(w: int, h: int, vertical: bool) -> Image.Image:
-    """Black scrim: opaque at the bottom (vertical) or left edge, eased to transparent."""
+    """White scrim mask (tint with colordiffuse, e.g. surface_base): opaque at the bottom (vertical)
+    or left edge, eased to transparent. White so the tint is exact; a black ramp stays black."""
     n = h if vertical else w
-    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    im = Image.new("RGBA", (w, h), (255, 255, 255, 0))
     px = im.load()
     for i in range(n):
         t = i / (n - 1) if vertical else 1 - i / (n - 1)  # 0 transparent .. 1 opaque
         a = round(255 * t * t * (3 - 2 * t))  # smoothstep
         for j in range(w if vertical else h):
-            px[(j, i) if vertical else (i, j)] = (0, 0, 0, a)
+            px[(j, i) if vertical else (i, j)] = (255, 255, 255, a)
     return im
 
 
