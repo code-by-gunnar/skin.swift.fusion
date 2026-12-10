@@ -24,7 +24,7 @@
 				<top>0</top>
 				<width>525</width>
 				<height>152</height>
-				<texture>dialogs/dialog-bg-nobo.png</texture>
+				<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
 				<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
 				<bordersize>20</bordersize>
 			</control>
@@ -33,7 +33,7 @@
 				<top>20</top>
 				<width>400</width>
 				<height>112</height>
-				<texturebg border="3" colordiffuse="60FFFFFF">colors/white50.png</texturebg>
+				<texturebg border="2" colordiffuse="ring_track">fusion/bar.png</texturebg>
 				<midtexture colordiffuse="button_focus">colors/white.png</midtexture>
 				<info>Player.Volume</info>
 			</control>

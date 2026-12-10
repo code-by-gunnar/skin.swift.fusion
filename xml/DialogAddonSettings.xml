@@ -35,14 +35,14 @@
 				<align>center</align>
 				<aligny>center</aligny>
 				<font>font25_title</font>
-				<texturenofocus border="40">buttons/dialogbutton-nofo.png</texturenofocus>
+				<texturenofocus border="16" colordiffuse="surface_control">fusion/rr16.png</texturenofocus>
 			</control>
 			<control type="image">
 				<left>410</left>
 				<top>80</top>
 				<width>1100</width>
 				<height>740</height>
-				<texture border="40">buttons/dialogbutton-nofo.png</texture>
+				<texture border="16" colordiffuse="surface_control">fusion/rr16.png</texture>
 			</control>
 			<control type="grouplist" id="5">
 				<description>control area</description>

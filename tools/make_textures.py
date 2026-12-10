@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Generate media/fusion/*.png: white/alpha masks (tinted in XML via colordiffuse) and 64px Lucide icons.
+
+Deterministic. `--check` exits 1 if regenerating would change any file instead of writing.
+Needs Pillow and resvg-py (see .venv).
+"""
+import io
+import re
+import sys
+from pathlib import Path
+
+import resvg_py
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "media" / "fusion"
+COLORS = ROOT / "colors" / "defaults.xml"
+LUCIDE = Path(__file__).resolve().parent / "lucide"
+SS = 4  # supersampling factor
+ICONS = ["play", "pause", "rotate-ccw", "rotate-cw", "skip-forward", "skip-back", "subtitles", "audio-lines",
+         "list", "settings", "bookmark", "film", "circle-check", "ellipsis", "search", "power", "star",
+         "chevron-down"]
+
+
+def png(im: Image.Image) -> bytes:
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return buf.getvalue()
+
+
+def rounded(w: int, h: int, r: float) -> Image.Image:
+    """White rounded rectangle on transparent, antialiased by 4x supersampling."""
+    big = Image.new("L", (w * SS, h * SS), 0)
+    ImageDraw.Draw(big).rounded_rectangle((0, 0, w * SS - 1, h * SS - 1), round(r * SS), fill=255)
+    alpha = big.resize((w, h), Image.LANCZOS)
+    im = Image.new("RGBA", (w, h), (255, 255, 255, 0))
+    im.putalpha(alpha)
+    return im
+
+
+def ramp(w: int, h: int, vertical: bool) -> Image.Image:
+    """Black scrim: opaque at the bottom (vertical) or left edge, eased to transparent."""
+    n = h if vertical else w
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = im.load()
+    for i in range(n):
+        t = i / (n - 1) if vertical else 1 - i / (n - 1)  # 0 transparent .. 1 opaque
+        a = round(255 * t * t * (3 - 2 * t))  # smoothstep
+        for j in range(w if vertical else h):
+            px[(j, i) if vertical else (i, j)] = (0, 0, 0, a)
+    return im
+
+
+def token(name: str) -> tuple[int, int, int]:
+    """RGB of a color from colors/defaults.xml (single source of truth for the toggle state textures)."""
+    hex8 = re.search(rf'<color name="{name}">([0-9A-Fa-f]{{8}})</color>', COLORS.read_text()).group(1)
+    return tuple(int(hex8[i:i + 2], 16) for i in (2, 4, 6))
+
+
+def toggle(on: bool) -> Image.Image:
+    """Kodi radiobuttons draw one texture per state, so track and knob are composed here:
+    accent track (on) or surface_raised track (off), white knob. 120x76 = default radiowidth/height."""
+    canvas = Image.new("RGBA", (120, 76), (0, 0, 0, 0))
+    track = rounded(84, 50, 25)
+    tint = Image.new("RGBA", track.size, token("accent" if on else "surface_raised") + (255,))
+    canvas.paste(tint, (18, 13), track)
+    knob_x = 18 + (84 - 40 - 5 if on else 5)
+    canvas.alpha_composite(rounded(40, 40, 20), (knob_x, 18))
+    return canvas
+
+
+def icon(name: str) -> Image.Image:
+    svg = (LUCIDE / f"{name}.svg").read_text().replace("currentColor", "#ffffff")
+    data = resvg_py.svg_to_bytes(svg_string=svg, width=64, height=64)
+    return Image.open(io.BytesIO(bytes(data))).convert("RGBA")
+
+
+def build() -> dict[Path, bytes]:
+    files: dict[Path, Image.Image] = {}
+    for r in (14, 16, 24, 26):
+        files[OUT / f"rr{r}.png"] = rounded(4 * r, 4 * r, r)
+    files[OUT / "pill.png"] = rounded(112, 56, 28)
+    files[OUT / "circle.png"] = rounded(128, 128, 64)
+    files[OUT / "toggle_track.png"] = rounded(84, 50, 25)
+    files[OUT / "toggle_knob.png"] = rounded(40, 40, 20)
+    files[OUT / "toggle_on.png"] = toggle(True)
+    files[OUT / "toggle_off.png"] = toggle(False)
+    files[OUT / "bar.png"] = rounded(12, 5, 2.5)  # progress bar, 5px high: use border="2"
+    files[OUT / "mask_tile24.png"] = rounded(208, 312, 24)  # poster tile
+    files[OUT / "mask_tile24_wide.png"] = rounded(448, 252, 24)  # landscape tile
+    files[OUT / "gradient_bottom.png"] = ramp(8, 512, vertical=True)
+    files[OUT / "gradient_left.png"] = ramp(512, 8, vertical=False)
+    for name in ICONS:
+        files[OUT / "icons" / f"{name}.png"] = icon(name)
+    return {p: png(im) for p, im in files.items()}
+
+
+def main() -> int:
+    built = build()
+    if "--check" in sys.argv:
+        stale = [p.relative_to(ROOT) for p, b in built.items() if not p.exists() or p.read_bytes() != b]
+        for p in stale:
+            print(f"out of date: {p}")
+        return 1 if stale else 0
+    for p, b in built.items():
+        p.parent.mkdir(parents=True, exist_ok=True)
+        if not p.exists() or p.read_bytes() != b:
+            p.write_bytes(b)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

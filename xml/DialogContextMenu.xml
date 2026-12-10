@@ -33,7 +33,7 @@
 				<top>0</top>
 				<width>450</width>
 				<height>780</height>
-				<texture colordiffuse="dialog_tint">colors/white.png</texture>
+				<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
 			</control>
 			<control type="grouplist" id="996">
 				<description>grouplist for context buttons</description>
@@ -57,7 +57,7 @@
 			<width>450</width>
 			<height>65</height>
 			<align>center</align>
-			<texturefocus colordiffuse="button_focus">lists/focus.png</texturefocus>
+			<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
 			<texturenofocus />
 		</control>
 	</controls>

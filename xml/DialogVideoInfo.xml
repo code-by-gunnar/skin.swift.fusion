@@ -96,7 +96,7 @@
 						<onleft>4000</onleft>
 						<onright>4000</onright>
 						<ondown>5000</ondown>
-						<texturenofocus border="21">dialogs/dialog-bg.png</texturenofocus>
+						<texturenofocus border="26" colordiffuse="surface_group">fusion/rr26.png</texturenofocus>
 						<visible>Integer.IsGreater(Container(4000).NumItems,0)</visible>
 					</control>
 					<control type="image">
@@ -104,7 +104,7 @@
 						<width>512</width>
 						<height>418</height>
 						<aligny>bottom</aligny>
-						<texture border="21">dialogs/dialog-bg.png</texture>
+						<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
 						<visible>Integer.IsGreater(Container(4000).NumItems,0)</visible>
 					</control>
 					<control type="button" id="139">
@@ -121,7 +121,7 @@
 						<onleft>4000</onleft>
 						<onright>4000</onright>
 						<ondown>5000</ondown>
-						<texturenofocus border="21">dialogs/dialog-bg.png</texturenofocus>
+						<texturenofocus border="26" colordiffuse="surface_group">fusion/rr26.png</texturenofocus>
 						<visible>!Integer.IsGreater(Container(4000).NumItems,0)</visible>
 					</control>
 					<control type="textbox">
@@ -277,7 +277,7 @@
 						<top>164</top>
 						<width>1245</width>
 						<height>328</height>
-						<texture border="21">dialogs/dialog-bg.png</texture>
+						<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
 					</control>
 					<control type="textbox">
 						<left>17</left>

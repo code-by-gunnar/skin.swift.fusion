@@ -600,7 +600,7 @@
 							<control type="image">
 								<bottom>90</bottom>
 								<width>100%</width>
-								<texture border="21">dialogs/dialog-bg.png</texture>
+								<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
 							</control>
 							<control type="label">
 								<left>840</left>
@@ -875,7 +875,7 @@
 								<top>0</top>
 								<width>462</width>
 								<height>95</height>
-								<texture colordiffuse="button_focus">lists/focus.png</texture>
+								<texture border="16" colordiffuse="surface_focus">fusion/rr16.png</texture>
 								<animation effect="fade" start="100" end="0" time="0" condition="[!Control.HasFocus(9000) + !ControlGroup(700).HasFocus] | System.HasActiveModalDialog">Conditional</animation>
 							</control>
 							<control type="image">

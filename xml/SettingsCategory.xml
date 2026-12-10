@@ -110,7 +110,8 @@
 				<textoffsetx>40</textoffsetx>
 				<aligny>center</aligny>
 				<font>font37</font>
-				<texturefocus colordiffuse="button_focus">lists/focus.png</texturefocus>
+				<texturefocus border="16" colordiffuse="surface_focus">fusion/rr16.png</texturefocus>
+				<focusedcolor>text_primary</focusedcolor>
 				<texturenofocus />
 			</control>
 		</control>
@@ -152,7 +153,7 @@
 				<onclick>SettingsLevelChange</onclick>
 				<textoffsetx>100</textoffsetx>
 				<textoffsety>0</textoffsety>
-				<texturefocus colordiffuse="button_focus">colors/white.png</texturefocus>
+				<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
 				<texturenofocus />
 				<radioposx>40</radioposx>
 				<radioposy>0</radioposy>
@@ -162,9 +163,9 @@
 				<onright>5</onright>
 				<onup>3</onup>
 				<ondown>3</ondown>
-				<textureradioonfocus>icons/settings.png</textureradioonfocus>
+				<textureradioonfocus colordiffuse="text_on_focus">icons/settings.png</textureradioonfocus>
 				<textureradioonnofocus>icons/settings.png</textureradioonnofocus>
-				<textureradioofffocus>icons/settings.png</textureradioofffocus>
+				<textureradioofffocus colordiffuse="text_on_focus">icons/settings.png</textureradioofffocus>
 				<textureradiooffnofocus>icons/settings.png</textureradiooffnofocus>
 			</control>
 		</control>

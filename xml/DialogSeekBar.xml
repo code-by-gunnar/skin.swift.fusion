@@ -319,7 +319,7 @@
 				<left>0</left>
 				<width>100%</width>
 				<height>240</height>
-				<texture>dialogs/dialog-bg-nobo.png</texture>
+				<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
 			</control>
 			<control type="image">
 				<left>20</left>
@@ -386,7 +386,7 @@
 				<left>0</left>
 				<width>100%</width>
 				<height>330</height>
-				<texture>dialogs/dialog-bg-nobo.png</texture>
+				<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
 			</control>
 			<control type="image">
 				<depth>DepthOSD+</depth>

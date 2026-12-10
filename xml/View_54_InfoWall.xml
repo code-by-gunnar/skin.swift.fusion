@@ -7,7 +7,7 @@
 				<top>-10</top>
 				<width>376</width>
 				<height>380</height>
-				<texture>dialogs/dialog-bg-nobo.png</texture>
+				<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
 				<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
 				<bordersize>20</bordersize>
 			</control>
@@ -16,7 +16,7 @@
 				<left>-4</left>
 				<width>384</width>
 				<height>388</height>
-				<texture colordiffuse="button_focus">colors/grey.png</texture>
+				<texture border="16" colordiffuse="surface_focus">fusion/rr16.png</texture>
 				<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
 				<bordersize>20</bordersize>
 				<visible>$PARAM[focused]</visible>
@@ -54,7 +54,7 @@
 				<top>0</top>
 				<width>316</width>
 				<height>386</height>
-				<texture>dialogs/dialog-bg-nobo.png</texture>
+				<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
 				<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
 				<bordersize>20</bordersize>
 			</control>
@@ -63,7 +63,7 @@
 				<left>-4</left>
 				<width>324</width>
 				<height>394</height>
-				<texture colordiffuse="button_focus">colors/grey.png</texture>
+				<texture border="16" colordiffuse="surface_focus">fusion/rr16.png</texture>
 				<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
 				<bordersize>20</bordersize>
 				<visible>$PARAM[focused]</visible>
@@ -130,7 +130,7 @@
 				<top>10</top>
 				<width>316</width>
 				<height>288</height>
-				<texture>dialogs/dialog-bg-nobo.png</texture>
+				<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
 				<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
 				<bordersize>20</bordersize>
 			</control>
@@ -139,7 +139,7 @@
 				<left>-4</left>
 				<width>324</width>
 				<height>296</height>
-				<texture colordiffuse="button_focus">colors/grey.png</texture>
+				<texture border="16" colordiffuse="surface_focus">fusion/rr16.png</texture>
 				<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
 				<bordersize>20</bordersize>
 				<visible>$PARAM[focused]</visible>
@@ -219,7 +219,7 @@
 				<width>276</width>
 				<height>1</height>
 				<texturebg></texturebg>
-				<midtexture colordiffuse="button_focus" border="3">progress/texturebg_alt_white.png</midtexture>
+				<midtexture border="2" colordiffuse="accent">fusion/bar.png</midtexture>
 				<info>ListItem.PercentPlayed</info>
 				<visible>!Integer.IsEqual(ListItem.PercentPlayed,0)</visible>
 			</control>
@@ -240,7 +240,7 @@
 					<top>-10</top>
 					<width>290</width>
 					<height>415</height>
-					<texture>dialogs/dialog-bg-nobo.png</texture>
+					<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
 					<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
 					<bordersize>20</bordersize>
 				</control>
@@ -249,7 +249,7 @@
 					<top>-10</top>
 					<width>290</width>
 					<height>415</height>
-					<texture colordiffuse="button_focus">colors/grey.png</texture>
+					<texture border="16" colordiffuse="surface_focus">fusion/rr16.png</texture>
 					<bordersize>20</bordersize>
 					<visible>$PARAM[focused]</visible>
 					<include condition="$PARAM[focused]">Animation_FocusTextureFade</include>
@@ -283,7 +283,7 @@
 					<top>-14</top>
 					<width>298</width>
 					<height>423</height>
-					<texture colordiffuse="button_focus">colors/grey.png</texture>
+					<texture border="16" colordiffuse="surface_focus">fusion/rr16.png</texture>
 					<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
 					<bordersize>20</bordersize>
 					<visible>$PARAM[focused]</visible>
@@ -358,7 +358,7 @@
 				<width>250</width>
 				<height>1</height>
 				<texturebg></texturebg>
-				<midtexture colordiffuse="button_focus" border="3">progress/texturebg_alt_white.png</midtexture>
+				<midtexture border="2" colordiffuse="accent">fusion/bar.png</midtexture>
 				<info>ListItem.PercentPlayed</info>
 				<visible>!Integer.IsEqual(ListItem.PercentPlayed,0)</visible>
 			</control>

@@ -25,7 +25,7 @@
 						<control type="image">
 							<width>396</width>
 							<height>245</height>
-							<texture>dialogs/dialog-bg-nobo.png</texture>
+							<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
 							<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
 							<bordersize>20</bordersize>
 						</control>
@@ -70,14 +70,14 @@
 						<control type="image">
 							<width>396</width>
 							<height>245</height>
-							<texture>dialogs/dialog-bg-nobo.png</texture>
+							<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
 							<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
 							<bordersize>20</bordersize>
 						</control>
 						<control type="image">
 							<width>396</width>
 							<height>245</height>
-							<texture colordiffuse="button_focus">colors/grey.png</texture>
+							<texture border="16" colordiffuse="surface_focus">fusion/rr16.png</texture>
 							<bordersize>20</bordersize>
 							<include>Animation_FocusTextureFade</include>
 						</control>
@@ -115,7 +115,7 @@
 						<control type="image">
 							<width>330</width>
 							<height>140</height>
-							<texture>dialogs/dialog-bg-nobo.png</texture>
+							<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
 							<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
 							<bordersize>20</bordersize>
 						</control>
@@ -143,14 +143,14 @@
 						<control type="image">
 							<width>330</width>
 							<height>140</height>
-							<texture>dialogs/dialog-bg-nobo.png</texture>
+							<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
 							<bordertexture border="21" infill="false">overlays/shadow.png</bordertexture>
 							<bordersize>20</bordersize>
 						</control>
 						<control type="image">
 							<width>330</width>
 							<height>140</height>
-							<texture colordiffuse="button_focus">colors/grey.png</texture>
+							<texture border="16" colordiffuse="surface_focus">fusion/rr16.png</texture>
 							<bordersize>20</bordersize>
 							<include>Animation_FocusTextureFade</include>
 						</control>
