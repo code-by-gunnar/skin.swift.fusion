@@ -174,7 +174,7 @@ def main(argv):
     bespoke = skin / "tools" / "bespoke.txt"
     strict = set()
     if bespoke.exists():
-        strict = {l.strip() for l in bespoke.read_text().splitlines() if l.strip() and not l.startswith("#")}
+        strict = {l.strip() for l in bespoke.read_text().splitlines() if l.strip() and not l.strip().startswith("#")}
     findings = run(skin, strict, strict_only="--strict-only" in argv)
     for f in findings:
         print(f"{f.file}:{f.line}: {f.rule}: {f.message}")
