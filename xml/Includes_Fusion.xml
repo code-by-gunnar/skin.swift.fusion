@@ -995,6 +995,16 @@
 					<aligny>center</aligny>
 					<textcolor>text_tertiary</textcolor>
 					<label>$VAR[FusionTileTitle]</label>
+					<visible>!ListItem.IsParentFolder</visible>
+				</control>
+				<!-- Kodi's ".." item: a back arrow on the empty card -->
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>64</width>
+					<height>64</height>
+					<texture colordiffuse="text_secondary">fusion/icons/arrow-left.png</texture>
+					<visible>ListItem.IsParentFolder</visible>
 				</control>
 				<control type="image">
 					<left>0</left>
@@ -1074,7 +1084,7 @@
 	</include>
 
 	<!-- itemlayout + focusedlayout for a tile list; only the focused item of a focused list zooms.
-	     Kodi's ".." item (shown unless filelists.showparentdiritems is off) is an ordinary tile. -->
+	     Kodi's ".." item is an ordinary tile; TileCard draws a back arrow on it. -->
 	<include name="TileLayouts">
 		<param name="condition">true</param>
 		<definition>

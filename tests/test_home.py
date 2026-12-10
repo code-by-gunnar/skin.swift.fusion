@@ -268,8 +268,8 @@ def test_plugin_tile_opens_info(kodi, library, rail):
 
 def test_select_info_prompt_once(kodi):
     """First Home load asks once about the recommended settings: library Select opens details
-    (myvideos.selectaction=3, "Show information"; 2 would be "Resume") and no ".." items
-    (filelists.showparentdiritems off). Owner-approved: the test answers Yes and leaves both set."""
+    (myvideos.selectaction=3, "Show information"; 2 would be "Resume"). Kodi's ".." items are not
+    touched (owner: keep them, as other skins do). Owner-approved: the test answers Yes and leaves it set."""
     kodi.rpc("Settings.SetSettingValue", {"setting": "myvideos.selectaction", "value": 1})
     kodi.rpc("Settings.SetSettingValue", {"setting": "filelists.showparentdiritems", "value": True})
     kodi.builtin("ClearProperty(myvideos.selectaction,home)")  # first: the timer needs this value
@@ -291,7 +291,7 @@ def test_select_info_prompt_once(kodi):
     while kodi.rpc("Settings.GetSettingValue", {"setting": "myvideos.selectaction"})["value"] != 3:
         assert time.time() < end, "Yes did not set myvideos.selectaction to 3"
         time.sleep(0.25)
-    assert not kodi.rpc("Settings.GetSettingValue", {"setting": "filelists.showparentdiritems"})["value"]
+    assert kodi.rpc("Settings.GetSettingValue", {"setting": "filelists.showparentdiritems"})["value"]
     assert kodi.cond("Skin.HasSetting(select_info_asked)")
     # asked once: another Home load does not prompt
     kodi.builtin(f"ActivateWindow({MORE})")

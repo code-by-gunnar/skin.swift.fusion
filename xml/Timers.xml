@@ -26,10 +26,10 @@
     </timer>
     <timer>
         <name>fusion_select_info</name>
-        <description>Once per skin install: offer the recommended settings, library Select opens the Info dialog (myvideos.selectaction = 3, "Show information") and no ".." items in file lists (filelists.showparentdiritems off). Home's onload fetches selectaction into Window(home).Property(myvideos.selectaction).</description>
-        <start>Window.IsActive(home) + !System.HasActiveModalDialog + !Skin.HasSetting(select_info_asked) + !String.IsEmpty(Window(home).Property(myvideos.selectaction)) + [!String.IsEqual(Window(home).Property(myvideos.selectaction),3) | System.GetBool(filelists.showparentdiritems)]</start>
+        <description>Once per skin install: offer the recommended setting, library Select opens the Info dialog (myvideos.selectaction = 3, "Show information"). Kodi's ".." items are left as Kodi has them. Home's onload fetches selectaction into Window(home).Property(myvideos.selectaction).</description>
+        <start>Window.IsActive(home) + !System.HasActiveModalDialog + !Skin.HasSetting(select_info_asked) + !String.IsEmpty(Window(home).Property(myvideos.selectaction)) + !String.IsEqual(Window(home).Property(myvideos.selectaction),3)</start>
         <onstart>Skin.SetBool(select_info_asked)</onstart>
-        <onstart>RunScript(script.embuary.helper,action=dialogyesno,header=$LOCALIZE[32015],message=$LOCALIZE[32016],yesaction=RunScript(script.embuary.helper,action=setkodisetting,setting=myvideos.selectaction,value=3)|RunScript(script.embuary.helper,action=setkodisetting,setting=filelists.showparentdiritems,value=false))</onstart>
+        <onstart>RunScript(script.embuary.helper,action=dialogyesno,header=$LOCALIZE[32015],message=$LOCALIZE[32016],yesaction=RunScript(script.embuary.helper,action=setkodisetting,setting=myvideos.selectaction,value=3))</onstart>
         <stop>Skin.HasSetting(select_info_asked)</stop>
     </timer>
 </timers>

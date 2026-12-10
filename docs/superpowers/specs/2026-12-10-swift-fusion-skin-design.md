@@ -151,7 +151,7 @@ Owner reviewed v0.1 live on the Mac. Reference for look and feel (inspiration on
 5. **Search field** — centred under the top bar.
 6. **Landscape grid** — 4 per row with slightly smaller tiles, filling the width.
 7. **Detail page ⋯ menu** — appears top-left; centre it like the other dialogs.
-8. **Episode list back item** — the ".." back button at the very top looks out of place; integrate it (e.g. inline with the header) or drop it in favour of Back.
+8. **Episode list back item** — the ".." back button at the very top looks out of place; integrate it (e.g. inline with the header) or drop it in favour of Back. **Update (owner):** keep Kodi's ".." items everywhere, as other skins do; the first-launch prompt no longer turns off `filelists.showparentdiritems`, so the views must render ".." well.
 9. **Weather window** — the focused summary card is solid white, making its white text invisible; use the inherited translucent focus or dark text.
 10. **Finish Task 11** — review and complete the partial inherited-window sweep (committed as 9f6ca9e, unreviewed), including the two flaky tests.
 11. **Logo / wordmark** for "Fusion" — at the very end, separate step.
