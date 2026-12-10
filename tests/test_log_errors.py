@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 PROBE = Path(__file__).resolve().parent.parent / "xml" / "Custom_1199_LogProbe.xml"
@@ -18,6 +19,7 @@ BROKEN = """<?xml version="1.0" encoding="UTF-8"?>
 
 
 def test_log_errors_since_catches_broken_skin(kodi):
+    failed = False
     try:
         PROBE.write_text(BROKEN)
         kodi.reload_skin()
@@ -25,9 +27,17 @@ def test_log_errors_since_catches_broken_skin(kodi):
         kodi.builtin("ActivateWindow(1199)")
         assert kodi.wait_for("Window.IsActive(1199)", 5)
         errs = kodi.log_errors_since(mark)
-        assert errs, "broken probe window produced no flagged log lines"
+        assert any("NoSuchIncludeFusionProbe" in e for e in errs), errs
+    except BaseException:
+        failed = True
+        raise
     finally:
-        kodi.action("back")
         PROBE.unlink(missing_ok=True)
-        kodi.reload_skin()
+        try:
+            if kodi.cond("Window.IsActive(1199)"):
+                kodi.action("back")
+            kodi.reload_skin()  # drop the probe from the loaded skin
+        except Exception:
+            if not failed:  # never mask the original assertion
+                raise
     assert not PROBE.exists()
