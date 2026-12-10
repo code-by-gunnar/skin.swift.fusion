@@ -1,0 +1,16 @@
+<includes>
+	<include file="Includes_More.xml"/>
+	<include name="Foo">
+		<control type="group"/>
+	</include>
+	<include name="Param">
+		<definition>
+			<control type="image">
+				<texture>$PARAM[tex]</texture>
+			</control>
+		</definition>
+	</include>
+	<variable name="Var">
+		<value>ok.png</value>
+	</variable>
+</includes>

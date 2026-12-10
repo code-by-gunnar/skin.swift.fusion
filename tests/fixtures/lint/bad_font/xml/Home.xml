@@ -1,0 +1,23 @@
+<window>
+	<controls>
+		<control type="image">
+			<texture>ok.png</texture>
+			<colordiffuse>text_primary</colordiffuse>
+		</control>
+		<control type="image">
+			<texture>special://skin/extras/x.png</texture>
+		</control>
+		<control type="label">
+			<label>$LOCALIZE[31000]</label>
+			<font>font10</font>
+			<textcolor>text_primary</textcolor>
+		</control>
+		<include>Foo</include>
+		<include content="Param">
+			<param name="tex" value="ok.png"/>
+		</include>
+		<include content="Bar"/>
+		<include>$PARAM[dynamic]</include>
+		<include>Var</include>
+	</controls>
+</window>
