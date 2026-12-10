@@ -10,6 +10,8 @@
 	<constant name="rail_header_gap">24</constant>
 	<constant name="rail_gap">72</constant>
 	<constant name="hero_h">510</constant>
+	<constant name="hero_art_w">1280</constant>
+	<constant name="hero_art_h">720</constant>
 	<constant name="detail_w">1040</constant>
 	<constant name="button_h">76</constant>
 	<constant name="chip_h">56</constant>

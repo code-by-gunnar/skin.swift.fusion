@@ -184,16 +184,33 @@ def test_watched_toggle(kodi):
         restore()
 
 
+def test_backdrop_geometry():
+    xml = (ROOT / "xml" / "DialogVideoInfo.xml").read_text()
+    consts = (ROOT / "xml" / "Constants.xml").read_text()
+    assert 'name="hero_art_w">1280<' in consts and 'name="hero_art_h">720<' in consts
+    art = xml.split("$VAR[FusionInfoBackdrop]")[0].rsplit('<control type="image">', 1)[1]
+    assert "<right>0</right>" in art and "<top>0</top>" in art
+    assert "<width>hero_art_w</width>" in art and "<height>hero_art_h</height>" in art
+    assert 'colordiffuse="surface_base">fusion/gradient_left.png' in xml
+    assert 'colordiffuse="surface_base">fusion/gradient_bottom.png' in xml
+
+
+def test_more_menu_centred():
+    """Dialog().contextmenu opens at the focused control (top-left here); select is centred."""
+    src = (ROOT / "scripts" / "info.py").read_text()
+    assert "Dialog().select(" in src and "Dialog().contextmenu(" not in src
+
+
 def test_more_button_opens_context(kodi):
     _movie_info(kodi, _movie(kodi)["movieid"])
     kodi.builtin(f"SetFocus({MORE})")
     assert kodi.wait_for(f"Control.HasFocus({MORE})", 3)
     kodi.press("Select")
-    assert kodi.wait_for("Window.IsActive(contextmenu)", 5), "⋯ did not open a context menu"
+    assert kodi.wait_for("Window.IsActive(selectdialog)", 5), "⋯ did not open the centred select menu"
     time.sleep(0.8)
     kodi.screenshot("08-more-menu", use_builtin=True)
     kodi.press("Back")
-    assert kodi.wait_for(f"!Window.IsActive(contextmenu) + Window.IsActive({INFO})", 5)
+    assert kodi.wait_for(f"!Window.IsActive(selectdialog) + Window.IsActive({INFO})", 5)
     kodi.assert_focus_visible("after menu")
 
 
@@ -297,6 +314,20 @@ def test_focus_walk(kodi):
     assert seen[-1] == PRIMARY, seen
     kodi.press("Right")
     kodi.assert_focus_visible("right")
+
+
+def test_rail_above_cast(kodi):
+    """Seasons/episodes rail sits above the cast rail: Down from the buttons reaches 5000 before 50."""
+    sid, _ = _show_with(kodi, lambda s: len(s) >= 3)
+    _show_info(kodi, sid)
+    assert kodi.wait_for(f"Integer.IsGreater(Container({RAIL}).NumItems,0)", RAIL_LOAD)
+    order = []
+    for _ in range(4):
+        kodi.press("Down")
+        order.append(kodi.assert_focus_visible("down"))
+    assert RAIL in order, order
+    if CAST in order:
+        assert order.index(RAIL) < order.index(CAST), order
 
 
 def test_back_returns(kodi, library):
