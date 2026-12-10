@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Generate media/fusion/*.png: white/alpha masks (tinted in XML via colordiffuse) and 64px Lucide icons.
+"""Generate media/fusion/*.png: white/alpha masks (tinted in XML via colordiffuse), 64px Lucide icons and
+the built-in weather icon pack (128px Lucide weather glyphs, one per Kodi weather code).
 
 Deterministic. `--check` exits 1 if regenerating would change any file instead of writing.
 Needs Pillow and resvg-py (see .venv).
@@ -24,6 +25,19 @@ ICONS = ["play", "pause", "rotate-ccw", "rotate-cw", "skip-forward", "skip-back"
          # player OSD
          "square", "rewind", "fast-forward", "info", "house", "list-video", "calendar-days", "circle-dot", "text",
          "glasses"]
+# Kodi weather code (FanartCode 0-47, "na") -> Lucide glyph: the skin's built-in weather icon pack
+WEATHER = {
+    "0": "tornado", "1": "cloud-rain-wind", "2": "cloud-rain-wind", "3": "cloud-lightning", "4": "cloud-lightning",
+    "5": "cloud-snow", "6": "cloud-hail", "7": "cloud-snow", "8": "cloud-drizzle", "9": "cloud-drizzle",
+    "10": "cloud-rain", "11": "cloud-rain", "12": "cloud-rain", "13": "snowflake", "14": "cloud-snow",
+    "15": "cloud-snow", "16": "snowflake", "17": "cloud-hail", "18": "cloud-hail", "19": "haze",
+    "20": "cloud-fog", "21": "haze", "22": "haze", "23": "wind", "24": "wind",
+    "25": "thermometer-snowflake", "26": "cloudy", "27": "cloud", "28": "cloud", "29": "cloud-moon",
+    "30": "cloud-sun", "31": "moon", "32": "sun", "33": "moon", "34": "sun",
+    "35": "cloud-hail", "36": "thermometer-sun", "37": "cloud-lightning", "38": "cloud-lightning",
+    "39": "cloud-sun-rain", "40": "cloud-rain", "41": "snowflake", "42": "cloud-snow", "43": "snowflake",
+    "44": "cloud-sun", "45": "cloud-moon-rain", "46": "cloud-snow", "47": "cloud-lightning", "na": "cloud-off",
+}
 
 
 def png(im: Image.Image) -> bytes:
@@ -77,9 +91,9 @@ def toggle(on: bool) -> Image.Image:
     return canvas
 
 
-def icon(name: str) -> Image.Image:
+def icon(name: str, size: int = 64) -> Image.Image:
     svg = (LUCIDE / f"{name}.svg").read_text().replace("currentColor", "#ffffff")
-    data = resvg_py.svg_to_bytes(svg_string=svg, width=64, height=64)
+    data = resvg_py.svg_to_bytes(svg_string=svg, width=size, height=size)
     return Image.open(io.BytesIO(bytes(data))).convert("RGBA")
 
 
@@ -120,6 +134,8 @@ def build() -> dict[Path, bytes]:
     files[OUT / "gradient_left.png"] = ramp(512, 256, vertical=False)
     for name in ICONS:
         files[OUT / "icons" / f"{name}.png"] = icon(name)
+    for code, name in WEATHER.items():
+        files[OUT / "weather" / f"{code}.png"] = icon(name, 128)
     return {p: png(im) for p, im in files.items()}
 
 

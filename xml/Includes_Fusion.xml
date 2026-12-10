@@ -533,7 +533,7 @@
 						<width>weather_icon</width>
 						<height>topbar_h</height>
 						<aspectratio>keep</aspectratio>
-						<texture>$INFO[Weather.ConditionsIcon]</texture>
+						<texture>$VAR[FusionWeatherIconCurrent]</texture>
 						<visible>Weather.IsFetched + !String.IsEmpty(Weather.Temperature)</visible>
 					</control>
 					<control type="label">

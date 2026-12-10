@@ -47,3 +47,14 @@ def test_icons_are_64px_white():
         assert im.size == (64, 64), name
         solid = [p for p in im.getdata() if p[3] == 255]
         assert solid and all(p[:3] == (255, 255, 255) for p in solid), name
+
+
+def test_weather_icons_cover_every_kodi_code():
+    # Kodi weather add-ons report FanartCode 0-47 or "na"; the skin's built-in pack needs one PNG each
+    from make_textures import WEATHER
+    assert set(WEATHER) == {str(c) for c in range(48)} | {"na"}
+    for code in WEATHER:
+        im = Image.open(FUSION / "weather" / f"{code}.png").convert("RGBA")
+        assert im.size == (128, 128)
+        assert im.getpixel((0, 0))[3] == 0
+        assert max(px[3] for px in im.getdata()) == 255

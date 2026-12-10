@@ -467,6 +467,19 @@
 		<value condition="!String.IsEmpty(Window(weather).Property(current.fanartcode)) + !String.IsEmpty(Skin.String(weatherfanart.path))">$INFO[Skin.String(weatherfanart.path)]$INFO[Window(Weather).Property(Current.FanartCode)]$INFO[Skin.String(weatherfanart.ext)]</value>
 		<value condition="!String.IsEmpty(Skin.String(HomeFanart.path))">$INFO[Skin.String(HomeFanart.path)]weather$INFO[Skin.String(HomeFanart.ext)]</value>
 	</variable>
+	<!-- weather icons: the pack chosen in Skin Settings (WeatherIcons.*, set by script.image.resource.select), else the built-in Fusion pack -->
+	<variable name="FusionWeatherIcon">
+		<value condition="!String.IsEmpty(Skin.String(WeatherIcons.path))">$INFO[Skin.String(WeatherIcons.path)]$INFO[ListItem.Property(FanartCode)]$INFO[Skin.String(WeatherIcons.ext)]</value>
+		<value>$INFO[ListItem.Property(FanartCode),fusion/weather/,.png]</value>
+	</variable>
+	<variable name="FusionWeatherIconCurrent">
+		<value condition="!String.IsEmpty(Skin.String(WeatherIcons.path))">$INFO[Skin.String(WeatherIcons.path)]$INFO[Weather.FanartCode]$INFO[Skin.String(WeatherIcons.ext)]</value>
+		<value>$INFO[Weather.FanartCode,fusion/weather/,.png]</value>
+	</variable>
+	<variable name="FusionWeatherIconsName">
+		<value condition="!String.IsEmpty(Skin.String(WeatherIcons.name))">$INFO[Skin.String(WeatherIcons.name)]</value>
+		<value>$LOCALIZE[32043]</value>
+	</variable>
 	<variable name="ListWatchedIconVar">
 		<value condition="ListItem.IsRecording">windows/pvr/record.png</value>
 		<value condition="ListItem.IsCollection">overlays/set.png</value>

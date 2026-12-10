@@ -117,11 +117,11 @@
 							<bordersize>20</bordersize>
 						</control>
 						<control type="image">
-							<left>60</left>
-							<top>108</top>
-							<width>130</width>
-							<height>130</height>
-							<texture>$INFO[ListItem.Icon]</texture>
+							<left>77</left>
+							<top>125</top>
+							<width>96</width>
+							<height>96</height>
+							<texture>$VAR[FusionWeatherIcon]</texture>
 						</control>
 						<control type="label">
 							<left>15</left>
@@ -177,11 +177,11 @@
 							<include>Animation_FocusTextureFade</include>
 						</control>
 						<control type="image">
-							<left>60</left>
-							<top>108</top>
-							<width>130</width>
-							<height>130</height>
-							<texture>$INFO[ListItem.Icon]</texture>
+							<left>77</left>
+							<top>125</top>
+							<width>96</width>
+							<height>96</height>
+							<texture>$VAR[FusionWeatherIcon]</texture>
 						</control>
 						<control type="label">
 							<left>15</left>
@@ -215,7 +215,7 @@
 	<include name="HourlyItems">
 		<content>
 			<item>
-				<icon>resource://resource.images.weathericons.default/na.png</icon>
+				<property name="FanartCode">na</property>
 				<onclick>noop</onclick>
 				<visible>String.IsEmpty(Window(weather).Property(Hourly.IsFetched))</visible>
 			</item>
@@ -296,7 +296,7 @@
 	<include name="DailyItems">
 		<content>
 			<item>
-				<icon>resource://resource.images.weathericons.default/na.png</icon>
+				<property name="FanartCode">na</property>
 				<onclick>noop</onclick>
 				<visible>!Weather.IsFetched</visible>
 			</item>
@@ -374,7 +374,6 @@
 			<property name="Cloudiness">$INFO[Window(weather).Property(Hourly.$PARAM[item_index].Cloudiness)]</property>
 			<property name="ShortDate">$INFO[Window(weather).Property(Hourly.$PARAM[item_index].ShortDate)]</property>
 			<property name="FanartCode">$INFO[Window(weather).Property(Hourly.$PARAM[item_index].FanartCode)]</property>
-			<thumb>resource://resource.images.weathericons.default/$INFO[Window(weather).Property(Hourly.$PARAM[item_index].OutlookIcon)]</thumb>
 			<onclick>noop</onclick>
 			<visible>!String.IsEmpty(Window(weather).Property(Hourly.$PARAM[item_index].Outlook))</visible>
 		</item>
@@ -389,7 +388,6 @@
 			<property name="Outlook">$INFO[Window(weather).Property(Daily.$PARAM[item_index].Outlook)]</property>
 			<property name="ShortDate">$INFO[Window(weather).Property(Daily.$PARAM[item_index].ShortDate)]</property>
 			<property name="FanartCode">$INFO[Window(weather).Property(Daily.$PARAM[item_index].FanartCode)]</property>
-			<thumb>resource://resource.images.weathericons.default/$INFO[Window(weather).Property(Daily.$PARAM[item_index].OutlookIcon)]</thumb>
 			<onclick>noop</onclick>
 			<visible>!String.IsEmpty(Window(weather).Property(Daily.IsFetched)) + !String.IsEmpty(Window(weather).Property(Daily.$PARAM[item_index].Outlook))</visible>
 		</item>
@@ -404,7 +402,6 @@
 			<property name="Outlook"></property>
 			<property name="ShortDate"></property>
 			<property name="FanartCode">$INFO[Window(weather).Property(Day$PARAM[item_index].FanartCode)]</property>
-			<thumb>$INFO[Window(weather).Property(Day$PARAM[item_index].OutlookIcon)]</thumb>
 			<onclick>noop</onclick>
 			<visible>String.IsEmpty(Window(weather).Property(Daily.IsFetched)) + !String.IsEmpty(Window(weather).Property(Day$PARAM[item_index].Outlook))</visible>
 		</item>
