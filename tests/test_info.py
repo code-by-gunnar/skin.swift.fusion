@@ -1,0 +1,407 @@
+"""Info dialog (DialogVideoInfo, 12003): movie, show, season and episode pages."""
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+
+import pytest
+
+import lint
+
+ROOT = Path(__file__).resolve().parent.parent
+INFO = 12003
+MOVIES = "videodb://movies/titles/"
+SHOWS = "videodb://tvshows/titles/"
+VIEWS = (50, 51, 52, 53)
+RAIL_LOAD = 20
+PRIMARY, PLAY, RESUME, FROM_START, FAVOURITE, TRAILER, WATCHED, MORE = 400, 8, 9, 401, 402, 11, 403, 404
+CAST, RAIL = 50, 5000
+MOVIE_PROPS = ["title", "playcount", "resume", "lastplayed"]
+
+
+@pytest.fixture(autouse=True)
+def back_home(kodi):
+    yield
+    for _ in range(3):  # context menu, Info, ...
+        if not kodi.cond("System.HasActiveModalDialog"):
+            break
+        kodi.action("back")
+        time.sleep(0.4)
+    if kodi.cond("Player.HasMedia"):
+        kodi.rpc("Player.Stop", {"playerid": 1})
+    kodi.rpc("GUI.ActivateWindow", {"window": "home"})
+    kodi.wait_for("Window.IsActive(home)", 8)
+
+
+def _label(kodi, name):
+    return kodi.info(name)[name]
+
+
+def _movie(kodi, offset=0):
+    """An unwatched, not started movie (title order), skipping `offset` matches."""
+    got = kodi.rpc("VideoLibrary.GetMovies", {
+        "properties": MOVIE_PROPS, "sort": {"method": "title"},
+        "filter": {"and": [{"field": "playcount", "operator": "is", "value": "0"},
+                           {"field": "inprogress", "operator": "false", "value": ""}]},
+        "limits": {"start": offset, "end": offset + 1}})
+    return got["movies"][0]
+
+
+class Restore:
+    """Reads a movie's watch state (and title) first and writes it back afterwards."""
+
+    def __init__(self, kodi, movieid):
+        self.kodi, self.id = kodi, movieid
+        self.before = kodi.rpc("VideoLibrary.GetMovieDetails", {"movieid": movieid, "properties": MOVIE_PROPS})["moviedetails"]
+
+    def __call__(self):
+        b = self.before
+        self.kodi.rpc("VideoLibrary.SetMovieDetails", {
+            "movieid": self.id, "title": b["title"], "playcount": b["playcount"],
+            "lastplayed": b["lastplayed"], "resume": {"position": b["resume"]["position"], "total": b["resume"]["total"]}})
+        after = self.kodi.rpc("VideoLibrary.GetMovieDetails", {"movieid": self.id, "properties": MOVIE_PROPS})["moviedetails"]
+        assert after == b, (after, b)
+
+
+def _open_library(kodi, path, content):
+    kodi.rpc("GUI.ActivateWindow", {"window": "videos", "parameters": [path, "return"]})
+    assert kodi.wait_for(f"Window.IsActive(10025) + String.StartsWith(Container.FolderPath,{path})", 10)
+    assert kodi.wait_for(f"Container.Content({content})", 5), kodi.info("Container.Content")
+    time.sleep(0.5)
+    views = [v for v in VIEWS if kodi.cond(f"Control.IsVisible({v})")]
+    assert len(views) == 1, views
+    return views[0]
+
+
+def _focus_item(kodi, view, field, value):
+    """Focus the library item whose ListItem.<field> equals value (one batched lookup)."""
+    n = int(_label(kodi, "Container.NumItems") or 0) + 2  # NumItems leaves out ".." / "All seasons"
+    keys = [f"Container({view}).ListItemAbsolute({i}).{field}" for i in range(n)]
+    got = kodi.info(*keys)
+    pos = next((i for i, k in enumerate(keys) if got[k] == str(value)), None)
+    assert pos is not None, f"{field}={value} not listed"
+    kodi.builtin(f"SetFocus({view},{pos},absolute)")
+    assert kodi.wait_for(f"Control.HasFocus({view}) + String.IsEqual(Container({view}).ListItem.{field},{value})", 3)
+
+
+def _info(kodi):
+    kodi.press("Info")
+    assert kodi.wait_for(f"Window.IsActive({INFO})", 8), "Info did not open"
+    assert kodi.wait_for(f"!String.IsEmpty(Window({INFO}).Property(Watched))", 5), "info script did not run"
+    assert kodi.wait_for(f"Control.HasFocus({PRIMARY})", 3), "dialog did not open on the primary button"
+    # Opened by the Info key from the library, Kodi reports no focused control until the first key
+    # (Estuary's dialog does the same), and that key only restores focus. Settle it explicitly.
+    kodi.builtin(f"SetFocus({PRIMARY})")
+    assert kodi.wait_for(f"Control.HasFocus({PRIMARY})", 3)
+    time.sleep(0.4)
+
+
+def _movie_info(kodi, movieid):
+    view = _open_library(kodi, MOVIES, "movies")
+    _focus_item(kodi, view, "DBID", movieid)
+    _info(kodi)
+    assert _label(kodi, "ListItem.DBID") == str(movieid)
+
+
+def _show_info(kodi, showid):
+    view = _open_library(kodi, SHOWS, "tvshows")
+    _focus_item(kodi, view, "DBID", showid)
+    _info(kodi)
+
+
+def _season_info(kodi, showid, season):
+    view = _open_library(kodi, f"{SHOWS}{showid}/", "seasons")
+    _focus_item(kodi, view, "Season", season)
+    _info(kodi)
+
+
+def _episode_info(kodi, showid, season, episodeid):
+    view = _open_library(kodi, f"{SHOWS}{showid}/{season}/", "episodes")
+    _focus_item(kodi, view, "DBID", episodeid)
+    _info(kodi)
+
+
+def _show_with(kodi, match):
+    for show in kodi.rpc("VideoLibrary.GetTVShows")["tvshows"]:
+        got = kodi.rpc("VideoLibrary.GetSeasons", {"tvshowid": show["tvshowid"], "properties": ["season"]})
+        seasons = sorted(x["season"] for x in got.get("seasons") or [])
+        if match(seasons):
+            return show["tvshowid"], seasons
+    pytest.skip("no matching show in this library")
+
+
+def _rail_count(kodi, rail):
+    return int(_label(kodi, f"Container({rail}).NumItems") or 0)
+
+
+def test_info_passes_strict_lint():
+    listed = {l.strip() for l in (ROOT / "tools" / "bespoke.txt").read_text().splitlines()}
+    assert "DialogVideoInfo.xml" in listed
+    assert lint.run(ROOT, listed) == []
+
+
+def test_kodi_control_ids_kept(kodi):
+    """Kodi drives these ids from C++ (GUIDialogVideoInfo.cpp), as in Estuary; a control that is
+    missing from the window never reports enabled. 9 (resume) is checked by the resume test."""
+    _movie_info(kodi, _movie(kodi)["movieid"])
+    missing = [cid for cid in (PLAY, 6, 7, 10, 11, 13, 14, 15, CAST, RAIL) if not kodi.cond(f"Control.IsEnabled({cid})")]
+    assert missing == []
+
+
+def test_movie_info_play_button(kodi):
+    mark = kodi.log_mark()
+    movie = _movie(kodi)
+    _movie_info(kodi, movie["movieid"])
+    cid, label = kodi.focused()
+    assert cid == PRIMARY and label == "Play", (cid, label)
+    kodi.assert_focus_visible("movie info")
+    assert kodi.cond(f"Control.IsEnabled({PLAY}) + !Control.IsEnabled({RESUME})")  # Kodi's own buttons
+    assert kodi.wait_for(f"Integer.IsGreater(Container({CAST}).NumItems,0)", 3)
+    time.sleep(1.5)  # artwork
+    kodi.screenshot("08-movie")
+    assert kodi.log_errors_since(mark) == []
+
+
+def test_movie_info_resume_button(kodi):
+    movie = _movie(kodi, 1)
+    restore = Restore(kodi, movie["movieid"])
+    try:
+        kodi.rpc("VideoLibrary.SetMovieDetails", {"movieid": movie["movieid"], "resume": {"position": 600, "total": 3600}})
+        _movie_info(kodi, movie["movieid"])
+        assert kodi.wait_for(f"Control.HasFocus({PRIMARY})", 3)
+        assert kodi.cond(f"Control.IsEnabled({RESUME})")  # Kodi saw the resume point
+        assert kodi.wait_for(f"String.IsEqual(Control.GetLabel({PRIMARY}),Resume at 10 min)", 3), kodi.focused()
+        assert kodi.cond(f"Control.IsVisible({FROM_START})")
+        assert _label(kodi, f"Window({INFO}).Property(MinutesLeft)") == "50"
+        kodi.assert_focus_visible("resume")
+        time.sleep(1.5)
+        kodi.screenshot("08-movie-resume")
+    finally:
+        kodi.action("back")
+        restore()
+
+
+def test_watched_toggle(kodi):
+    movie = _movie(kodi, 2)
+    restore = Restore(kodi, movie["movieid"])
+    try:
+        _movie_info(kodi, movie["movieid"])
+        kodi.builtin(f"SetFocus({WATCHED})")
+        assert kodi.wait_for(f"Control.HasFocus({WATCHED})", 3)
+        kodi.press("Select")
+        assert kodi.wait_for(f"String.IsEqual(Window({INFO}).Property(Watched),1)", 5)
+        got = kodi.rpc("VideoLibrary.GetMovieDetails", {"movieid": movie["movieid"], "properties": ["playcount"]})
+        assert got["moviedetails"]["playcount"] == 1
+        kodi.press("Select")
+        assert kodi.wait_for(f"String.IsEqual(Window({INFO}).Property(Watched),0)", 5)
+        kodi.assert_focus_visible("after toggles")
+    finally:
+        restore()
+
+
+def test_more_button_opens_context(kodi):
+    _movie_info(kodi, _movie(kodi)["movieid"])
+    kodi.builtin(f"SetFocus({MORE})")
+    assert kodi.wait_for(f"Control.HasFocus({MORE})", 3)
+    kodi.press("Select")
+    assert kodi.wait_for("Window.IsActive(contextmenu)", 5), "⋯ did not open a context menu"
+    time.sleep(0.8)
+    kodi.screenshot("08-more-menu", use_builtin=True)
+    kodi.press("Back")
+    assert kodi.wait_for(f"!Window.IsActive(contextmenu) + Window.IsActive({INFO})", 5)
+    kodi.assert_focus_visible("after menu")
+
+
+def test_long_title_truncates(kodi):
+    movie = _movie(kodi)
+    restore = Restore(kodi, movie["movieid"])
+    title = "An Extremely Long Movie Title That Goes On And On Well Past Eighty Characters Total"
+    assert len(title) >= 80
+    try:
+        kodi.rpc("VideoLibrary.SetMovieDetails", {"movieid": movie["movieid"], "title": title})
+        _movie_info(kodi, movie["movieid"])
+        assert _label(kodi, "ListItem.Title") == title
+        time.sleep(1.5)
+        kodi.screenshot("08-long-title")  # reviewer: one line, ellipsis, nothing overlapped
+    finally:
+        kodi.action("back")
+        restore()
+
+
+def test_show_info_seasons_rail(kodi):
+    mark = kodi.log_mark()
+    sid, seasons = _show_with(kodi, lambda s: len(s) >= 3)
+    _show_info(kodi, sid)
+    assert kodi.wait_for(f"Integer.IsEqual(Container({RAIL}).NumItems,{len(seasons)})", RAIL_LOAD), \
+        (_rail_count(kodi, RAIL), seasons)
+    assert kodi.cond(f"Control.IsVisible({RAIL})")
+    time.sleep(1)
+    kodi.screenshot("08-show")
+    kodi.builtin(f"SetFocus({RAIL})")
+    assert kodi.wait_for(f"Control.HasFocus({RAIL})", 3)
+    time.sleep(1)
+    kodi.screenshot("08-show-seasons-rail")
+    assert kodi.log_errors_since(mark) == []
+
+
+def test_specials_season_opens(kodi):
+    sid, _ = _show_with(kodi, lambda s: 0 in s)
+    _show_info(kodi, sid)
+    assert kodi.wait_for(f"Integer.IsGreater(Container({RAIL}).NumItems,0)", RAIL_LOAD)
+    n = _rail_count(kodi, RAIL)
+    seasons = kodi.info(*[f"Container({RAIL}).ListItemAbsolute({i}).Season" for i in range(n)])
+    pos = [f"Container({RAIL}).ListItemAbsolute({i}).Season" for i in range(n)].index(
+        next(k for k, v in seasons.items() if v == "0"))  # Kodi lists Specials last
+    kodi.builtin(f"SetFocus({RAIL},{pos},absolute)")
+    assert kodi.wait_for(f"Control.HasFocus({RAIL}) + String.IsEqual(Container({RAIL}).ListItem.Season,0)", 3)
+    kodi.press("Select")
+    assert kodi.wait_for(f"!Window.IsActive({INFO}) + Window.IsActive(10025)", 8)
+    assert kodi.wait_for(f"String.EndsWith(Container.FolderPath,{SHOWS}{sid}/0/)", 8), _label(kodi, "Container.FolderPath")
+    assert kodi.wait_for("Container.Content(episodes)", 5)
+    kodi.assert_focus_visible("specials")
+
+
+def test_season_info_episodes_rail(kodi):
+    mark = kodi.log_mark()
+    sid, seasons = _show_with(kodi, lambda s: len([n for n in s if n > 0]) >= 2)
+    season = [n for n in seasons if n > 0][0]
+    episodes = kodi.rpc("VideoLibrary.GetEpisodes", {"tvshowid": sid, "season": season})["limits"]["total"]
+    _season_info(kodi, sid, season)
+    assert _label(kodi, "ListItem.DBType") == "season"
+    assert kodi.wait_for(f"Integer.IsEqual(Container({RAIL}).NumItems,{episodes})", RAIL_LOAD), _rail_count(kodi, RAIL)
+    kodi.builtin(f"SetFocus({RAIL},1,absolute)")
+    assert kodi.wait_for(f"Control.HasFocus({RAIL})", 3)
+    time.sleep(1.2)
+    kodi.screenshot("08-season-episodes")
+    # an episode in the rail opens that episode's Info
+    target = _label(kodi, f"Container({RAIL}).ListItem.DBID")
+    kodi.press("Select")
+    assert kodi.wait_for(f"Window.IsActive({INFO}) + String.IsEqual(ListItem.DBType,episode) + String.IsEqual(ListItem.DBID,{target})", 8), \
+        kodi.info("ListItem.DBType", "ListItem.DBID")
+    kodi.assert_focus_visible("episode info from rail")
+    assert kodi.log_errors_since(mark) == []
+
+
+def test_episode_info_title_line(kodi):
+    mark = kodi.log_mark()
+    sid, _ = _show_with(kodi, lambda s: 1 in s)
+    ep = kodi.rpc("VideoLibrary.GetEpisodes", {"tvshowid": sid, "season": 1, "properties": ["title", "episode", "showtitle"],
+                                               "sort": {"method": "episode"}, "limits": {"start": 2, "end": 3}})["episodes"][0]
+    _episode_info(kodi, sid, 1, ep["episodeid"])
+    labels = kodi.info("Control.GetLabel(101)", "Control.GetLabel(102)")
+    assert labels["Control.GetLabel(101)"] == ep["showtitle"], labels
+    assert labels["Control.GetLabel(102)"] == f"S1 · E{ep['episode']} · {ep['title']}", labels
+    time.sleep(1.5)
+    kodi.screenshot("08-episode")
+    assert kodi.log_errors_since(mark) == []
+
+
+def test_focus_walk(kodi):
+    """Down from the buttons through plot, cast and rail and back Up: focus always visible."""
+    sid, _ = _show_with(kodi, lambda s: len(s) >= 3)
+    _show_info(kodi, sid)
+    assert kodi.wait_for(f"Integer.IsGreater(Container({RAIL}).NumItems,0)", RAIL_LOAD)
+    seen = [kodi.assert_focus_visible("open")]
+    for _ in range(4):
+        kodi.press("Down")
+        seen.append(kodi.assert_focus_visible("down"))
+    assert RAIL in seen, seen
+    for _ in range(4):
+        kodi.press("Up")
+        seen.append(kodi.assert_focus_visible("up"))
+    assert seen[-1] == PRIMARY, seen
+    kodi.press("Right")
+    kodi.assert_focus_visible("right")
+
+
+def test_back_returns(kodi, library):
+    # from a Home rail
+    kodi.rpc("GUI.ActivateWindow", {"window": "home"})
+    assert kodi.wait_for("Window.IsActive(home)", 8)
+    assert kodi.wait_for("Integer.IsGreater(Container(5300).NumItems,0)", RAIL_LOAD)
+    kodi.builtin("SetFocus(5300)")
+    assert kodi.wait_for("Control.HasFocus(5300)", 3)
+    kodi.press("Select")
+    assert kodi.wait_for(f"Window.IsActive({INFO})", 8)
+    kodi.press("Back")
+    assert kodi.wait_for(f"!Window.IsActive({INFO}) + Window.IsActive(home)", 8)
+    # from the library
+    _movie_info(kodi, _movie(kodi)["movieid"])
+    kodi.press("Back")
+    assert kodi.wait_for(f"!Window.IsActive({INFO}) + Window.IsActive(10025) + Container.Content(movies)", 8)
+
+
+def test_continue_watching_refreshes_after_mark_watched(kodi, library):
+    """Mark the only in-progress item watched from Info, Back to Home: the rail empties and focus
+    is not left on the now-disabled rail."""
+    library.restore()
+    movie = _movie(kodi)
+    restore = Restore(kodi, movie["movieid"])
+    try:
+        kodi.rpc("VideoLibrary.SetMovieDetails", {"movieid": movie["movieid"], "resume": {"position": 600, "total": 3600},
+                                                  "lastplayed": "2026-12-09 20:00:00"})
+        kodi.builtin("SetProperty(EmbuaryWidgetUpdate,seed-%d,home)" % time.time())
+        kodi.rpc("GUI.ActivateWindow", {"window": "home"})
+        assert kodi.wait_for("Integer.IsEqual(Container(5100).NumItems,1)", RAIL_LOAD), _rail_count(kodi, 5100)
+        kodi.builtin("SetFocus(5100)")
+        assert kodi.wait_for("Control.HasFocus(5100)", 3)
+        kodi.press("Select")
+        assert kodi.wait_for(f"Window.IsActive({INFO})", 8)
+        assert kodi.wait_for(f"String.IsEqual(Window({INFO}).Property(Watched),0)", 5)
+        kodi.builtin(f"SetFocus({WATCHED})")
+        assert kodi.wait_for(f"Control.HasFocus({WATCHED})", 3)
+        kodi.press("Select")
+        assert kodi.wait_for(f"String.IsEqual(Window({INFO}).Property(Watched),1)", 5)
+        kodi.press("Back")
+        assert kodi.wait_for(f"!Window.IsActive({INFO}) + Window.IsActive(home)", 8)
+        assert kodi.wait_for("Integer.IsEqual(Container(5100).NumItems,0) + !Control.IsVisible(5101)", RAIL_LOAD)
+        time.sleep(0.5)
+        cid = kodi.assert_focus_visible("home after mark watched")
+        assert cid != 5100
+        kodi.press("Down")
+        kodi.assert_focus_visible("down after mark watched")
+    finally:
+        restore()
+        library.seed()
+
+
+def test_primary_button_plays(kodi):
+    """The primary button clicks Kodi's own play button (8, hidden), which starts playback."""
+    movie = _movie(kodi, 3)
+    restore = Restore(kodi, movie["movieid"])
+    try:
+        _movie_info(kodi, movie["movieid"])
+        assert kodi.wait_for(f"Control.HasFocus({PRIMARY})", 3)
+        kodi.press("Select")
+        assert kodi.wait_for("Player.HasMedia", 10), "nothing played"
+    finally:
+        if kodi.cond("Player.HasMedia"):
+            kodi.rpc("Player.Stop", {"playerid": 1})
+            kodi.wait_for("!Player.HasMedia", 5)
+        time.sleep(1)  # Kodi saves the stop position; restore after it
+        restore()
+
+
+def test_hidden_kodi_buttons_answer_clicks(kodi):
+    """The ⋯ menu reaches Kodi's buttons by SendClick; they work while hidden (10: choose art)."""
+    _movie_info(kodi, _movie(kodi)["movieid"])
+    kodi.builtin(f"SendClick({INFO},10)")
+    assert kodi.wait_for("Window.IsActive(selectdialog)", 5)
+    kodi.press("Back")
+    assert kodi.wait_for(f"Window.IsActive({INFO}) + !Window.IsActive(selectdialog)", 5)
+
+
+def test_plot_expands(kodi):
+    _movie_info(kodi, _movie(kodi)["movieid"])
+    kodi.press("Down")
+    assert kodi.wait_for("Control.HasFocus(61)", 3)
+    kodi.press("Select")
+    assert kodi.wait_for(f"!String.IsEmpty(Window({INFO}).Property(PlotExpanded))", 3)
+    kodi.assert_focus_visible("plot expanded")
+    time.sleep(0.8)
+    kodi.screenshot("08-plot-expanded")
+    kodi.press("Select")
+    assert kodi.wait_for(f"String.IsEmpty(Window({INFO}).Property(PlotExpanded))", 3)
+    kodi.press("Down")
+    assert kodi.assert_focus_visible("below plot") in (CAST, RAIL)

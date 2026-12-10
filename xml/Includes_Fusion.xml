@@ -218,20 +218,33 @@
 		</definition>
 	</include>
 
-	<!-- White-fill button with dark label (the screen's main action). Focus adds an accent ring. -->
+	<!-- White-fill button with dark label (the screen's main action). Focus adds an accent ring.
+	     icon: optional glyph at the left; pass align=left and textoffsetx=icon_label_x with it. -->
 	<include name="PrimaryButton">
 		<param name="width">240</param>
 		<param name="visible">true</param>
+		<param name="icon"></param>
+		<param name="align">center</param>
+		<param name="textoffsetx">0</param>
+		<param name="onleft"></param>
+		<param name="onright"></param>
+		<param name="onup"></param>
+		<param name="ondown"></param>
+		<param name="onclick"></param>
+		<param name="left">0</param>
+		<param name="top">0</param>
 		<definition>
 			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
 				<width>$PARAM[width]</width>
 				<height>button_h</height>
 				<visible>$PARAM[visible]</visible>
 				<control type="image">
-					<left>-6</left>
-					<top>-6</top>
-					<right>-6</right>
-					<bottom>-6</bottom>
+					<left>focus_ring_outset</left>
+					<top>focus_ring_outset</top>
+					<right>focus_ring_outset</right>
+					<bottom>focus_ring_outset</bottom>
 					<texture border="16" colordiffuse="accent">fusion/rr16.png</texture>
 					<visible>Control.HasFocus($PARAM[id])</visible>
 				</control>
@@ -242,12 +255,27 @@
 					<bottom>0</bottom>
 					<label>$PARAM[label]</label>
 					<font>list_title</font>
-					<align>center</align>
+					<align>$PARAM[align]</align>
 					<aligny>center</aligny>
+					<textoffsetx>$PARAM[textoffsetx]</textoffsetx>
 					<textcolor>text_on_focus</textcolor>
 					<focusedcolor>text_on_focus</focusedcolor>
 					<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
 					<texturenofocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturenofocus>
+					<onleft>$PARAM[onleft]</onleft>
+					<onright>$PARAM[onright]</onright>
+					<onup>$PARAM[onup]</onup>
+					<ondown>$PARAM[ondown]</ondown>
+					<onclick>$PARAM[onclick]</onclick>
+					<!-- on the button too: Control.IsVisible(id) does not look at the parent group -->
+					<visible>$PARAM[visible]</visible>
+				</control>
+				<control type="image">
+					<left>icon_inset</left>
+					<centertop>50%</centertop>
+					<width>icon_size</width>
+					<height>icon_size</height>
+					<texture colordiffuse="text_on_focus">$PARAM[icon]</texture>
 				</control>
 			</control>
 		</definition>
@@ -556,7 +584,9 @@
 		</definition>
 	</include>
 
+	<!-- Episodes show their show's title, except inside the Info dialog's episode rail (same show). -->
 	<variable name="FusionTileTitle">
+		<value condition="String.IsEqual(ListItem.DBType,episode) + Window.IsActive(12003)">$INFO[ListItem.Title]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.TVShowTitle]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
@@ -802,8 +832,9 @@
 	<!-- itemlayout + focusedlayout for a tile list; only the focused item of a focused list zooms.
 	     A ".." item (library folders) shows the round back button instead. -->
 	<include name="TileLayouts">
+		<param name="condition">true</param>
 		<definition>
-			<itemlayout width="$PARAM[item_w]" height="$PARAM[list_h]">
+			<itemlayout width="$PARAM[item_w]" height="$PARAM[list_h]" condition="$PARAM[condition]">
 				<include content="ParentFolderButton">
 					<param name="w" value="$PARAM[w]" />
 					<param name="h" value="$PARAM[h]" />
@@ -825,7 +856,7 @@
 					<param name="subline" value="$PARAM[subline]" />
 				</include>
 			</itemlayout>
-			<focusedlayout width="$PARAM[item_w]" height="$PARAM[list_h]">
+			<focusedlayout width="$PARAM[item_w]" height="$PARAM[list_h]" condition="$PARAM[condition]">
 				<include content="ParentFolderButton">
 					<param name="w" value="$PARAM[w]" />
 					<param name="h" value="$PARAM[h]" />
@@ -853,10 +884,12 @@
 	<!-- Landscape tile 448x252, zoom 1.06, title + "S1 · E3". Caption at landscape_caption_top.
 	     list_h: item height (a grid passes its row pitch). -->
 	<include name="LandscapeTile">
+		<param name="condition">true</param>
 		<param name="list_h">landscape_list_h</param>
 		<definition>
 			<include content="TileLayouts">
 				<param name="list_id" value="$PARAM[list_id]" />
+				<param name="condition" value="$PARAM[condition]" />
 				<param name="item_w" value="landscape_item_w" />
 				<param name="list_h" value="$PARAM[list_h]" />
 				<param name="w" value="landscape_w" />
@@ -876,10 +909,12 @@
 
 	<!-- Poster tile 208x312, zoom 1.1, title + year. Caption at poster_caption_top. list_h as above. -->
 	<include name="PosterTile">
+		<param name="condition">true</param>
 		<param name="list_h">poster_list_h</param>
 		<definition>
 			<include content="TileLayouts">
 				<param name="list_id" value="$PARAM[list_id]" />
+				<param name="condition" value="$PARAM[condition]" />
 				<param name="item_w" value="poster_item_w" />
 				<param name="list_h" value="$PARAM[list_h]" />
 				<param name="w" value="poster_w" />
@@ -897,7 +932,8 @@
 		</definition>
 	</include>
 
-	<!-- One rail: 44 Bold header (header_id) over a horizontal tile list; Select opens the Info dialog.
+	<!-- One rail: 44 Bold header (header_id) over a horizontal tile list; Select opens the Info dialog
+	     (onclick; while onclick_if is false Select goes to Kodi, which runs the item's select action).
 	     An empty list draws nothing; its header hides and the caller closes the gap. The list itself
 	     stays visible but is disabled while empty: Kodi only refreshes a container that is visible
 	     or can focus, so a hidden list would never notice new items, and a disabled one can never
@@ -910,6 +946,8 @@
 		<param name="onup">noop</param>
 		<param name="ondown">noop</param>
 		<param name="scrolled_out">false</param>
+		<param name="onclick">Action(Info)</param>
+		<param name="onclick_if">true</param>
 		<definition>
 			<control type="group">
 				<width>1920</width>
@@ -936,7 +974,7 @@
 					<preloaditems>2</preloaditems>
 					<onup>$PARAM[onup]</onup>
 					<ondown>$PARAM[ondown]</ondown>
-					<onclick>Action(Info)</onclick>
+					<onclick condition="$PARAM[onclick_if]">$PARAM[onclick]</onclick>
 					<enable>Integer.IsGreater(Container($PARAM[id]).NumItems,0)</enable>
 					<include content="$PARAM[layout]">
 						<param name="list_id" value="$PARAM[id]" />
@@ -946,5 +984,271 @@
 			</control>
 		</definition>
 	</include>
+
+	<!-- ============ Info dialog (DialogVideoInfo) ============ -->
+
+	<!-- Coloured badge (resolution, HDR, codecs): a disabled auto-width button, so the fill hugs the text. -->
+	<include name="Chip">
+		<param name="visible">true</param>
+		<definition>
+			<control type="button">
+				<width>auto</width>
+				<height>chip_h</height>
+				<label>$PARAM[label]</label>
+				<font>caption</font>
+				<textoffsetx>chip_pad</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<textcolor>text_primary</textcolor>
+				<disabledcolor>text_primary</disabledcolor>
+				<texturefocus border="14" colordiffuse="$PARAM[color]">fusion/rr14.png</texturefocus>
+				<texturenofocus border="14" colordiffuse="$PARAM[color]">fusion/rr14.png</texturenofocus>
+				<enable>false</enable>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Square symbol button (button_h): surface_control, white when focused. active=true tints the
+	     glyph accent (watched, in favourites). -->
+	<include name="IconButton">
+		<param name="visible">true</param>
+		<param name="active">false</param>
+		<param name="onleft"></param>
+		<param name="onright"></param>
+		<param name="onup"></param>
+		<param name="ondown"></param>
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>button_h</width>
+				<height>button_h</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="button" id="$PARAM[id]">
+					<left>0</left>
+					<top>0</top>
+					<width>button_h</width>
+					<height>button_h</height>
+					<label />
+					<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
+					<texturenofocus border="16" colordiffuse="surface_control">fusion/rr16.png</texturenofocus>
+					<onclick>$PARAM[action]</onclick>
+					<onleft>$PARAM[onleft]</onleft>
+					<onright>$PARAM[onright]</onright>
+					<onup>$PARAM[onup]</onup>
+					<ondown>$PARAM[ondown]</ondown>
+					<visible>$PARAM[visible]</visible>
+				</control>
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>icon_size</width>
+					<height>icon_size</height>
+					<texture colordiffuse="text_primary">$PARAM[icon]</texture>
+					<visible>!Control.HasFocus($PARAM[id]) + !$PARAM[active]</visible>
+				</control>
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>icon_size</width>
+					<height>icon_size</height>
+					<texture colordiffuse="accent">$PARAM[icon]</texture>
+					<visible>!Control.HasFocus($PARAM[id]) + $PARAM[active]</visible>
+				</control>
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>icon_size</width>
+					<height>icon_size</height>
+					<texture colordiffuse="text_on_focus">$PARAM[icon]</texture>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- One cast member: round portrait (poster_w, circle mask) on a surface_control disc, name and role
+	     below; zooms like a poster when focused. -->
+	<include name="CastTile">
+		<definition>
+			<control type="group">
+				<left>tile_gap</left>
+				<top>tile_focus_pad</top>
+				<control type="group">
+					<animation effect="zoom" start="100" end="110" time="focus_time" tween="cubic" easing="out" center="104,104" condition="$PARAM[focused]">Conditional</animation>
+					<control type="image">
+						<width>poster_w</width>
+						<height>poster_w</height>
+						<texture colordiffuse="surface_control">fusion/circle.png</texture>
+					</control>
+					<control type="image">
+						<width>poster_w</width>
+						<height>poster_w</height>
+						<aspectratio scalediffuse="false">scale</aspectratio>
+						<fadetime>120</fadetime>
+						<texture diffuse="fusion/circle.png" background="true">$INFO[ListItem.Art(thumb)]</texture>
+					</control>
+				</control>
+				<include content="TileCaption">
+					<param name="top" value="cast_caption_top" />
+					<param name="subtop" value="cast_subline_top" />
+					<param name="w" value="poster_w" />
+					<param name="subline" value="$INFO[ListItem.Label2]" />
+					<param name="shift" value="12" />
+					<param name="focused" value="$PARAM[focused]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Kodi's cast list (id 50, filled by the Info dialog) as a rail of round portraits under a
+	     "Cast" header. Hidden while Kodi lists nobody. -->
+	<include name="CastRail">
+		<param name="onup"></param>
+		<param name="ondown"></param>
+		<definition>
+			<control type="group">
+				<width>1920</width>
+				<height>cast_rail_h</height>
+				<visible>Integer.IsGreater(Container(50).NumItems,0)</visible>
+				<control type="label">
+					<left>edge_page</left>
+					<top>0</top>
+					<width>1400</width>
+					<height>rail_header_h</height>
+					<font>section</font>
+					<aligny>center</aligny>
+					<textcolor>text_primary</textcolor>
+					<label>$LOCALIZE[206]</label>
+				</control>
+				<control type="list" id="50">
+					<left>rail_list_left</left>
+					<top>rail_tiles_top</top>
+					<right>0</right>
+					<height>cast_list_h</height>
+					<orientation>horizontal</orientation>
+					<scrolltime tween="cubic" easing="out">240</scrolltime>
+					<onup>$PARAM[onup]</onup>
+					<ondown>$PARAM[ondown]</ondown>
+					<itemlayout width="poster_item_w" height="cast_list_h">
+						<include content="CastTile">
+							<param name="focused" value="false" />
+						</include>
+					</itemlayout>
+					<focusedlayout width="poster_item_w" height="cast_list_h">
+						<include content="CastTile">
+							<param name="focused" value="Control.HasFocus(50)" />
+						</include>
+					</focusedlayout>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The page rail (5000): landscape tiles for episodes (season and episode pages), posters for
+	     seasons and similar movies. The layout follows the dialog's own item. -->
+	<expression name="fusion_info_episode_rail">String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)</expression>
+	<include name="InfoRailTiles">
+		<definition>
+			<include content="LandscapeTile">
+				<param name="list_id" value="$PARAM[list_id]" />
+				<param name="condition" value="$EXP[fusion_info_episode_rail]" />
+			</include>
+			<include content="PosterTile">
+				<param name="list_id" value="$PARAM[list_id]" />
+				<param name="condition" value="!$EXP[fusion_info_episode_rail]" />
+			</include>
+		</definition>
+	</include>
+	<variable name="FusionInfoRailPath">
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">plugin://script.embuary.helper/?info=getseasons&amp;dbid=$INFO[ListItem.DBID]&amp;reload=$INFO[Window(home).Property(EmbuaryWidgetUpdate)]</value>
+		<value condition="$EXP[fusion_info_episode_rail]">videodb://tvshows/titles/$INFO[ListItem.TvShowDBID]/$INFO[ListItem.Season]/?reload=$INFO[Window(home).Property(EmbuaryWidgetUpdate)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie)">plugin://script.embuary.helper/?info=getsimilar&amp;dbid=$INFO[ListItem.DBID]&amp;type=movie</value>
+	</variable>
+	<variable name="FusionInfoRailHeader">
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$LOCALIZE[33054]</value>
+		<value condition="$EXP[fusion_info_episode_rail]">$LOCALIZE[20360]</value>
+		<value>$LOCALIZE[32022]</value>
+	</variable>
+
+	<!-- Title: the show for episodes and seasons; the line under it names the episode or season. -->
+	<variable name="FusionInfoTitle">
+		<value condition="$EXP[fusion_info_episode_rail]">$INFO[ListItem.TVShowTitle]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<variable name="FusionInfoSubtitle">
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[FusionEpisodeCode]$INFO[ListItem.Title, · ]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Label]</value>
+	</variable>
+	<!-- "2012 · 12 min · Science Fiction" -->
+	<variable name="FusionInfoMeta">
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$INFO[ListItem.Genre, · ]$INFO[ListItem.Property(TotalSeasons), · , $LOCALIZE[33054]]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[20360]]$INFO[ListItem.Year, · ]</value>
+		<value>$INFO[ListItem.Year]$INFO[ListItem.Duration(mins), · , $LOCALIZE[32012]]$INFO[ListItem.Genre, · ]</value>
+	</variable>
+	<variable name="FusionResolution">
+		<value condition="String.IsEqual(ListItem.VideoResolution,4K) | String.IsEqual(ListItem.VideoResolution,8K) | String.IsEqual(ListItem.VideoResolution,SD)">$INFO[ListItem.VideoResolution]</value>
+		<value>$INFO[ListItem.VideoResolution,,p]</value>
+	</variable>
+	<variable name="FusionHdr">
+		<value condition="String.IsEqual(ListItem.HdrType,dolbyvision)">Dolby Vision</value>
+		<value condition="String.IsEqual(ListItem.HdrType,hdr10)">HDR10</value>
+		<value condition="String.IsEqual(ListItem.HdrType,hdr10plus)">HDR10+</value>
+		<value condition="String.IsEqual(ListItem.HdrType,hlg)">HLG</value>
+		<value>$INFO[ListItem.HdrType]</value>
+	</variable>
+	<variable name="FusionVideoCodec">
+		<value condition="String.IsEqual(ListItem.VideoCodec,h264) | String.IsEqual(ListItem.VideoCodec,avc1)">H.264</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,hevc) | String.IsEqual(ListItem.VideoCodec,h265)">HEVC</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,av1)">AV1</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,mpeg2video)">MPEG-2</value>
+		<value>$INFO[ListItem.VideoCodec]</value>
+	</variable>
+	<variable name="FusionAudioCodec">
+		<value condition="String.IsEqual(ListItem.AudioCodec,eac3)">Dolby Digital+</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,ac3)">Dolby Digital</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,truehd)">Dolby TrueHD</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_ma)">DTS-HD MA</value>
+		<value condition="String.StartsWith(ListItem.AudioCodec,dts)">DTS</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,aac)">AAC</value>
+		<value>$INFO[ListItem.AudioCodec]</value>
+	</variable>
+	<variable name="FusionAudioChannels">
+		<value condition="String.IsEqual(ListItem.AudioChannels,8)"> 7.1</value>
+		<value condition="String.IsEqual(ListItem.AudioChannels,6)"> 5.1</value>
+		<value condition="String.IsEqual(ListItem.AudioChannels,2)"> 2.0</value>
+	</variable>
+	<!-- "Resume at 10 min": minutes come from scripts/info.py (Kodi has no resume-time label) -->
+	<variable name="FusionResumeLabel">
+		<value condition="String.IsEmpty(Window(12003).Property(ResumeMinutes))">$LOCALIZE[13404]</value>
+		<value>$LOCALIZE[32020]$INFO[Window(12003).Property(ResumeMinutes), , $LOCALIZE[32012]]</value>
+	</variable>
+	<variable name="FusionPrimaryLabel">
+		<value condition="Control.IsEnabled(9)">$VAR[FusionResumeLabel]</value>
+		<value>$VAR[FusionPlayLabel]</value>
+	</variable>
+	<!-- Kodi's button behind the primary button: 9 resumes, 8 plays from the beginning (shows and
+	     seasons: opens their episodes) -->
+	<variable name="FusionPrimaryTarget">
+		<value condition="Control.IsEnabled(9)">9</value>
+		<value>8</value>
+	</variable>
+	<variable name="FusionPlayLabel">
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)">$LOCALIZE[1024]</value>
+		<value>$LOCALIZE[208]</value>
+	</variable>
+	<variable name="FusionPlotChevronColor">
+		<value condition="Control.HasFocus(61)">text_on_focus</value>
+		<value>text_secondary</value>
+	</variable>
+	<variable name="FusionInfoBackdrop">
+		<value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+		<value>$INFO[ListItem.Art(tvshow.fanart)]</value>
+	</variable>
+	<expression name="fusion_info_watched">String.IsEqual(Window(12003).Property(Watched),1)</expression>
+	<expression name="fusion_info_favourite">String.IsEqual(Window(12003).Property(Favourite),1)</expression>
 
 </includes>

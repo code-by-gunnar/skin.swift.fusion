@@ -1011,3 +1011,15 @@ msgstr ""
 msgctxt "#32014"
 msgid "Selecting a movie or episode in your library will open its detail page instead of playing it. You can change this later in Settings → Media → Videos → Default select action."
 msgstr ""
+
+msgctxt "#32020"
+msgid "Resume at"
+msgstr ""
+
+msgctxt "#32021"
+msgid "minutes left"
+msgstr ""
+
+msgctxt "#32022"
+msgid "More like this"
+msgstr ""
