@@ -686,6 +686,262 @@
 		</definition>
 	</include>
 
+	<!-- ============ Library views 53-57: details of an item (rows, details panel) ============ -->
+
+	<!-- "2012 · 93 min · Science Fiction · ★ 7.4"; episodes "42 min · 2022-09-21"; sets "4 movies · 2007 – 2014" -->
+	<variable name="FusionViewMeta">
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Duration(mins),, $LOCALIZE[32012]]$INFO[ListItem.Premiered, · ]$INFO[ListItem.Rating, · ★ ]</value>
+		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[Container(5710).NumItems,, $LOCALIZE[32053]]$VAR[FusionSetYears]</value>
+		<value>$VAR[FusionInfoMeta]$INFO[ListItem.Rating, · ★ ]</value>
+	</variable>
+	<!-- A set's first movie (its strip is sorted by year) to the set's year, which Kodi gives as its latest -->
+	<variable name="FusionSetYears">
+		<value condition="!String.IsEmpty(Container(5710).ListItemAbsolute(0).Year) + !String.IsEqual(Container(5710).ListItemAbsolute(0).Year,ListItem.Year)">$INFO[Container(5710).ListItemAbsolute(0).Year, · ]$INFO[ListItem.Year, – ]</value>
+		<value>$INFO[ListItem.Year, · ]</value>
+	</variable>
+	<!-- Seasons without a plot of their own show their show's -->
+	<variable name="FusionViewPlot">
+		<value condition="!String.IsEmpty(ListItem.Plot)">$INFO[ListItem.Plot]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[Container.ShowPlot]</value>
+	</variable>
+	<expression name="fusion_view_has_plot">!String.IsEmpty(ListItem.Plot) | [String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(Container.ShowPlot)]</expression>
+	<!-- Sets have no fanart of their own here: their first movie's -->
+	<variable name="FusionViewBackdrop">
+		<value condition="String.IsEqual(ListItem.DBType,set) + String.IsEmpty(ListItem.Art(fanart))">$INFO[Container(5710).ListItemAbsolute(0).Art(fanart)]</value>
+		<value>$VAR[FusionInfoBackdrop]</value>
+	</variable>
+	<!-- Banner tiles: the banner, else the landscape art or fanart (cropped to the strip), else the title card -->
+	<variable name="FusionBannerArt">
+		<value condition="!String.IsEmpty(ListItem.Art(banner))">$INFO[ListItem.Art(banner)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
+		<value>$INFO[ListItem.Art(fanart)]</value>
+	</variable>
+
+	<!-- Fanart anchored top-right (hero_art_w x hero_art_h), fading left and down into surface_base
+	     (Info page, Seasons and Sets views). -->
+	<include name="FusionHero">
+		<definition>
+			<control type="image">
+				<right>0</right>
+				<top>0</top>
+				<width>hero_art_w</width>
+				<height>hero_art_h</height>
+				<aspectratio>scale</aspectratio>
+				<fadetime>300</fadetime>
+				<texture background="true">$PARAM[art]</texture>
+			</control>
+			<control type="image">
+				<right>0</right>
+				<top>0</top>
+				<width>hero_art_w</width>
+				<height>hero_art_h</height>
+				<texture colordiffuse="surface_base">fusion/gradient_left.png</texture>
+			</control>
+			<control type="image">
+				<right>0</right>
+				<top>0</top>
+				<width>hero_art_w</width>
+				<height>hero_art_h</height>
+				<texture colordiffuse="surface_base">fusion/gradient_bottom.png</texture>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Big rows (Episodes 53, Big list 54): the landscape tile card left, then title, the meta line,
+	     two lines of plot and the watched check. Focus zooms the card (wide 1.03) and lays a
+	     surface_focus panel behind the row. -->
+	<include name="BigRowLayouts">
+		<definition>
+			<itemlayout width="episode_list_w" height="episode_row_h">
+				<include content="FusionBigRow">
+					<param name="focused" value="false" />
+				</include>
+			</itemlayout>
+			<focusedlayout width="episode_list_w" height="episode_row_h">
+				<control type="image">
+					<left>20</left>
+					<top>0</top>
+					<right>0</right>
+					<bottom>0</bottom>
+					<texture border="26" colordiffuse="surface_focus">fusion/rr26.png</texture>
+					<visible>Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+				<include content="FusionBigRow">
+					<param name="focused" value="Control.HasFocus($PARAM[list_id])" />
+				</include>
+			</focusedlayout>
+		</definition>
+	</include>
+
+	<variable name="FusionBigRowTitle">
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Episode,,. ]$INFO[ListItem.Title]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+
+	<include name="FusionBigRow">
+		<definition>
+			<control type="group">
+				<control type="group">
+					<left>tile_gap</left>
+					<top>tile_focus_pad</top>
+					<animation effect="zoom" start="100" end="103" time="focus_time" tween="cubic" easing="out" center="224,126" condition="$PARAM[focused]">Conditional</animation>
+					<include content="TileCard">
+						<param name="w" value="landscape_w" />
+						<param name="h" value="landscape_h" />
+						<param name="label_w" value="landscape_label_w" />
+						<param name="art" value="$VAR[FusionLandscapeArt]" />
+						<param name="mask" value="fusion/mask_tile24_wide.png" />
+					</include>
+				</control>
+				<control type="group">
+					<left>episode_text_left</left>
+					<top>tile_focus_pad</top>
+					<right>row_inset_plain</right>
+					<control type="label">
+						<left>0</left>
+						<top>16</top>
+						<right>0</right>
+						<height>caption_line</height>
+						<font>list_title</font>
+						<aligny>center</aligny>
+						<scroll>$PARAM[focused]</scroll>
+						<textcolor>text_primary</textcolor>
+						<label>$VAR[FusionBigRowTitle]</label>
+					</control>
+					<control type="label">
+						<left>0</left>
+						<top>58</top>
+						<right>0</right>
+						<height>subline_h</height>
+						<font>caption</font>
+						<aligny>center</aligny>
+						<textcolor>text_secondary</textcolor>
+						<label>$VAR[FusionViewMeta]</label>
+					</control>
+					<control type="textbox">
+						<left>0</left>
+						<top>100</top>
+						<right>0</right>
+						<height>76</height>
+						<font>body</font>
+						<textcolor>text_secondary</textcolor>
+						<label>$VAR[FusionViewPlot]</label>
+					</control>
+				</control>
+				<include content="WatchedCheck">
+					<param name="top" value="36" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Seasons (56) and Sets (57): the focused item's fanart top-right and its details at the
+	     top left (ids <view>01 title, <view>02 meta, <view>03 plot), one poster row at the bottom.
+	     A set also lists its movies under the details (FusionSetStrip, Container 5710). -->
+	<include name="FusionShowcase">
+		<param name="set_strip">false</param>
+		<definition>
+			<control type="group">
+				<visible>Control.IsVisible($PARAM[id])</visible>
+				<include content="FusionHero">
+					<param name="art" value="$VAR[FusionViewBackdrop]" />
+				</include>
+				<!-- the top bar and header sit on the fanart: it fades in below them -->
+				<control type="image">
+					<right>0</right>
+					<top>0</top>
+					<width>hero_art_w</width>
+					<height>showcase_scrim_h</height>
+					<texture colordiffuse="surface_base" flipy="true">fusion/gradient_bottom.png</texture>
+				</control>
+				<control type="grouplist">
+					<left>edge_page</left>
+					<top>library_list_top</top>
+					<width>detail_w</width>
+					<height>showcase_details_h</height>
+					<orientation>vertical</orientation>
+					<itemgap>0</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<visible>!ListItem.IsParentFolder</visible>
+					<control type="label" id="$PARAM[id]01">
+						<width>detail_w</width>
+						<height>title_h</height>
+						<font>title_large</font>
+						<aligny>center</aligny>
+						<textcolor>text_primary</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+					</control>
+					<control type="label" id="$PARAM[id]02">
+						<top>12</top>
+						<width>detail_w</width>
+						<height>40</height>
+						<font>body</font>
+						<aligny>center</aligny>
+						<textcolor>text_secondary</textcolor>
+						<label>$VAR[FusionViewMeta]</label>
+					</control>
+					<control type="textbox" id="$PARAM[id]03">
+						<top>plot_gap</top>
+						<width>plot_text_w</width>
+						<height>plot_h</height>
+						<font>body</font>
+						<textcolor>text_primary</textcolor>
+						<label>$VAR[FusionViewPlot]</label>
+						<visible>$EXP[fusion_view_has_plot]</visible>
+					</control>
+					<include content="FusionSetStrip" condition="$PARAM[set_strip]" />
+				</control>
+			</control>
+			<control type="list" id="$PARAM[id]">
+				<left>rail_list_left</left>
+				<top>showcase_row_top</top>
+				<width>episode_list_w</width>
+				<height>poster_list_h</height>
+				<viewtype label="$PARAM[label]">$PARAM[viewtype]</viewtype>
+				<orientation>horizontal</orientation>
+				<scrolltime tween="cubic" easing="out">240</scrolltime>
+				<preloaditems>2</preloaditems>
+				<onup>9050</onup>
+				<visible>$PARAM[visible]</visible>
+				<include content="PosterTile">
+					<param name="list_id" value="$PARAM[id]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The focused set's movies by year, small posters; shown, never focused (disabled), it only
+	     follows the focus. A disabled list still loads: it stays visible. -->
+	<include name="FusionSetStrip">
+		<control type="list" id="5710">
+			<top>24</top>
+			<width>detail_w</width>
+			<height>set_strip_h</height>
+			<orientation>horizontal</orientation>
+			<enable>false</enable>
+			<visible>String.IsEqual(ListItem.DBType,set)</visible>
+			<itemlayout width="set_strip_item_w" height="set_strip_h">
+				<include content="TileCard">
+					<param name="w" value="set_strip_w" />
+					<param name="h" value="set_strip_h" />
+					<param name="label_w" value="set_strip_label_w" />
+					<param name="art" value="$VAR[FusionPosterArt]" />
+					<param name="mask" value="fusion/mask_tile24.png" />
+				</include>
+			</itemlayout>
+			<focusedlayout width="set_strip_item_w" height="set_strip_h">
+				<include content="TileCard">
+					<param name="w" value="set_strip_w" />
+					<param name="h" value="set_strip_h" />
+					<param name="label_w" value="set_strip_label_w" />
+					<param name="art" value="$VAR[FusionPosterArt]" />
+					<param name="mask" value="fusion/mask_tile24.png" />
+				</include>
+			</focusedlayout>
+			<content sortby="year" sortorder="ascending" target="videos">$INFO[ListItem.FolderPath]</content>
+		</control>
+	</include>
+
 	<!-- Pill button on the library header line (Kodi's view / sort buttons). -->
 	<include name="HeaderChip">
 		<definition>

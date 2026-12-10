@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- A show's seasons: the focused season's details (name, episodes · year · rating, its plot or
+	     the show's) over the season posters (FusionShowcase). -->
+	<include name="View_56_Seasons">
+		<include content="FusionShowcase">
+			<param name="id" value="56" />
+			<param name="label" value="$LOCALIZE[33054]" />
+			<param name="viewtype" value="wide" />
+			<param name="visible" value="Container.Content(seasons)" />
+		</include>
+	</include>
+</includes>

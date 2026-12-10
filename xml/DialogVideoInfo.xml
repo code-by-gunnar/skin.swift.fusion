@@ -29,29 +29,9 @@
 			<animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
 			<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
 			<animation effect="fade" start="100" end="0" time="240" condition="Control.HasFocus(50) | Control.HasFocus(5000)">Conditional</animation>
-			<control type="image">
-				<right>0</right>
-				<top>0</top>
-				<width>hero_art_w</width>
-				<height>hero_art_h</height>
-				<aspectratio>scale</aspectratio>
-				<fadetime>300</fadetime>
-				<texture background="true">$VAR[FusionInfoBackdrop]</texture>
-			</control>
-			<control type="image">
-				<right>0</right>
-				<top>0</top>
-				<width>hero_art_w</width>
-				<height>hero_art_h</height>
-				<texture colordiffuse="surface_base">fusion/gradient_left.png</texture>
-			</control>
-			<control type="image">
-				<right>0</right>
-				<top>0</top>
-				<width>hero_art_w</width>
-				<height>hero_art_h</height>
-				<texture colordiffuse="surface_base">fusion/gradient_bottom.png</texture>
-			</control>
+			<include content="FusionHero">
+				<param name="art" value="$VAR[FusionInfoBackdrop]" />
+			</include>
 			<control type="image">
 				<left>0</left>
 				<top>hero_art_h</top>

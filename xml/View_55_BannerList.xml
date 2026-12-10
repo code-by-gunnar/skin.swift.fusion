@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- TV show banners, 2 per row, title and "year · genre" under each. A show without a banner
+	     shows its landscape art or fanart in the banner shape, else its title card. -->
+	<include name="View_55_BannerList">
+		<control type="panel" id="55">
+			<left>rail_list_left</left>
+			<top>library_content_top</top>
+			<width>banner_grid_w</width>
+			<bottom>0</bottom>
+			<viewtype label="$LOCALIZE[32051]">bigwrap</viewtype>
+			<orientation>vertical</orientation>
+			<scrolltime tween="cubic" easing="out">240</scrolltime>
+			<preloaditems>2</preloaditems>
+			<onup>9050</onup>
+			<visible>Container.Content(tvshows)</visible>
+			<include content="TileLayouts">
+				<param name="list_id" value="55" />
+				<param name="item_w" value="banner_item_w" />
+				<param name="list_h" value="banner_grid_row_h" />
+				<param name="w" value="banner_w" />
+				<param name="h" value="banner_h" />
+				<param name="label_w" value="banner_label_w" />
+				<param name="art" value="$VAR[FusionBannerArt]" />
+				<param name="mask" value="fusion/mask_tile24_banner.png" />
+				<param name="zoom" value="103" />
+				<param name="center" value="430,80" />
+				<param name="cap_top" value="banner_caption_top" />
+				<param name="sub_top" value="banner_subline_top" />
+				<param name="shift" value="4" />
+				<param name="subline" value="$VAR[FusionListSubline]" />
+			</include>
+		</control>
+	</include>
+</includes>

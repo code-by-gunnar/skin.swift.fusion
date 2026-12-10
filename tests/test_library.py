@@ -13,7 +13,7 @@ MOVIES = "videodb://movies/titles/"
 SHOWS = "videodb://tvshows/titles/"
 GENRES = "videodb://movies/genres/"
 EMPTY = "videodb://musicvideos/titles/"  # this library has no music videos
-VIEWS = (50, 51, 52, 53)
+VIEWS = tuple(range(50, 58))  # 54-57: tests/test_views.py
 LIBRARY_FILES = {"MyVideoNav.xml", "View_50_RowList.xml", "View_51_PosterGrid.xml",
                  "View_52_LandscapeGrid.xml", "View_53_EpisodeList.xml"}
 SELECT_INFO = 3  # myvideos.selectaction "Show information" (2 is "Resume"); owner-approved, left set

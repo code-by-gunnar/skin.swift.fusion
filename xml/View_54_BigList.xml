@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Big list for movies and shows: the Episodes view's big rows (BigRowLayouts) - landscape art,
+	     title, "year · runtime · genre · rating" and two lines of plot per row. -->
+	<include name="View_54_BigList">
+		<control type="list" id="54">
+			<left>rail_list_left</left>
+			<top>library_content_top</top>
+			<width>episode_list_w</width>
+			<bottom>0</bottom>
+			<viewtype label="$LOCALIZE[32050]">wrap</viewtype>
+			<scrolltime tween="cubic" easing="out">240</scrolltime>
+			<preloaditems>2</preloaditems>
+			<onup>9050</onup>
+			<visible>Container.Content(movies) | Container.Content(tvshows)</visible>
+			<include content="BigRowLayouts">
+				<param name="list_id" value="54" />
+			</include>
+		</control>
+	</include>
+</includes>

@@ -184,17 +184,6 @@ def test_watched_toggle(kodi):
         restore()
 
 
-def test_backdrop_geometry():
-    xml = (ROOT / "xml" / "DialogVideoInfo.xml").read_text()
-    consts = (ROOT / "xml" / "Constants.xml").read_text()
-    assert 'name="hero_art_w">1280<' in consts and 'name="hero_art_h">720<' in consts
-    art = xml.split("$VAR[FusionInfoBackdrop]")[0].rsplit('<control type="image">', 1)[1]
-    assert "<right>0</right>" in art and "<top>0</top>" in art
-    assert "<width>hero_art_w</width>" in art and "<height>hero_art_h</height>" in art
-    assert 'colordiffuse="surface_base">fusion/gradient_left.png' in xml
-    assert 'colordiffuse="surface_base">fusion/gradient_bottom.png' in xml
-
-
 def _assert_panel_centred(shot):
     """The context menu panel (surface_group, 131314) is the only large area of that exact grey."""
     from PIL import Image

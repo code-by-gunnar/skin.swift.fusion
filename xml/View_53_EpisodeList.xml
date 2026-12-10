@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Season's episodes: still 448x252 left (the landscape tile card), then "N. Title", runtime,
-	     two lines of plot and the watched check. Focus zooms the still (wide 1.03) and lays a
-	     surface_focus panel behind the row. -->
+	<!-- Season's episodes in big rows (BigRowLayouts): still 448x252 left, then "N. Title", the meta
+	     line, two lines of plot and the watched check. -->
 	<include name="View_53_EpisodeList">
 		<control type="list" id="53">
 			<left>rail_list_left</left>
@@ -14,86 +13,9 @@
 			<preloaditems>2</preloaditems>
 			<onup>9050</onup>
 			<visible>Container.Content(episodes)</visible>
-			<itemlayout width="episode_list_w" height="episode_row_h">
-				<include content="FusionEpisodeRow">
-					<param name="focused" value="false" />
-				</include>
-			</itemlayout>
-			<focusedlayout width="episode_list_w" height="episode_row_h">
-				<control type="image">
-					<left>20</left>
-					<top>0</top>
-					<right>0</right>
-					<bottom>0</bottom>
-					<texture border="26" colordiffuse="surface_focus">fusion/rr26.png</texture>
-					<visible>Control.HasFocus(53)</visible>
-				</control>
-				<include content="FusionEpisodeRow">
-					<param name="focused" value="Control.HasFocus(53)" />
-				</include>
-			</focusedlayout>
+			<include content="BigRowLayouts">
+				<param name="list_id" value="53" />
+			</include>
 		</control>
-	</include>
-
-	<variable name="FusionEpisodeRowTitle">
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Episode,,. ]$INFO[ListItem.Title]</value>
-		<value>$INFO[ListItem.Label]</value>
-	</variable>
-
-	<include name="FusionEpisodeRow">
-		<definition>
-			<control type="group">
-				<control type="group">
-					<left>tile_gap</left>
-					<top>tile_focus_pad</top>
-					<animation effect="zoom" start="100" end="103" time="focus_time" tween="cubic" easing="out" center="224,126" condition="$PARAM[focused]">Conditional</animation>
-					<include content="TileCard">
-						<param name="w" value="landscape_w" />
-						<param name="h" value="landscape_h" />
-						<param name="label_w" value="landscape_label_w" />
-						<param name="art" value="$VAR[FusionLandscapeArt]" />
-						<param name="mask" value="fusion/mask_tile24_wide.png" />
-					</include>
-				</control>
-				<control type="group">
-					<left>episode_text_left</left>
-					<top>tile_focus_pad</top>
-					<right>row_inset_plain</right>
-					<control type="label">
-						<left>0</left>
-						<top>16</top>
-						<right>0</right>
-						<height>caption_line</height>
-						<font>list_title</font>
-						<aligny>center</aligny>
-						<scroll>$PARAM[focused]</scroll>
-						<textcolor>text_primary</textcolor>
-						<label>$VAR[FusionEpisodeRowTitle]</label>
-					</control>
-					<control type="label">
-						<left>0</left>
-						<top>58</top>
-						<right>0</right>
-						<height>subline_h</height>
-						<font>caption</font>
-						<aligny>center</aligny>
-						<textcolor>text_secondary</textcolor>
-						<label>$INFO[ListItem.Duration(mins),, $LOCALIZE[32012]]$INFO[ListItem.Premiered, · ]</label>
-					</control>
-					<control type="textbox">
-						<left>0</left>
-						<top>100</top>
-						<right>0</right>
-						<height>76</height>
-						<font>body</font>
-						<textcolor>text_secondary</textcolor>
-						<label>$INFO[ListItem.Plot]</label>
-					</control>
-				</control>
-				<include content="WatchedCheck">
-					<param name="top" value="36" />
-				</include>
-			</control>
-		</definition>
 	</include>
 </includes>

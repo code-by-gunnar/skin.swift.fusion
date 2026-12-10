@@ -69,6 +69,23 @@
 	<constant name="episode_list_w">1840</constant><!-- 1920 - 2 x rail_list_left -->
 	<constant name="episode_row_h">292</constant><!-- tile_focus_pad + landscape_h + 20 -->
 	<constant name="episode_text_left">528</constant><!-- tile_gap + landscape_w + tile_gap: text column right of the still -->
+	<!-- Banner list (view 55): 2 columns of banners (758x140 art, 5.4:1) filling the width like the landscape grid -->
+	<constant name="banner_w">860</constant><!-- 2 tiles + 1 tile_gap = 1920 - 2 x edge_page -->
+	<constant name="banner_h">159</constant><!-- banner_w x 140 / 758 -->
+	<constant name="banner_item_w">900</constant><!-- banner_w + tile_gap -->
+	<constant name="banner_label_w">820</constant><!-- banner_w - 2 x 20 fallback-title inset -->
+	<constant name="banner_caption_top">177</constant><!-- banner_h + tile_caption_gap -->
+	<constant name="banner_subline_top">211</constant><!-- banner_caption_top + caption_line -->
+	<constant name="banner_grid_w">1800</constant><!-- 2 x banner_item_w -->
+	<constant name="banner_grid_row_h">299</constant><!-- tile_focus_pad + banner_h + tile_caption_gap + caption_line + subline_h + 38 -->
+	<!-- Seasons and Sets views (56, 57): details of the focused item over one poster row at the bottom -->
+	<constant name="showcase_row_top">646</constant><!-- 1080 - poster_list_h - 20 -->
+	<constant name="showcase_details_h">398</constant><!-- showcase_row_top - library_list_top -->
+	<constant name="showcase_scrim_h">420</constant><!-- top fade over the fanart: opaque behind the top bar, clear below the header -->
+	<constant name="set_strip_w">88</constant><!-- the focused set's movies, small posters (poster_w x 0.42) -->
+	<constant name="set_strip_h">132</constant>
+	<constant name="set_strip_item_w">104</constant><!-- set_strip_w + 16 -->
+	<constant name="set_strip_label_w">68</constant><!-- set_strip_w - 2 x 10 -->
 	<constant name="check_size">40</constant><!-- watched check on library rows -->
 	<constant name="check_inset">28</constant><!-- its distance from the row's right edge -->
 	<!-- Info dialog (DialogVideoInfo): Swiftly's detail block, left edge_page, top detail_top, text width detail_w -->

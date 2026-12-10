@@ -11,6 +11,10 @@ View_50_RowList.xml
 View_51_PosterGrid.xml
 View_52_LandscapeGrid.xml
 View_53_EpisodeList.xml
+View_54_BigList.xml
+View_55_BannerList.xml
+View_56_Seasons.xml
+View_57_Sets.xml
 DialogVideoInfo.xml
 VideoOSD.xml
 DialogSeekBar.xml

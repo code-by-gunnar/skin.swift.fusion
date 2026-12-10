@@ -1055,3 +1055,18 @@ msgstr ""
 msgctxt "#32042"
 msgid "No results"
 msgstr ""
+
+#. Library view name (MyVideoNav.xml): list rows with artwork, details and plot
+msgctxt "#32050"
+msgid "Big list"
+msgstr ""
+
+#. Library view name (MyVideoNav.xml): TV show banners
+msgctxt "#32051"
+msgid "Banners"
+msgstr ""
+
+#. Sets view: number of movies in the focused set, e.g. "4 movies"
+msgctxt "#32053"
+msgid "movies"
+msgstr ""

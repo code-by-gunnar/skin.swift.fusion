@@ -23,6 +23,10 @@
 	<include file="View_51_PosterGrid.xml" />
 	<include file="View_52_LandscapeGrid.xml" />
 	<include file="View_53_EpisodeList.xml" />
+	<include file="View_54_BigList.xml" />
+	<include file="View_55_BannerList.xml" />
+	<include file="View_56_Seasons.xml" />
+	<include file="View_57_Sets.xml" />
 	<include file="Variables.xml" />
 	<constant name="DepthDialog">0.50</constant>
 	<constant name="DepthDialog+">0.52</constant>

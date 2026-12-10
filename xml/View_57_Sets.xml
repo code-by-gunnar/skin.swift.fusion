@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Movie sets, and the movies inside one: the focused item's details over the poster row
+	     (FusionShowcase); a set also shows its movies by year and their count and years. -->
+	<include name="View_57_Sets">
+		<include content="FusionShowcase">
+			<param name="id" value="57" />
+			<param name="label" value="$LOCALIZE[20434]" />
+			<param name="viewtype" value="info" />
+			<param name="visible" value="Container.Content(sets) | String.StartsWith(Container.FolderPath,videodb://movies/sets/)" />
+			<param name="set_strip" value="true" />
+		</include>
+	</include>
+</includes>

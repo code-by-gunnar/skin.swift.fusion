@@ -113,6 +113,7 @@ def build() -> dict[Path, bytes]:
     files[OUT / "bar.png"] = rounded(12, 5, 2.5)  # progress bar, 5px high: use border="2"
     files[OUT / "mask_tile24.png"] = rounded(208, 312, 24)  # poster tile
     files[OUT / "mask_tile24_wide.png"] = rounded(448, 252, 24)  # landscape tile
+    files[OUT / "mask_tile24_banner.png"] = rounded(860, 159, 24)  # banner tile (library view 55)
     # 256 across the ramp, not 8: Kodi filters the stretched texture against its transparent edge, so
     # half a texel at each end fades out (8 px wide -> the last 120 px of a 1920 scrim showed through)
     files[OUT / "gradient_bottom.png"] = ramp(256, 512, vertical=True)
