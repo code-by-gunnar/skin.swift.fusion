@@ -1023,3 +1023,20 @@ msgstr ""
 msgctxt "#32022"
 msgid "More like this"
 msgstr ""
+
+#. Player OSD button help (VideoOSD.xml)
+msgctxt "#32030"
+msgid "Skip back"
+msgstr ""
+
+msgctxt "#32031"
+msgid "Skip forward"
+msgstr ""
+
+msgctxt "#32032"
+msgid "Audio"
+msgstr ""
+
+msgctxt "#32033"
+msgid "Chapters"
+msgstr ""

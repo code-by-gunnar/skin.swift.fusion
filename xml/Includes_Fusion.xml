@@ -1259,4 +1259,69 @@
 	<expression name="fusion_info_watched">String.IsEqual(Window(12003).Property(Watched),1)</expression>
 	<expression name="fusion_info_favourite">String.IsEqual(Window(12003).Property(Favourite),1)</expression>
 
+	<!-- ============ Player (VideoOSD, DialogSeekBar) ============ -->
+
+	<!-- Title line: the show for an episode, else the title (programme for live TV). -->
+	<variable name="FusionPlayerTitle">
+		<value condition="!String.IsEmpty(VideoPlayer.TVShowTitle)">$INFO[VideoPlayer.TVShowTitle]</value>
+		<value condition="Player.HasVideo">$INFO[VideoPlayer.Title]</value>
+		<value>$INFO[Player.Title]</value>
+	</variable>
+	<!-- Under the title: "S1 · E3 · Episode title", the channel for live TV, else the year. -->
+	<variable name="FusionPlayerSubline">
+		<value condition="!String.IsEmpty(VideoPlayer.TVShowTitle)">$INFO[VideoPlayer.Season,S, · ]$INFO[VideoPlayer.Episode,E, · ]$INFO[VideoPlayer.Title]</value>
+		<value condition="VideoPlayer.Content(livetv)">$INFO[VideoPlayer.ChannelName]</value>
+		<value>$INFO[VideoPlayer.Year]</value>
+	</variable>
+	<!-- Left of the bar: the seek target while seeking, the programme time for live TV with a guide. -->
+	<variable name="FusionPlayerElapsed">
+		<value condition="!String.IsEmpty(Player.SeekNumeric)">$INFO[Player.SeekNumeric(hh:mm:ss)]</value>
+		<value condition="Player.Seeking + VideoPlayer.HasEPG">$INFO[PVR.EpgEventSeekTime]</value>
+		<value condition="Player.Seeking">$INFO[Player.SeekTime]</value>
+		<value condition="VideoPlayer.HasEPG">$INFO[PVR.EpgEventElapsedTime]</value>
+		<value>$INFO[Player.Time]</value>
+	</variable>
+	<variable name="FusionPlayerRemaining">
+		<value condition="VideoPlayer.HasEPG">$INFO[PVR.EpgEventRemainingTime,-]</value>
+		<value>$INFO[Player.TimeRemaining,-]</value>
+	</variable>
+	<!-- Round OSD button: one radiobutton (a grouplist moves focus only between its direct children,
+	     so IconButton's group would trap focus). Circle on surface_overlay over the picture, white
+	     fill with a text_on_focus glyph when focused. While active is true the glyph is icon_on,
+	     tinted tint_on when unfocused (record: same glyph, accent; play/pause: pause, white).
+	     Radio textures take no $VAR, hence the selected state for play/pause. -->
+	<include name="OSDIconButton">
+		<param name="visible">true</param>
+		<param name="active">false</param>
+		<param name="icon_on"></param>
+		<param name="tint_on">accent</param>
+		<param name="action_if">true</param>
+		<param name="action2"></param>
+		<param name="action2_if">true</param>
+		<param name="action3"></param>
+		<definition>
+			<control type="radiobutton" id="$PARAM[id]">
+				<width>button_h</width>
+				<height>button_h</height>
+				<label />
+				<font />
+				<texturefocus colordiffuse="focus_fill">fusion/circle.png</texturefocus>
+				<texturenofocus colordiffuse="surface_overlay">fusion/circle.png</texturenofocus>
+				<radiowidth>icon_size</radiowidth>
+				<radioheight>icon_size</radioheight>
+				<radioposx>osd_glyph_inset</radioposx>
+				<radioposy>osd_glyph_inset</radioposy>
+				<textureradioofffocus colordiffuse="text_on_focus">$PARAM[icon]</textureradioofffocus>
+				<textureradiooffnofocus colordiffuse="text_primary">$PARAM[icon]</textureradiooffnofocus>
+				<textureradioonfocus colordiffuse="text_on_focus">$PARAM[icon_on]</textureradioonfocus>
+				<textureradioonnofocus colordiffuse="$PARAM[tint_on]">$PARAM[icon_on]</textureradioonnofocus>
+				<selected>$PARAM[active]</selected>
+				<onclick condition="$PARAM[action_if]">$PARAM[action]</onclick>
+				<onclick condition="$PARAM[action2_if]">$PARAM[action2]</onclick>
+				<onclick>$PARAM[action3]</onclick>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+
 </includes>

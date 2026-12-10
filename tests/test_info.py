@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import pytest
 
 import lint
+from conftest import MOVIE_PROPS, Restore
 
 ROOT = Path(__file__).resolve().parent.parent
 INFO = 12003
@@ -17,7 +18,6 @@ VIEWS = (50, 51, 52, 53)
 RAIL_LOAD = 20
 PRIMARY, PLAY, RESUME, FROM_START, FAVOURITE, TRAILER, WATCHED, MORE = 400, 8, 9, 401, 402, 11, 403, 404
 CAST, RAIL = 50, 5000
-MOVIE_PROPS = ["title", "playcount", "resume", "lastplayed"]
 
 
 @pytest.fixture(autouse=True)
@@ -46,22 +46,6 @@ def _movie(kodi, offset=0):
                            {"field": "inprogress", "operator": "false", "value": ""}]},
         "limits": {"start": offset, "end": offset + 1}})
     return got["movies"][0]
-
-
-class Restore:
-    """Reads a movie's watch state (and title) first and writes it back afterwards."""
-
-    def __init__(self, kodi, movieid):
-        self.kodi, self.id = kodi, movieid
-        self.before = kodi.rpc("VideoLibrary.GetMovieDetails", {"movieid": movieid, "properties": MOVIE_PROPS})["moviedetails"]
-
-    def __call__(self):
-        b = self.before
-        self.kodi.rpc("VideoLibrary.SetMovieDetails", {
-            "movieid": self.id, "title": b["title"], "playcount": b["playcount"],
-            "lastplayed": b["lastplayed"], "resume": {"position": b["resume"]["position"], "total": b["resume"]["total"]}})
-        after = self.kodi.rpc("VideoLibrary.GetMovieDetails", {"movieid": self.id, "properties": MOVIE_PROPS})["moviedetails"]
-        assert after == b, (after, b)
 
 
 def _open_library(kodi, path, content):

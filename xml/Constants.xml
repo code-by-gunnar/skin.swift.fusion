@@ -101,4 +101,33 @@
 	<constant name="cast_subline_top">260</constant><!-- cast_caption_top + caption_line -->
 	<constant name="tab_pad">28</constant>
 	<constant name="focus_time">140</constant>
+	<!-- Player OSD (VideoOSD) and seek bar (DialogSeekBar): one bottom block, top to bottom title,
+	     subline, bar, times, button row; the button row ends edge_top above the bottom. -->
+	<constant name="osd_scrim_h">560</constant>
+	<constant name="osd_panel_h">340</constant><!-- 1080 - osd_title_top + 20: clicks above it close the OSD -->
+	<constant name="osd_title_top">760</constant>
+	<constant name="osd_title_h">40</constant><!-- one list_title line -->
+	<constant name="osd_subline_top">802</constant><!-- osd_title_top + osd_title_h + 2 -->
+	<constant name="osd_subline_h">32</constant><!-- one caption line -->
+	<constant name="osd_bar_top">858</constant>
+	<constant name="osd_bar_bottom">217</constant><!-- 1080 - osd_bar_top - bar_h, for ProgressBar -->
+	<constant name="osd_nib">28</constant><!-- seek position circle -->
+	<constant name="osd_nib_top">846</constant><!-- osd_bar_top + bar_h / 2 - osd_nib / 2, rounded -->
+	<constant name="osd_time_top">876</constant>
+	<constant name="osd_time_h">40</constant><!-- one osd_time line -->
+	<constant name="osd_time_w">240</constant>
+	<constant name="osd_buttons_top">944</constant><!-- 1080 - edge_top - button_h -->
+	<constant name="osd_button_gap">16</constant>
+	<constant name="osd_glyph_inset">20</constant><!-- (button_h - icon_size) / 2: glyph centred in the circle -->
+	<constant name="osd_pause_glyph">30</constant><!-- pause sign before the elapsed time (Swiftly) -->
+	<constant name="osd_info_top">380</constant><!-- Info panel (plot, poster) above the title block -->
+	<constant name="osd_info_h">340</constant>
+	<constant name="osd_info_pad">24</constant>
+	<constant name="osd_info_poster_w">200</constant>
+	<constant name="osd_info_poster_h">292</constant><!-- osd_info_h - 2 x osd_info_pad -->
+	<constant name="osd_info_text_left">248</constant><!-- osd_info_pad + osd_info_poster_w + osd_info_pad -->
+	<constant name="osd_info_plot_h">250</constant><!-- above the next-up line -->
+	<constant name="osd_info_tv_plot_top">76</constant><!-- osd_info_pad + osd_title_h + 12: live-TV plot under the channel line -->
+	<constant name="osd_info_tv_plot_h">200</constant><!-- osd_info_footer_top - osd_info_tv_plot_top - 8 -->
+	<constant name="osd_info_footer_top">284</constant><!-- osd_info_h - osd_info_pad - osd_subline_h -->
 </includes>

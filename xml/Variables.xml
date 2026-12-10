@@ -345,6 +345,10 @@
 		<value condition="Control.HasFocus(70046)">$LOCALIZE[24012]</value>
 		<value condition="Control.HasFocus(70047)">$LOCALIZE[36501]</value>
 		<value condition="Control.HasFocus(70048)">$LOCALIZE[5]</value>
+		<value condition="Control.HasFocus(610)">$LOCALIZE[32030]</value>
+		<value condition="Control.HasFocus(611)">$LOCALIZE[32031]</value>
+		<value condition="Control.HasFocus(70049)">$LOCALIZE[32032]</value>
+		<value condition="Control.HasFocus(70056)">$LOCALIZE[32033]</value>
 		<value condition="Control.HasFocus(70050)">$LOCALIZE[29900]</value>
 		<value condition="Control.HasFocus(70051)">$LOCALIZE[31066]</value>
 		<value condition="Control.HasFocus(70052)">$LOCALIZE[31033]$INFO[MusicPlayer.UserRating, : ]</value>

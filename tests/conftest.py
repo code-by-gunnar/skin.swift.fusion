@@ -11,6 +11,7 @@ STATE = Path(__file__).resolve().parent / "fixtures" / "state.json"
 NEXT_UP_SHOW = "Andor"  # S01E01-E02 watched -> Next up is S01E03
 RESUME_SHOWS = ("Shōgun", "Silo")  # S01E01 of each gets a resume point
 RESUME = {"position": 600, "total": 3600}
+MOVIE_PROPS = ["title", "playcount", "resume", "lastplayed"]
 
 
 @pytest.fixture(scope="session")
@@ -74,3 +75,19 @@ def library(kodi):
     state.seed()
     yield state
     state.restore()
+
+
+class Restore:
+    """Reads a movie's watch state (and title) first and writes it back afterwards."""
+
+    def __init__(self, kodi, movieid):
+        self.kodi, self.id = kodi, movieid
+        self.before = kodi.rpc("VideoLibrary.GetMovieDetails", {"movieid": movieid, "properties": MOVIE_PROPS})["moviedetails"]
+
+    def __call__(self):
+        b = self.before
+        self.kodi.rpc("VideoLibrary.SetMovieDetails", {
+            "movieid": self.id, "title": b["title"], "playcount": b["playcount"],
+            "lastplayed": b["lastplayed"], "resume": {"position": b["resume"]["position"], "total": b["resume"]["total"]}})
+        after = self.kodi.rpc("VideoLibrary.GetMovieDetails", {"movieid": self.id, "properties": MOVIE_PROPS})["moviedetails"]
+        assert after == b, (after, b)

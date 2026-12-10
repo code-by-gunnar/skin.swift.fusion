@@ -20,7 +20,10 @@ SS = 4  # supersampling factor
 TRACK_W, TRACK_H, KNOB = 84, 50, 40  # toggle geometry (toggle_track/knob and toggle_on/off)
 ICONS = ["play", "pause", "rotate-ccw", "rotate-cw", "skip-forward", "skip-back", "subtitles", "audio-lines",
          "list", "settings", "bookmark", "film", "circle-check", "ellipsis", "search", "power", "star",
-         "chevron-down", "headphones", "puzzle", "image", "tv", "cloud-sun", "folder", "arrow-left"]
+         "chevron-down", "headphones", "puzzle", "image", "tv", "cloud-sun", "folder", "arrow-left",
+         # player OSD
+         "square", "rewind", "fast-forward", "info", "house", "list-video", "calendar-days", "circle-dot", "text",
+         "glasses"]
 
 
 def png(im: Image.Image) -> bytes:
@@ -90,6 +93,7 @@ def build() -> dict[Path, bytes]:
     files[OUT / "toggle_knob.png"] = rounded(KNOB, KNOB, KNOB / 2)
     files[OUT / "toggle_on.png"] = toggle(True)
     files[OUT / "toggle_off.png"] = toggle(False)
+    files[OUT / "clear.png"] = Image.new("RGBA", (128, 128), (0, 0, 0, 0))  # invisible slider bar: same height as circle.png, so a slider sizes its circle nib to the control height
     files[OUT / "bar.png"] = rounded(12, 5, 2.5)  # progress bar, 5px high: use border="2"
     files[OUT / "mask_tile24.png"] = rounded(208, 312, 24)  # poster tile
     files[OUT / "mask_tile24_wide.png"] = rounded(448, 252, 24)  # landscape tile

@@ -12,3 +12,5 @@ View_51_PosterGrid.xml
 View_52_LandscapeGrid.xml
 View_53_EpisodeList.xml
 DialogVideoInfo.xml
+VideoOSD.xml
+DialogSeekBar.xml
