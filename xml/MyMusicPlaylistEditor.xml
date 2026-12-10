@@ -27,7 +27,7 @@
 				<top>160</top>
 				<onright>50</onright>
 				<onleft>100</onleft>
-				<itemgap>-20</itemgap>
+				<itemgap>0</itemgap>
 				<control type="button" id="6">
 					<description>Button Network</description>
 					<include content="DefaultSettingButton">

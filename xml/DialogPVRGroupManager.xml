@@ -149,7 +149,7 @@
 				<top>70</top>
 				<width>370</width>
 				<height>715</height>
-				<itemgap>-20</itemgap>
+				<itemgap>8</itemgap>
 				<align>center</align>
 				<orientation>vertical</orientation>
 				<onleft>12</onleft>

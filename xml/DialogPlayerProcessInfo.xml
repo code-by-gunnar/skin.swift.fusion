@@ -306,7 +306,7 @@
 				<height>100</height>
 				<align>right</align>
 				<orientation>horizontal</orientation>
-				<itemgap>-10</itemgap>
+				<itemgap>0</itemgap>
 				<onup>Close</onup>
 				<ondown>Close</ondown>
 				<usecontrolcoords>true</usecontrolcoords>

@@ -119,7 +119,7 @@
 				</include>
 				<control type="grouplist" id="9000">
 					<orientation>vertical</orientation>
-					<itemgap>-8.5</itemgap>
+					<itemgap>0</itemgap>
 					<left>0</left>
 					<top>120</top>
 					<onup>9000</onup>

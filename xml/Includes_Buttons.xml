@@ -59,7 +59,7 @@
 	<include name="SettingsItemCommon">
 		<texturenofocus border="16" colordiffuse="surface_control">fusion/rr16.png</texturenofocus>
 		<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
-		<height>100</height>
+		<height>button_h</height>
 		<aligny>center</aligny>
 		<textoffsetx>40</textoffsetx>
 		<alttexturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</alttexturefocus>

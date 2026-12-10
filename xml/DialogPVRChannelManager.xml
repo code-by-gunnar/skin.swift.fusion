@@ -144,7 +144,7 @@
 					<onright>9000</onright>
 					<onup>34</onup>
 					<ondown>35</ondown>
-					<itemgap>-22</itemgap>
+					<itemgap>8</itemgap>
 					<control type="label" id="9001">
 						<description>channel options Header</description>
 						<width>700</width>
@@ -203,7 +203,7 @@
 				</control>
 				<control type="grouplist" id="9003">
 					<top>590</top>
-					<itemgap>-18</itemgap>
+					<itemgap>8</itemgap>
 					<onleft>60</onleft>
 					<onright>9000</onright>
 					<onup>14</onup>
@@ -222,7 +222,7 @@
 					<control type="button" id="35">
 						<description>Refresh channel logos Button</description>
 						<width>700</width>
-						<height>100</height>
+						<height>button_h</height>
 						<textoffsetx>40</textoffsetx>
 						<align>center</align>
 						<label>$LOCALIZE[19041]</label>
@@ -230,7 +230,7 @@
 					<control type="button" id="31">
 						<description>New channel Button</description>
 						<width>700</width>
-						<height>100</height>
+						<height>button_h</height>
 						<textoffsetx>40</textoffsetx>
 						<align>center</align>
 						<label>$LOCALIZE[19204]</label>
@@ -238,7 +238,7 @@
 					<control type="button" id="30">
 						<description>Group Manager Button</description>
 						<width>700</width>
-						<height>100</height>
+						<height>button_h</height>
 						<textoffsetx>40</textoffsetx>
 						<align>center</align>
 						<label>$LOCALIZE[19205]</label>
@@ -246,7 +246,7 @@
 					<control type="togglebutton" id="34">
 						<description>TV/Radio toggle</description>
 						<width>700</width>
-						<height>100</height>
+						<height>button_h</height>
 						<textoffsetx>40</textoffsetx>
 						<align>center</align>
 						<aligny>center</aligny>
