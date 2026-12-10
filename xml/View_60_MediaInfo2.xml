@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Media info 2: a narrow title list x edge_page-680; poster and 16:9 art side by side x 720-1840, details below. -->
+	<include name="View_60_MediaInfo2">
+		<control type="group">
+			<visible>Control.IsVisible(60)</visible>
+			<animation effect="fade" time="160">VisibleChange</animation>
+			<include content="FusionViewArt">
+				<param name="left" value="mi2_panel_left" />
+				<param name="top" value="library_list_top" />
+				<param name="width" value="mi2_poster_w" />
+				<param name="height" value="mi2_art_h" />
+				<param name="art" value="$VAR[FusionPosterArt]" />
+				<param name="mask" value="fusion/mask_tile24.png" />
+			</include>
+			<include content="FusionViewArt">
+				<param name="left" value="mi2_land_left" />
+				<param name="top" value="library_list_top" />
+				<param name="width" value="mi2_land_w" />
+				<param name="height" value="mi2_art_h" />
+				<param name="art" value="$VAR[FusionLandscapeArt]" />
+				<param name="mask" value="fusion/mask_tile24_wide.png" />
+			</include>
+			<include content="FusionViewDetails">
+				<param name="left" value="mi2_panel_left" />
+				<param name="top" value="mi2_details_top" />
+				<param name="width" value="mi2_panel_w" />
+				<param name="plot_h" value="mi2_plot_h" />
+			</include>
+		</control>
+		<include content="FusionViewList">
+			<param name="id" value="60" />
+			<param name="left" value="edge_page" />
+			<param name="top" value="library_list_top" />
+			<param name="width" value="mi2_list_w" />
+			<param name="label" value="$LOCALIZE[32055]" />
+			<param name="viewtype" value="biginfo" />
+			<param name="visible" value="Container.Content(movies) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(sets)" />
+			<param name="lead" value="false" />
+			<param name="amount" value="false" />
+			<param name="title_left" value="mi_row_pad" />
+			<param name="title_right" value="mi_narrow_title_right" />
+		</include>
+	</include>
+</includes>

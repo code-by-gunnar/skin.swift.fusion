@@ -1076,6 +1076,31 @@ msgctxt "#32052"
 msgid "Media info"
 msgstr ""
 
+#. Library view name (MyVideoNav.xml)
+msgctxt "#32054"
+msgid "Poster list"
+msgstr ""
+
+#. Library view name (MyVideoNav.xml)
+msgctxt "#32055"
+msgid "Media info 2"
+msgstr ""
+
+#. Library view name (MyVideoNav.xml)
+msgctxt "#32056"
+msgid "Media info 3"
+msgstr ""
+
+#. Library view name (MyVideoNav.xml)
+msgctxt "#32057"
+msgid "Info list"
+msgstr ""
+
+#. Library view name (MyVideoNav.xml)
+msgctxt "#32058"
+msgid "Fanart list"
+msgstr ""
+
 #. Library view name (MyVideoNav.xml): list rows with artwork, details and plot
 msgctxt "#32050"
 msgid "Big list"

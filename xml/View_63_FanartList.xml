@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Fanart list: a title list x edge_page-560 and the focused item's 16:9 fanart x 600-1840, its details over the art's lower edge. -->
+	<include name="View_63_FanartList">
+		<control type="group">
+			<visible>Control.IsVisible(63)</visible>
+			<animation effect="fade" time="160">VisibleChange</animation>
+			<include content="FusionViewArt">
+				<param name="left" value="fl_art_left" />
+				<param name="top" value="library_list_top" />
+				<param name="width" value="fl_art_w" />
+				<param name="height" value="fl_art_h" />
+				<param name="art" value="$VAR[FusionViewBackdrop]" />
+				<param name="mask" value="fusion/mask_tile24_wide.png" />
+			</include>
+			<control type="image">
+				<left>fl_art_left</left>
+				<top>fl_scrim_top</top>
+				<width>fl_art_w</width>
+				<height>fl_scrim_h</height>
+				<texture colordiffuse="surface_base">fusion/gradient_bottom.png</texture>
+				<visible>!ListItem.IsParentFolder</visible>
+			</control>
+			<include content="FusionViewDetails">
+				<param name="left" value="fl_details_left" />
+				<param name="top" value="fl_details_top" />
+				<param name="width" value="fl_details_w" />
+				<param name="plot_h" value="fl_plot_h" />
+			</include>
+		</control>
+		<include content="FusionViewList">
+			<param name="id" value="63" />
+			<param name="left" value="edge_page" />
+			<param name="top" value="library_list_top" />
+			<param name="width" value="fl_list_w" />
+			<param name="label" value="$LOCALIZE[32058]" />
+			<param name="viewtype" value="bigwide" />
+			<param name="visible" value="Container.Content(movies) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(sets)" />
+			<param name="lead" value="false" />
+			<param name="amount" value="false" />
+			<param name="title_left" value="mi_row_pad" />
+			<param name="title_right" value="mi_narrow_title_right" />
+		</include>
+	</include>
+</includes>

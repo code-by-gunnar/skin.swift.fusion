@@ -17,10 +17,13 @@ from test_library import MOVIES, SHOWS, _open, _show
 ROOT = Path(__file__).resolve().parent.parent
 XML = ROOT / "xml"
 SETS = "videodb://movies/sets/"
-ALL_VIEWS = tuple(range(50, 59))
+ALL_VIEWS = tuple(range(50, 64))
 NEW_FILES = {54: "View_54_BigList.xml", 55: "View_55_BannerList.xml",
-             56: "View_56_Seasons.xml", 57: "View_57_Sets.xml", 58: "View_58_MediaInfo.xml"}
-LABELS = {54: "Big list", 55: "Banners", 56: "Seasons", 57: "Sets", 58: "Media info"}
+             56: "View_56_Seasons.xml", 57: "View_57_Sets.xml", 58: "View_58_MediaInfo.xml",
+             59: "View_59_PosterList.xml", 60: "View_60_MediaInfo2.xml", 61: "View_61_MediaInfo3.xml",
+             62: "View_62_InfoList.xml", 63: "View_63_FanartList.xml"}
+LABELS = {54: "Big list", 55: "Banners", 56: "Seasons", 57: "Sets", 58: "Media info", 59: "Poster list",
+          60: "Media info 2", 61: "Media info 3", 62: "Info list", 63: "Fanart list"}
 SHOW_ART = ("banner", "landscape", "fanart")
 
 
@@ -73,7 +76,7 @@ def _labels(kodi, view):
 
 def test_views_registered_and_lint():
     nav = (XML / "MyVideoNav.xml").read_text()
-    assert "<views>51,53,52,50,54,55,56,57,58</views>" in nav
+    assert "<views>51,53,52,50,54,55,56,57,58,59,60,61,62,63</views>" in nav
     for view, name in NEW_FILES.items():
         assert f"<include>{Path(name).stem}</include>" in nav
     listed = {l.strip() for l in (ROOT / "tools" / "bespoke.txt").read_text().splitlines()}
@@ -87,7 +90,9 @@ def test_views_registered_and_lint():
         text = f.read_text()
         types += re.findall(r"<viewtype[^>]*>(\w+)</viewtype>", text)
         types += re.findall(r'<param name="viewtype" value="(\w+)"', text)
-    assert len(types) == 9 and len(set(types)) == 9, types
+    # Kodi restores a view by id and falls back to its type: types may repeat, but never "list" or
+    # "auto", which Kodi asks for as some content types' default and would land on a bespoke view
+    assert len(types) == len(files), types
     assert not {"list", "auto"} & set(types)
 
 
@@ -253,4 +258,10 @@ def test_media_info_view_registered():
     view = (ROOT / "xml" / "View_58_MediaInfo.xml").read_text()
     for content in ("movies", "tvshows", "seasons", "episodes", "sets"):
         assert f"Container.Content({content})" in view
-    assert '<include content="FusionStatusBadge">' in view
+    assert '<include content="FusionViewList">' in view
+    shared = (ROOT / "xml" / "Includes_Views.xml").read_text()
+    row = shared[shared.index('<include name="FusionViewRow">'):]
+    assert '<include content="FusionStatusBadge">' in row[:row.index("</include>\n")]
+    # the Eminence-style views built on the shared list (61 is a banner list of its own)
+    for vid in (59, 60, 62, 63):
+        assert '<include content="FusionViewList">' in (ROOT / "xml" / NEW_FILES[vid]).read_text()

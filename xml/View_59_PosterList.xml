@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Poster list (Eminence's "Poster List"): the compact list x edge_page-1300, the poster x 1340-1840. -->
+	<include name="View_59_PosterList">
+		<control type="group">
+			<visible>Control.IsVisible(59)</visible>
+			<animation effect="fade" time="160">VisibleChange</animation>
+			<include content="FusionViewArt">
+				<param name="left" value="pl_poster_left" />
+				<param name="top" value="library_list_top" />
+				<param name="width" value="pl_poster_w" />
+				<param name="height" value="pl_poster_h" />
+				<param name="art" value="$VAR[FusionPosterArt]" />
+				<param name="mask" value="fusion/mask_tile24.png" />
+			</include>
+		</control>
+		<include content="FusionViewList">
+			<param name="id" value="59" />
+			<param name="left" value="edge_page" />
+			<param name="top" value="library_list_top" />
+			<param name="width" value="pl_list_w" />
+			<param name="label" value="$LOCALIZE[32054]" />
+			<param name="viewtype" value="biglist" />
+			<param name="visible" value="Container.Content(movies) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(sets)" />
+		</include>
+	</include>
+</includes>

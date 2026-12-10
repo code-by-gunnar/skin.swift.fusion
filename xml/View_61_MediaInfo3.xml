@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Media info 3 (movies and shows): a list of banners x edge_page-680; the Media info 2 panel on the right. -->
+	<include name="View_61_MediaInfo3">
+		<control type="group">
+			<visible>Control.IsVisible(61)</visible>
+			<animation effect="fade" time="160">VisibleChange</animation>
+			<include content="FusionViewArt">
+				<param name="left" value="mi2_panel_left" />
+				<param name="top" value="library_list_top" />
+				<param name="width" value="mi2_poster_w" />
+				<param name="height" value="mi2_art_h" />
+				<param name="art" value="$VAR[FusionPosterArt]" />
+				<param name="mask" value="fusion/mask_tile24.png" />
+			</include>
+			<include content="FusionViewArt">
+				<param name="left" value="mi2_land_left" />
+				<param name="top" value="library_list_top" />
+				<param name="width" value="mi2_land_w" />
+				<param name="height" value="mi2_art_h" />
+				<param name="art" value="$VAR[FusionLandscapeArt]" />
+				<param name="mask" value="fusion/mask_tile24_wide.png" />
+			</include>
+			<include content="FusionViewDetails">
+				<param name="left" value="mi2_panel_left" />
+				<param name="top" value="mi2_details_top" />
+				<param name="width" value="mi2_panel_w" />
+				<param name="plot_h" value="mi2_plot_h" />
+			</include>
+		</control>
+		<control type="list" id="61">
+			<left>edge_page</left>
+			<top>library_list_top</top>
+			<width>mi2_list_w</width>
+			<bottom>40</bottom>
+			<viewtype label="$LOCALIZE[32056]">bigwrap</viewtype>
+			<scrolltime tween="cubic" easing="out">200</scrolltime>
+			<preloaditems>2</preloaditems>
+			<onup>9050</onup>
+			<visible>Container.Content(movies) | Container.Content(tvshows)</visible>
+			<itemlayout width="mi2_list_w" height="mi3_row_h">
+				<include content="FusionBannerRow">
+					<param name="focused" value="false" />
+				</include>
+			</itemlayout>
+			<focusedlayout width="mi2_list_w" height="mi3_row_h">
+				<include content="FusionBannerRow">
+					<param name="focused" value="Control.HasFocus(61)" />
+				</include>
+			</focusedlayout>
+		</control>
+	</include>
+
+	<!-- One banner (or the title card when there is none) with its status badge; a focus ring on the focused one. -->
+	<include name="FusionBannerRow">
+		<definition>
+			<control type="image">
+				<left>-6</left>
+				<top>0</top>
+				<width>mi3_ring_w</width>
+				<height>mi3_ring_h</height>
+				<texture border="20" colordiffuse="focus_fill">fusion/rr26.png</texture>
+				<visible>$PARAM[focused]</visible>
+			</control>
+			<control type="group">
+				<top>6</top>
+				<width>mi2_list_w</width>
+				<height>mi3_banner_h</height>
+				<control type="image">
+					<texture border="16" colordiffuse="surface_control">fusion/rr16.png</texture>
+				</control>
+				<control type="label">
+					<left>24</left>
+					<right>24</right>
+					<aligny>center</aligny>
+					<font>list_title</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>!ListItem.IsParentFolder</visible>
+				</control>
+				<control type="image">
+					<aspectratio>scale</aspectratio>
+					<fadetime>120</fadetime>
+					<texture diffuse="fusion/mask_tile24_banner.png" background="true">$VAR[FusionBannerArt]</texture>
+					<visible>!ListItem.IsParentFolder</visible>
+				</control>
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>48</width>
+					<height>48</height>
+					<texture colordiffuse="text_secondary">fusion/icons/arrow-left.png</texture>
+					<visible>ListItem.IsParentFolder</visible>
+				</control>
+				<include content="FusionStatusBadge">
+					<param name="right" value="badge_inset" />
+					<param name="top" value="badge_inset" />
+				</include>
+			</control>
+		</definition>
+	</include>
+</includes>

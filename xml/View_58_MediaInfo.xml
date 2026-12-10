@@ -1,204 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Media info (Eminence's "Media Info", in Fusion's style): a compact list on the left
-	     (x edge_page-980: year or episode code, title, runtime or episode count, status badge,
-	     rating) and the focused item on the right (x 1020-1840): 16:9 art, title, genres, plot, details. -->
+	<!-- Media info (Eminence's "Media Info"): the compact list on the left (x edge_page-980) and the
+	     focused item on the right (x 1020-1840): 16:9 art, then its details. -->
 	<include name="View_58_MediaInfo">
 		<control type="group">
 			<visible>Control.IsVisible(58)</visible>
 			<animation effect="fade" time="160">VisibleChange</animation>
-			<control type="image">
-				<left>mi_panel_left</left>
-				<top>library_list_top</top>
-				<width>mi_panel_w</width>
-				<height>mi_art_h</height>
-				<texture border="24" colordiffuse="surface_control">fusion/rr24.png</texture>
-			</control>
-			<control type="label">
-				<left>mi_panel_left</left>
-				<top>library_list_top</top>
-				<width>mi_panel_w</width>
-				<height>mi_art_h</height>
-				<align>center</align>
-				<aligny>center</aligny>
-				<font>list_title</font>
-				<textcolor>text_tertiary</textcolor>
-				<label>$INFO[ListItem.Label]</label>
-				<visible>String.IsEmpty(ListItem.Art(fanart)) + String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(thumb))</visible>
-			</control>
-			<control type="image">
-				<left>mi_panel_left</left>
-				<top>library_list_top</top>
-				<width>mi_panel_w</width>
-				<height>mi_art_h</height>
-				<aspectratio>scale</aspectratio>
-				<fadetime>160</fadetime>
-				<texture diffuse="fusion/mask_tile24_wide.png" background="true">$VAR[FusionLandscapeArt]</texture>
-			</control>
-			<control type="label" id="5801">
-				<left>mi_panel_left</left>
-				<top>mi_title_top</top>
-				<width>mi_panel_w</width>
-				<height>40</height>
-				<font>list_title</font>
-				<textcolor>text_primary</textcolor>
-				<label>$VAR[FusionMediaInfoTitle]</label>
-			</control>
-			<control type="label" id="5802">
-				<left>mi_panel_left</left>
-				<top>mi_genre_top</top>
-				<width>mi_panel_w</width>
-				<height>32</height>
-				<font>caption</font>
-				<textcolor>accent</textcolor>
-				<label>$VAR[FusionMediaInfoGenre]</label>
-			</control>
-			<control type="textbox" id="5803">
-				<left>mi_panel_left</left>
-				<top>mi_plot_top</top>
-				<width>mi_panel_w</width>
-				<height>mi_plot_h</height>
-				<font>body</font>
-				<textcolor>text_secondary</textcolor>
-				<label>$VAR[FusionViewPlot]</label>
-				<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
-			</control>
-			<control type="label" id="5804">
-				<left>mi_panel_left</left>
-				<top>mi_meta_top</top>
-				<width>mi_panel_w</width>
-				<height>32</height>
-				<font>caption</font>
-				<textcolor>text_tertiary</textcolor>
-				<label>$VAR[FusionMediaInfoMeta]</label>
-			</control>
-		</control>
-		<control type="list" id="58">
-			<left>edge_page</left>
-			<top>library_list_top</top>
-			<width>mi_list_w</width>
-			<bottom>40</bottom>
-			<viewtype label="$LOCALIZE[32052]">icon</viewtype>
-			<scrolltime tween="cubic" easing="out">200</scrolltime>
-			<preloaditems>2</preloaditems>
-			<onup>9050</onup>
-			<visible>Container.Content(movies) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(sets)</visible>
-			<itemlayout width="mi_list_w" height="mi_row_h">
-				<include content="FusionMediaInfoRow">
-					<param name="primary" value="text_primary" />
-					<param name="secondary" value="text_secondary" />
-					<param name="tertiary" value="text_tertiary" />
-				</include>
-			</itemlayout>
-			<focusedlayout width="mi_list_w" height="mi_row_h">
-				<control type="image">
-					<left>0</left>
-					<top>2</top>
-					<right>0</right>
-					<bottom>2</bottom>
-					<texture border="16" colordiffuse="focus_fill">fusion/rr16.png</texture>
-					<visible>Control.HasFocus(58)</visible>
-				</control>
-				<include content="FusionMediaInfoRow">
-					<param name="primary" value="$VAR[FusionMediaInfoFocusColor]" />
-					<param name="secondary" value="$VAR[FusionMediaInfoFocusColor]" />
-					<param name="tertiary" value="$VAR[FusionMediaInfoFocusColor]" />
-				</include>
-			</focusedlayout>
-		</control>
-	</include>
-
-	<variable name="FusionMediaInfoFocusColor">
-		<value condition="Control.HasFocus(58)">text_on_focus</value>
-		<value>text_primary</value>
-	</variable>
-	<!-- Row: year (movies, shows) or "1x03" (episodes) | title | runtime or episode count | badge | rating -->
-	<variable name="FusionMediaInfoLead">
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,,x]$INFO[ListItem.Episode]</value>
-		<value>$INFO[ListItem.Year]</value>
-	</variable>
-	<variable name="FusionMediaInfoAmount">
-		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[20453]]</value>
-		<value>$INFO[ListItem.Duration(mins),, $LOCALIZE[32012]]</value>
-	</variable>
-	<variable name="FusionMediaInfoTitle">
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Title]</value>
-		<value>$INFO[ListItem.Label]</value>
-	</variable>
-	<!-- Under the title: the show and episode code for an episode, the show for a season, else the genres -->
-	<variable name="FusionMediaInfoGenre">
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.TVShowTitle]$INFO[ListItem.Season, · S]$INFO[ListItem.Episode, · E]</value>
-		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.TVShowTitle]</value>
-		<value>$INFO[ListItem.Genre]</value>
-	</variable>
-
-	<!-- Under the plot (the genres are already above it): what the row does not say -->
-	<variable name="FusionMediaInfoMeta">
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$INFO[ListItem.Property(TotalSeasons), · , $LOCALIZE[33054]]$INFO[ListItem.Property(TotalEpisodes), · , $LOCALIZE[20453]]$VAR[FusionUnwatchedCount]$INFO[ListItem.Studio, · ]</value>
-		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[20453]]$VAR[FusionUnwatchedCount]$INFO[ListItem.Year, · ]</value>
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Duration(mins),, $LOCALIZE[32012]]$INFO[ListItem.Premiered, · ]$INFO[ListItem.Rating, · ★ ]</value>
-		<value condition="String.IsEqual(ListItem.DBType,set)">$VAR[FusionViewMeta]</value>
-		<value>$INFO[ListItem.Year]$INFO[ListItem.Duration(mins), · , $LOCALIZE[32012]]$INFO[ListItem.MPAA, · ]$INFO[ListItem.Director, · ]</value>
-	</variable>
-
-	<include name="FusionMediaInfoRow">
-		<definition>
-			<control type="image">
-				<left>mi_row_pad</left>
-				<centertop>50%</centertop>
-				<width>32</width>
-				<height>32</height>
-				<texture colordiffuse="$PARAM[secondary]">fusion/icons/arrow-left.png</texture>
-				<visible>ListItem.IsParentFolder</visible>
-			</control>
-			<control type="label">
-				<left>mi_row_pad</left>
-				<top>0</top>
-				<width>mi_lead_w</width>
-				<height>mi_row_h</height>
-				<aligny>center</aligny>
-				<font>body</font>
-				<textcolor>$PARAM[tertiary]</textcolor>
-				<label>$VAR[FusionMediaInfoLead]</label>
-				<visible>!ListItem.IsParentFolder</visible>
-			</control>
-			<control type="label">
-				<left>mi_title_left</left>
-				<top>0</top>
-				<right>mi_title_right</right>
-				<height>mi_row_h</height>
-				<aligny>center</aligny>
-				<font>body</font>
-				<textcolor>$PARAM[primary]</textcolor>
-				<label>$VAR[FusionMediaInfoTitle]</label>
-				<visible>!ListItem.IsParentFolder</visible>
-			</control>
-			<control type="label">
-				<right>mi_amount_right</right>
-				<top>0</top>
-				<width>mi_amount_w</width>
-				<height>mi_row_h</height>
-				<align>right</align>
-				<aligny>center</aligny>
-				<font>caption</font>
-				<textcolor>$PARAM[secondary]</textcolor>
-				<label>$VAR[FusionMediaInfoAmount]</label>
-			</control>
-			<include content="FusionStatusBadge">
-				<param name="right" value="mi_badge_right" />
-				<param name="top" value="18" />
+			<include content="FusionViewArt">
+				<param name="left" value="mi_panel_left" />
+				<param name="top" value="library_list_top" />
+				<param name="width" value="mi_panel_w" />
+				<param name="height" value="mi_art_h" />
+				<param name="art" value="$VAR[FusionLandscapeArt]" />
 			</include>
-			<control type="label">
-				<right>mi_row_pad</right>
-				<top>0</top>
-				<width>mi_rating_w</width>
-				<height>mi_row_h</height>
-				<align>right</align>
-				<aligny>center</aligny>
-				<font>caption</font>
-				<textcolor>$PARAM[secondary]</textcolor>
-				<label>$INFO[ListItem.Rating,★ ]</label>
-			</control>
-		</definition>
+			<include content="FusionViewDetails">
+				<param name="left" value="mi_panel_left" />
+				<param name="top" value="mi_title_top" />
+				<param name="width" value="mi_panel_w" />
+			</include>
+		</control>
+		<include content="FusionViewList">
+			<param name="id" value="58" />
+			<param name="left" value="edge_page" />
+			<param name="top" value="library_list_top" />
+			<param name="width" value="mi_list_w" />
+			<param name="label" value="$LOCALIZE[32052]" />
+			<param name="viewtype" value="icon" />
+			<param name="visible" value="Container.Content(movies) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(sets)" />
+		</include>
 	</include>
 </includes>

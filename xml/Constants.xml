@@ -114,7 +114,46 @@
 	<constant name="mi_genre_top">777</constant>
 	<constant name="mi_plot_top">817</constant>
 	<constant name="mi_plot_h">144</constant><!-- 4 lines of body -->
-	<constant name="mi_meta_top">975</constant><!-- badge's distance from a tile's top and right edges -->
+	<constant name="mi_meta_top">975</constant>
+	<constant name="mi_narrow_title_right">172</constant><!-- title-only rows: clears badge and rating -->
+	<!-- Poster list (59): list x edge_page-1300, poster x 1340-1840 (2:3) -->
+	<constant name="pl_list_w">1220</constant>
+	<constant name="pl_poster_left">1340</constant>
+	<constant name="pl_poster_w">500</constant>
+	<constant name="pl_poster_h">750</constant>
+	<!-- Media info 2 and 3 (60, 61): list x edge_page-680; poster 720-1020 and 16:9 art 1040-1840, details below -->
+	<constant name="mi2_list_w">600</constant>
+	<constant name="mi2_panel_left">720</constant>
+	<constant name="mi2_panel_w">1120</constant>
+	<constant name="mi2_poster_w">300</constant>
+	<constant name="mi2_art_h">450</constant>
+	<constant name="mi2_land_left">1040</constant>
+	<constant name="mi2_land_w">800</constant>
+	<constant name="mi2_details_top">722</constant><!-- library_list_top + mi2_art_h + 24 -->
+	<constant name="mi2_plot_h">144</constant>
+	<constant name="mi3_banner_h">111</constant><!-- mi2_list_w x 140 / 758 -->
+	<constant name="mi3_ring_w">612</constant><!-- banner + 6 each side -->
+	<constant name="mi3_ring_h">123</constant>
+	<constant name="mi3_row_h">135</constant><!-- ring + 12 gap -->
+	<!-- Info list (62): 16:9 art x edge_page-720 and details 760-1840 on top, the list from il_list_top -->
+	<constant name="il_art_w">640</constant>
+	<constant name="il_art_h">360</constant>
+	<constant name="il_details_left">760</constant>
+	<constant name="il_details_w">1080</constant>
+	<constant name="il_plot_h">108</constant><!-- 3 lines -->
+	<constant name="il_list_top">640</constant>
+	<constant name="il_list_bottom">80</constant><!-- exactly 5 rows: 1080 - il_list_top - 5 x mi_row_h -->
+	<!-- Fanart list (63): title list x edge_page-560, 16:9 fanart x 600-1840 with the details over its foot -->
+	<constant name="fl_list_w">480</constant>
+	<constant name="fl_art_left">600</constant>
+	<constant name="fl_art_w">1240</constant>
+	<constant name="fl_art_h">698</constant>
+	<constant name="fl_scrim_top">566</constant><!-- art bottom (946) - fl_scrim_h -->
+	<constant name="fl_scrim_h">380</constant>
+	<constant name="fl_details_left">640</constant>
+	<constant name="fl_details_w">1160</constant>
+	<constant name="fl_details_top">728</constant><!-- art bottom - 24 - details stack (194) -->
+	<constant name="fl_plot_h">72</constant><!-- 2 lines --><!-- badge's distance from a tile's top and right edges -->
 	<!-- Info dialog (DialogVideoInfo): Swiftly's detail block, left edge_page, top detail_top, text width detail_w -->
 	<constant name="detail_top">180</constant>
 	<constant name="title_h">62</constant><!-- 48 Bold title line (Swiftly titleSlot) -->

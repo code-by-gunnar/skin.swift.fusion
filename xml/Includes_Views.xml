@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Shared parts of the Eminence-style library views (58-63): the compact list with its rows and
+     the focused item's details block. Each view only places a list and its art. -->
+<includes>
+	<!-- Compact list: rows of mi_row_h, white fill on the focused row. -->
+	<include name="FusionViewList">
+		<param name="bottom">40</param>
+		<param name="lead">true</param>
+		<param name="amount">true</param>
+		<param name="title_left">mi_title_left</param>
+		<param name="title_right">mi_title_right</param>
+		<definition>
+			<control type="list" id="$PARAM[id]">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<bottom>$PARAM[bottom]</bottom>
+				<viewtype label="$PARAM[label]">$PARAM[viewtype]</viewtype>
+				<scrolltime tween="cubic" easing="out">200</scrolltime>
+				<preloaditems>2</preloaditems>
+				<onup>9050</onup>
+				<visible>$PARAM[visible]</visible>
+				<itemlayout width="$PARAM[width]" height="mi_row_h">
+					<include content="FusionViewRow">
+						<param name="primary" value="text_primary" />
+						<param name="secondary" value="text_secondary" />
+						<param name="tertiary" value="text_tertiary" />
+						<param name="lead" value="$PARAM[lead]" />
+						<param name="amount" value="$PARAM[amount]" />
+						<param name="title_left" value="$PARAM[title_left]" />
+						<param name="title_right" value="$PARAM[title_right]" />
+					</include>
+				</itemlayout>
+				<focusedlayout width="$PARAM[width]" height="mi_row_h">
+					<control type="image">
+						<left>0</left>
+						<top>2</top>
+						<right>0</right>
+						<bottom>2</bottom>
+						<texture border="16" colordiffuse="focus_fill">fusion/rr16.png</texture>
+						<visible>Control.HasFocus($PARAM[id])</visible>
+					</control>
+					<include content="FusionViewRow">
+						<param name="primary" value="$VAR[FusionViewRowFocusColor]" />
+						<param name="secondary" value="$VAR[FusionViewRowFocusColor]" />
+						<param name="tertiary" value="$VAR[FusionViewRowFocusColor]" />
+						<param name="lead" value="$PARAM[lead]" />
+						<param name="amount" value="$PARAM[amount]" />
+						<param name="title_left" value="$PARAM[title_left]" />
+						<param name="title_right" value="$PARAM[title_right]" />
+					</include>
+				</focusedlayout>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Only the shown view's list can have focus, so one variable serves them all. -->
+	<variable name="FusionViewRowFocusColor">
+		<value condition="Control.HasFocus(58) | Control.HasFocus(59) | Control.HasFocus(60) | Control.HasFocus(62) | Control.HasFocus(63)">text_on_focus</value>
+		<value>text_primary</value>
+	</variable>
+	<!-- Row: year (movies, shows) or "1x03" (episodes) | title | runtime or episode count | badge | rating -->
+	<variable name="FusionViewRowLead">
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,,x]$INFO[ListItem.Episode]</value>
+		<value>$INFO[ListItem.Year]</value>
+	</variable>
+	<variable name="FusionViewRowAmount">
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[20453]]</value>
+		<value>$INFO[ListItem.Duration(mins),, $LOCALIZE[32012]]</value>
+	</variable>
+
+	<include name="FusionViewRow">
+		<definition>
+			<control type="image">
+				<left>mi_row_pad</left>
+				<centertop>50%</centertop>
+				<width>32</width>
+				<height>32</height>
+				<texture colordiffuse="$PARAM[secondary]">fusion/icons/arrow-left.png</texture>
+				<visible>ListItem.IsParentFolder</visible>
+			</control>
+			<control type="label">
+				<left>mi_row_pad</left>
+				<top>0</top>
+				<width>mi_lead_w</width>
+				<height>mi_row_h</height>
+				<aligny>center</aligny>
+				<font>body</font>
+				<textcolor>$PARAM[tertiary]</textcolor>
+				<label>$VAR[FusionViewRowLead]</label>
+				<visible>$PARAM[lead] + !ListItem.IsParentFolder</visible>
+			</control>
+			<control type="label">
+				<left>$PARAM[title_left]</left>
+				<top>0</top>
+				<right>$PARAM[title_right]</right>
+				<height>mi_row_h</height>
+				<aligny>center</aligny>
+				<font>body</font>
+				<textcolor>$PARAM[primary]</textcolor>
+				<label>$VAR[FusionDetailTitle]</label>
+				<visible>!ListItem.IsParentFolder</visible>
+			</control>
+			<control type="label">
+				<right>mi_amount_right</right>
+				<top>0</top>
+				<width>mi_amount_w</width>
+				<height>mi_row_h</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>caption</font>
+				<textcolor>$PARAM[secondary]</textcolor>
+				<label>$VAR[FusionViewRowAmount]</label>
+				<visible>$PARAM[amount]</visible>
+			</control>
+			<include content="FusionStatusBadge">
+				<param name="right" value="mi_badge_right" />
+				<param name="top" value="18" />
+			</include>
+			<control type="label">
+				<right>mi_row_pad</right>
+				<top>0</top>
+				<width>mi_rating_w</width>
+				<height>mi_row_h</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>caption</font>
+				<textcolor>$PARAM[secondary]</textcolor>
+				<label>$INFO[ListItem.Rating,★ ]</label>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The focused item's details, stacked: title, genres (accent), plot, details line. -->
+	<include name="FusionViewDetails">
+		<param name="plot_h">mi_plot_h</param>
+		<definition>
+			<control type="grouplist">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>400</height>
+				<orientation>vertical</orientation>
+				<itemgap>6</itemgap>
+				<visible>!ListItem.IsParentFolder</visible>
+				<control type="label">
+					<width>$PARAM[width]</width>
+					<height>40</height>
+					<font>list_title</font>
+					<textcolor>text_primary</textcolor>
+					<label>$VAR[FusionDetailTitle]</label>
+				</control>
+				<control type="label">
+					<width>$PARAM[width]</width>
+					<height>32</height>
+					<font>caption</font>
+					<textcolor>accent</textcolor>
+					<label>$VAR[FusionDetailGenre]</label>
+				</control>
+				<control type="textbox">
+					<width>$PARAM[width]</width>
+					<height>$PARAM[plot_h]</height>
+					<font>body</font>
+					<textcolor>text_secondary</textcolor>
+					<label>$VAR[FusionViewPlot]</label>
+					<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+				</control>
+				<control type="label">
+					<width>$PARAM[width]</width>
+					<height>32</height>
+					<font>caption</font>
+					<textcolor>text_tertiary</textcolor>
+					<label>$VAR[FusionDetailMeta]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<variable name="FusionDetailTitle">
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Title]</value>
+		<value>$INFO[ListItem.Label]</value>
+	</variable>
+	<!-- Under the title: the show and episode code for an episode, the show for a season, else the genres -->
+	<variable name="FusionDetailGenre">
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.TVShowTitle]$INFO[ListItem.Season, · S]$INFO[ListItem.Episode, · E]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.TVShowTitle]</value>
+		<value>$INFO[ListItem.Genre]</value>
+	</variable>
+	<!-- Under the plot (the genres are already above it) -->
+	<variable name="FusionDetailMeta">
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$INFO[ListItem.Property(TotalSeasons), · , $LOCALIZE[33054]]$INFO[ListItem.Property(TotalEpisodes), · , $LOCALIZE[20453]]$VAR[FusionUnwatchedCount]$INFO[ListItem.Studio, · ]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[20453]]$VAR[FusionUnwatchedCount]$INFO[ListItem.Year, · ]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Duration(mins),, $LOCALIZE[32012]]$INFO[ListItem.Premiered, · ]$INFO[ListItem.Rating, · ★ ]</value>
+		<value condition="String.IsEqual(ListItem.DBType,set)">$VAR[FusionViewMeta]</value>
+		<value>$INFO[ListItem.Year]$INFO[ListItem.Duration(mins), · , $LOCALIZE[32012]]$INFO[ListItem.MPAA, · ]$INFO[ListItem.Director, · ]</value>
+	</variable>
+
+	<!-- Art with a title card behind it (shown when the item has no art of that kind). -->
+	<include name="FusionViewArt">
+		<param name="mask">fusion/mask_tile24_wide.png</param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<visible>!ListItem.IsParentFolder</visible>
+				<control type="image">
+					<texture border="24" colordiffuse="surface_control">fusion/rr24.png</texture>
+				</control>
+				<control type="label">
+					<left>24</left>
+					<right>24</right>
+					<align>center</align>
+					<aligny>center</aligny>
+					<font>list_title</font>
+					<textcolor>text_tertiary</textcolor>
+					<label>$VAR[FusionDetailTitle]</label>
+				</control>
+				<control type="image">
+					<aspectratio>scale</aspectratio>
+					<fadetime>160</fadetime>
+					<texture diffuse="$PARAM[mask]" background="true">$PARAM[art]</texture>
+				</control>
+			</control>
+		</definition>
+	</include>
+</includes>

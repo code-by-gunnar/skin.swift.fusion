@@ -27,7 +27,13 @@
 	<include file="View_55_BannerList.xml" />
 	<include file="View_56_Seasons.xml" />
 	<include file="View_57_Sets.xml" />
+	<include file="Includes_Views.xml" />
 	<include file="View_58_MediaInfo.xml" />
+	<include file="View_59_PosterList.xml" />
+	<include file="View_60_MediaInfo2.xml" />
+	<include file="View_61_MediaInfo3.xml" />
+	<include file="View_62_InfoList.xml" />
+	<include file="View_63_FanartList.xml" />
 	<include file="Variables.xml" />
 	<constant name="DepthDialog">0.50</constant>
 	<constant name="DepthDialog+">0.52</constant>

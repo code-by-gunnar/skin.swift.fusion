@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Info list: the focused item's 16:9 art x edge_page-720 and details x 760-1840 on top (y library_list_top-608), the list below. -->
+	<include name="View_62_InfoList">
+		<control type="group">
+			<visible>Control.IsVisible(62)</visible>
+			<animation effect="fade" time="160">VisibleChange</animation>
+			<include content="FusionViewArt">
+				<param name="left" value="edge_page" />
+				<param name="top" value="library_list_top" />
+				<param name="width" value="il_art_w" />
+				<param name="height" value="il_art_h" />
+				<param name="art" value="$VAR[FusionLandscapeArt]" />
+				<param name="mask" value="fusion/mask_tile24_wide.png" />
+			</include>
+			<include content="FusionViewDetails">
+				<param name="left" value="il_details_left" />
+				<param name="top" value="library_list_top" />
+				<param name="width" value="il_details_w" />
+				<param name="plot_h" value="il_plot_h" />
+			</include>
+		</control>
+		<include content="FusionViewList">
+			<param name="id" value="62" />
+			<param name="left" value="edge_page" />
+			<param name="top" value="il_list_top" />
+			<param name="bottom" value="il_list_bottom" />
+			<param name="width" value="list_w" />
+			<param name="label" value="$LOCALIZE[32057]" />
+			<param name="viewtype" value="wide" />
+			<param name="visible" value="Container.Content(movies) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(sets)" />
+		</include>
+	</include>
+</includes>

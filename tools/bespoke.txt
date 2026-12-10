@@ -16,6 +16,12 @@ View_55_BannerList.xml
 View_56_Seasons.xml
 View_57_Sets.xml
 View_58_MediaInfo.xml
+Includes_Views.xml
+View_59_PosterList.xml
+View_60_MediaInfo2.xml
+View_61_MediaInfo3.xml
+View_62_InfoList.xml
+View_63_FanartList.xml
 DialogVideoInfo.xml
 VideoOSD.xml
 DialogSeekBar.xml
