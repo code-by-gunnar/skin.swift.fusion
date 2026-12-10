@@ -1,0 +1,5 @@
+DialogContextMenu.xml
+DialogSelect.xml
+DialogConfirm.xml
+DialogNotification.xml
+DialogBusy.xml

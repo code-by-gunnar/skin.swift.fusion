@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Swift Fusion shared building blocks. Strict lint applies: color names, Font.xml role names and constants only. -->
+
+	<!-- Dimmed backdrop; a click outside the dialog closes it. -->
+	<include name="DialogBackdrop">
+		<definition>
+			<control type="image">
+				<left>-2000</left>
+				<top>-2000</top>
+				<width>6000</width>
+				<height>6000</height>
+				<animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
+				<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
+				<texture colordiffuse="surface_overlay">colors/black.png</texture>
+			</control>
+			<control type="button">
+				<left>-2000</left>
+				<top>-2000</top>
+				<width>6000</width>
+				<height>6000</height>
+				<texturefocus />
+				<texturenofocus />
+				<onclick>Action(close)</onclick>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Backdrop plus the surface_group panel. Put it first inside a group that is centered and sized
+	     width x height; the caller then adds its own controls on top. -->
+	<include name="DialogPanel">
+		<param name="width">1000</param>
+		<param name="height">500</param>
+		<definition>
+			<include>DialogBackdrop</include>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<texture border="26" colordiffuse="border_hairline">fusion/rr26.png</texture>
+			</control>
+			<control type="image">
+				<left>2</left>
+				<top>2</top>
+				<right>2</right>
+				<bottom>2</bottom>
+				<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
+			</control>
+			<control type="button">
+				<description>swallows clicks inside the panel so they do not close the dialog</description>
+				<left>0</left>
+				<top>0</top>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<texturefocus />
+				<texturenofocus />
+				<onclick>noop</onclick>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Row layouts for a list/panel inside a dialog: row_h high, white fill + dark text on focus.
+	     thumb=true adds a square thumbnail (select dialog list 6, incl. PVR timer icons). -->
+	<include name="DialogRow">
+		<param name="width">800</param>
+		<param name="list_id">3</param>
+		<param name="thumb">false</param>
+		<param name="text_left">32</param>
+		<definition>
+			<itemlayout height="84" width="$PARAM[width]">
+				<control type="image">
+					<left>16</left>
+					<top>8</top>
+					<width>68</width>
+					<height>68</height>
+					<texture>$VAR[InfoWallThumbVar]</texture>
+					<aspectratio>keep</aspectratio>
+					<visible>$PARAM[thumb] + !ListItem.Property(PVR.IsRecordingTimer) + !ListItem.Property(PVR.IsRemindingTimer)</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>8</top>
+					<width>68</width>
+					<height>68</height>
+					<texture>icons/pvr/timers/recording.png</texture>
+					<aspectratio>keep</aspectratio>
+					<visible>$PARAM[thumb] + ListItem.Property(PVR.IsRecordingTimer)</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>8</top>
+					<width>68</width>
+					<height>68</height>
+					<texture>icons/pvr/timers/bell.png</texture>
+					<aspectratio>keep</aspectratio>
+					<visible>$PARAM[thumb] + ListItem.Property(PVR.IsRemindingTimer)</visible>
+				</control>
+				<control type="label">
+					<left>$PARAM[text_left]</left>
+					<right>260</right>
+					<height>84</height>
+					<font>list_title</font>
+					<aligny>center</aligny>
+					<textcolor>text_primary</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+				<control type="label">
+					<right>32</right>
+					<width>220</width>
+					<height>84</height>
+					<font>body</font>
+					<align>right</align>
+					<aligny>center</aligny>
+					<textcolor>text_secondary</textcolor>
+					<label>$INFO[ListItem.Label2]</label>
+				</control>
+			</itemlayout>
+			<focusedlayout height="84" width="$PARAM[width]">
+				<control type="image">
+					<left>0</left>
+					<top>4</top>
+					<right>0</right>
+					<bottom>4</bottom>
+					<texture border="16" colordiffuse="focus_fill">fusion/rr16.png</texture>
+					<visible>Control.HasFocus($PARAM[list_id])</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>8</top>
+					<width>68</width>
+					<height>68</height>
+					<texture>$VAR[InfoWallThumbVar]</texture>
+					<aspectratio>keep</aspectratio>
+					<visible>$PARAM[thumb] + !ListItem.Property(PVR.IsRecordingTimer) + !ListItem.Property(PVR.IsRemindingTimer)</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>8</top>
+					<width>68</width>
+					<height>68</height>
+					<texture colordiffuse="text_on_focus">icons/pvr/timers/recording.png</texture>
+					<aspectratio>keep</aspectratio>
+					<visible>$PARAM[thumb] + ListItem.Property(PVR.IsRecordingTimer)</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>8</top>
+					<width>68</width>
+					<height>68</height>
+					<texture colordiffuse="text_on_focus">icons/pvr/timers/bell.png</texture>
+					<aspectratio>keep</aspectratio>
+					<visible>$PARAM[thumb] + ListItem.Property(PVR.IsRemindingTimer)</visible>
+				</control>
+				<control type="label">
+					<left>$PARAM[text_left]</left>
+					<right>260</right>
+					<height>84</height>
+					<font>list_title</font>
+					<aligny>center</aligny>
+					<scroll>true</scroll>
+					<textcolor>text_on_focus</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+				<control type="label">
+					<right>32</right>
+					<width>220</width>
+					<height>84</height>
+					<font>body</font>
+					<align>right</align>
+					<aligny>center</aligny>
+					<textcolor>text_on_focus</textcolor>
+					<label>$INFO[ListItem.Label2]</label>
+				</control>
+			</focusedlayout>
+		</definition>
+	</include>
+
+	<!-- White-fill button with dark label (the screen's main action). Focus adds an accent ring. -->
+	<include name="PrimaryButton">
+		<param name="width">240</param>
+		<param name="visible">true</param>
+		<definition>
+			<control type="group">
+				<width>$PARAM[width]</width>
+				<height>button_h</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="image">
+					<left>-6</left>
+					<top>-6</top>
+					<right>-6</right>
+					<bottom>-6</bottom>
+					<texture border="16" colordiffuse="accent">fusion/rr16.png</texture>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="button" id="$PARAM[id]">
+					<left>0</left>
+					<top>0</top>
+					<right>0</right>
+					<bottom>0</bottom>
+					<label>$PARAM[label]</label>
+					<font>list_title</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>text_on_focus</textcolor>
+					<focusedcolor>text_on_focus</focusedcolor>
+					<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
+					<texturenofocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturenofocus>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- surface_control button; white fill + dark label when focused. -->
+	<include name="SecondaryButton">
+		<param name="width">240</param>
+		<param name="visible">true</param>
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<width>$PARAM[width]</width>
+				<height>button_h</height>
+				<label>$PARAM[label]</label>
+				<font>list_title</font>
+				<align>center</align>
+				<aligny>center</aligny>
+				<textcolor>text_primary</textcolor>
+				<focusedcolor>text_on_focus</focusedcolor>
+				<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
+				<texturenofocus border="16" colordiffuse="surface_control">fusion/rr16.png</texturenofocus>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+
+	<!-- Select dialog (list 3 plain / list 6 with thumbs, buttons 5/8/7). Game and video layouts stay Estuary's. -->
+	<include name="DialogSelectLayout">
+		<control type="group">
+			<centertop>50%</centertop>
+			<centerleft>50%</centerleft>
+			<width>1160</width>
+			<height>800</height>
+			<include content="DialogPanel">
+				<param name="width" value="1160" />
+				<param name="height" value="800" />
+			</include>
+			<control type="label" id="1">
+				<left>48</left>
+				<top>24</top>
+				<right>48</right>
+				<height>64</height>
+				<font>list_title</font>
+				<aligny>center</aligny>
+				<textcolor>text_primary</textcolor>
+			</control>
+			<control type="list" id="3">
+				<left>24</left>
+				<top>100</top>
+				<width>760</width>
+				<bottom>28</bottom>
+				<onup>3</onup>
+				<ondown>3</ondown>
+				<onleft>9001</onleft>
+				<onright>61</onright>
+				<pagecontrol>61</pagecontrol>
+				<scrolltime>200</scrolltime>
+				<include content="DialogRow">
+					<param name="width" value="760" />
+					<param name="list_id" value="3" />
+				</include>
+			</control>
+			<control type="list" id="6">
+				<left>24</left>
+				<top>100</top>
+				<width>760</width>
+				<bottom>28</bottom>
+				<onup>6</onup>
+				<ondown>6</ondown>
+				<onleft>9001</onleft>
+				<onright>61</onright>
+				<pagecontrol>61</pagecontrol>
+				<scrolltime>200</scrolltime>
+				<include content="DialogRow">
+					<param name="width" value="760" />
+					<param name="list_id" value="6" />
+					<param name="thumb" value="true" />
+					<param name="text_left" value="100" />
+				</include>
+			</control>
+			<control type="scrollbar" id="61">
+				<left>794</left>
+				<top>108</top>
+				<width>8</width>
+				<bottom>36</bottom>
+				<texturesliderbackground border="2" colordiffuse="ring_track">fusion/bar.png</texturesliderbackground>
+				<texturesliderbar border="2" colordiffuse="text_secondary">fusion/bar.png</texturesliderbar>
+				<texturesliderbarfocus border="2" colordiffuse="focus_fill">fusion/bar.png</texturesliderbarfocus>
+				<onleft condition="Control.IsVisible(3)">3</onleft>
+				<onleft condition="Control.IsVisible(6)">6</onleft>
+				<onright>9001</onright>
+				<orientation>vertical</orientation>
+			</control>
+			<control type="grouplist" id="9001">
+				<left>828</left>
+				<top>104</top>
+				<width>304</width>
+				<height>400</height>
+				<itemgap>16</itemgap>
+				<onleft>61</onleft>
+				<onright>3</onright>
+				<include content="SecondaryButton">
+					<param name="id" value="5" />
+					<param name="label" value="" />
+					<param name="width" value="304" />
+				</include>
+				<include content="SecondaryButton">
+					<param name="id" value="8" />
+					<param name="label" value="" />
+					<param name="width" value="304" />
+				</include>
+				<include content="SecondaryButton">
+					<param name="id" value="7" />
+					<param name="label" value="$LOCALIZE[222]" />
+					<param name="width" value="304" />
+				</include>
+			</control>
+			<control type="label">
+				<left>828</left>
+				<bottom>28</bottom>
+				<width>304</width>
+				<height>40</height>
+				<font>caption</font>
+				<align>right</align>
+				<aligny>center</aligny>
+				<textcolor>text_tertiary</textcolor>
+				<label>$VAR[SelectLabel]</label>
+			</control>
+		</control>
+	</include>
+</includes>

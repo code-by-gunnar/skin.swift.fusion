@@ -7,56 +7,38 @@
 		<top>0</top>
 	</coordinates>
 	<controls>
-		<control type="image">
-			<left>-1920</left>
-			<top>-1080</top>
-			<width>5760</width>
-			<height>3240</height>
-			<animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
-			<texture colordiffuse="B0FFFFFF">colors/black.png</texture>
-		</control>
-		<control type="button">
-			<left>-1920</left>
-			<top>-1080</top>
-			<width>5760</width>
-			<height>3240</height>
-			<texturefocus />
-			<texturenofocus />
-			<onclick>Action(close)</onclick>
-		</control>
+		<include>DialogBackdrop</include>
 		<control type="group">
 			<animation effect="slide" end="0,175" time="0" condition="Window.IsActive(home)">conditional</animation>
 			<control type="image" id="999">
-				<description>background image</description>
+				<description>background image (resized by Kodi to fit the buttons)</description>
 				<left>0</left>
 				<top>0</top>
-				<width>450</width>
+				<width>520</width>
 				<height>780</height>
 				<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
 			</control>
 			<control type="grouplist" id="996">
 				<description>grouplist for context buttons</description>
-				<left>0</left>
-				<top>0</top>
-				<width>450</width>
-				<height max="780">auto</height>
+				<left>12</left>
+				<top>12</top>
+				<width>496</width>
+				<height max="756">auto</height>
 				<usecontrolcoords>true</usecontrolcoords>
 			</control>
-			<include content="UpDownArrows">
-				<param name="container_id" value="996" />
-				<param name="posx" value="201" />
-				<param name="up_posy" value="-40" />
-				<param name="down_posy" value="798" />
-			</include>
 		</control>
 		<control type="button" id="1000">
 			<description>button template</description>
 			<left>0</left>
 			<top></top>
-			<width>450</width>
-			<height>65</height>
-			<align>center</align>
+			<width>496</width>
+			<height>row_h</height>
+			<font>list_title</font>
+			<align>left</align>
+			<aligny>center</aligny>
+			<textoffsetx>28</textoffsetx>
+			<textcolor>text_primary</textcolor>
+			<focusedcolor>text_on_focus</focusedcolor>
 			<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
 			<texturenofocus />
 		</control>

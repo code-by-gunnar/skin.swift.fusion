@@ -4,46 +4,59 @@
 	<depth>DepthDialog+</depth>
 	<controls>
 		<control type="group">
-			<height>400</height>
 			<centertop>50%</centertop>
 			<centerleft>50%</centerleft>
-			<width>915</width>
-			<include content="DialogBackgroundCommons">
-				<param name="width" value="915" />
-				<param name="height" value="380" />
-				<param name="header_label" value="" />
-				<param name="header_id" value="1" />
+			<width>1000</width>
+			<height>460</height>
+			<include content="DialogPanel">
+				<param name="width" value="1000" />
+				<param name="height" value="460" />
 			</include>
+			<control type="label" id="1">
+				<left>48</left>
+				<top>28</top>
+				<right>48</right>
+				<height>64</height>
+				<font>list_title</font>
+				<aligny>center</aligny>
+				<textcolor>text_primary</textcolor>
+			</control>
 			<control type="textbox" id="9">
-				<left>30</left>
-				<top>82</top>
-				<width>855</width>
-				<height>165</height>
+				<left>48</left>
+				<top>104</top>
+				<right>48</right>
+				<height>170</height>
+				<font>body</font>
+				<textcolor>text_secondary</textcolor>
 				<label></label>
 				<autoscroll time="3000" delay="4000" repeat="5000">true</autoscroll>
 			</control>
 			<control type="progress" id="20">
-				<left>30</left>
-				<top>262</top>
-				<width>855</width>
-				<height>24</height>
+				<left>48</left>
+				<top>294</top>
+				<right>48</right>
+				<height>bar_h</height>
+				<texturebg border="2" colordiffuse="ring_track">fusion/bar.png</texturebg>
+				<midtexture border="2" colordiffuse="accent">fusion/bar.png</midtexture>
 				<info>System.Progressbar</info>
 			</control>
 			<control type="grouplist" id="9000">
 				<orientation>horizontal</orientation>
-				<left>0</left>
-				<top>290</top>
-				<width>915</width>
-				<align>center</align>
-				<include content="DefaultDialogButton">
+				<left>48</left>
+				<right>48</right>
+				<top>344</top>
+				<height>button_h</height>
+				<itemgap>16</itemgap>
+				<align>right</align>
+				<include content="SecondaryButton">
 					<param name="id" value="11" />
 					<param name="label" value="" />
 				</include>
-				<include content="DefaultDialogButton">
+				<include content="SecondaryButton">
 					<param name="id" value="10" />
 					<param name="label" value="" />
 				</include>
-				<include content="DefaultDialogButton">
+				<include content="SecondaryButton">
 					<param name="id" value="12" />
 					<param name="label" value="" />
 				</include>
@@ -51,4 +64,3 @@
 		</control>
 	</controls>
 </window>
-
