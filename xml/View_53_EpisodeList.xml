@@ -3,6 +3,8 @@
 	<!-- Season's episodes: still 448x252 left (the landscape tile card), then "N. Title", runtime,
 	     two lines of plot and the watched check. Focus zooms the still (wide 1.03) and lays a
 	     surface_focus panel behind the row. -->
+	<!-- Kodi's ".." item draws nothing here (FusionEpisodeRow hides it) and Timers.xml keeps focus off
+	     it: Back goes up. -->
 	<include name="View_53_EpisodeList">
 		<control type="list" id="53">
 			<left>rail_list_left</left>
@@ -10,17 +12,12 @@
 			<width>episode_list_w</width>
 			<bottom>0</bottom>
 			<viewtype label="$LOCALIZE[20360]">biginfo</viewtype>
+			<focusposition>0</focusposition>
 			<scrolltime tween="cubic" easing="out">240</scrolltime>
 			<preloaditems>2</preloaditems>
 			<onup>9050</onup>
 			<visible>Container.Content(episodes)</visible>
 			<itemlayout width="episode_list_w" height="episode_row_h">
-				<include content="ParentFolderButton">
-					<param name="w" value="landscape_w" />
-					<param name="h" value="landscape_h" />
-					<param name="fill" value="surface_control" />
-					<param name="glyph" value="text_primary" />
-				</include>
 				<include content="FusionEpisodeRow">
 					<param name="focused" value="false" />
 				</include>
@@ -34,12 +31,6 @@
 					<texture border="26" colordiffuse="surface_focus">fusion/rr26.png</texture>
 					<visible>Control.HasFocus(53) + !ListItem.IsParentFolder</visible>
 				</control>
-				<include content="ParentFolderButton">
-					<param name="w" value="landscape_w" />
-					<param name="h" value="landscape_h" />
-					<param name="fill" value="$VAR[FusionParentFill]" />
-					<param name="glyph" value="$VAR[FusionParentGlyph]" />
-				</include>
 				<include content="FusionEpisodeRow">
 					<param name="focused" value="Control.HasFocus(53)" />
 				</include>

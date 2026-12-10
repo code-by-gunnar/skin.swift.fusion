@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Library landscape grid: 3 columns of the Home landscape tiles (LandscapeTile). -->
+	<!-- Library landscape grid: 4 columns of the Home landscape tiles (LandscapeTile). -->
 	<include name="View_52_LandscapeGrid">
 		<control type="panel" id="52">
 			<left>rail_list_left</left>
@@ -16,6 +16,13 @@
 			<include content="LandscapeTile">
 				<param name="list_id" value="52" />
 				<param name="list_h" value="landscape_grid_row_h" />
+				<param name="item_w" value="grid_landscape_item_w" />
+				<param name="w" value="grid_landscape_w" />
+				<param name="h" value="grid_landscape_h" />
+				<param name="label_w" value="grid_landscape_label_w" />
+				<param name="center" value="205,115" />
+				<param name="cap_top" value="grid_landscape_caption_top" />
+				<param name="sub_top" value="grid_landscape_subline_top" />
 			</include>
 		</control>
 	</include>

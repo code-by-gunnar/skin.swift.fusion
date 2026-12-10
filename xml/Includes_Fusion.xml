@@ -908,25 +908,32 @@
 	</include>
 
 	<!-- Landscape tile 448x252, zoom 1.06, title + "S1 · E3". Caption at landscape_caption_top.
-	     list_h: item height (a grid passes its row pitch). -->
+	     A grid passes its row pitch and its own tile size (item_w, w, h, label_w, center, cap_top, sub_top). -->
 	<include name="LandscapeTile">
 		<param name="condition">true</param>
 		<param name="list_h">landscape_list_h</param>
+		<param name="item_w">landscape_item_w</param>
+		<param name="w">landscape_w</param>
+		<param name="h">landscape_h</param>
+		<param name="label_w">landscape_label_w</param>
+		<param name="center">224,126</param>
+		<param name="cap_top">landscape_caption_top</param>
+		<param name="sub_top">landscape_subline_top</param>
 		<definition>
 			<include content="TileLayouts">
 				<param name="list_id" value="$PARAM[list_id]" />
 				<param name="condition" value="$PARAM[condition]" />
-				<param name="item_w" value="landscape_item_w" />
+				<param name="item_w" value="$PARAM[item_w]" />
 				<param name="list_h" value="$PARAM[list_h]" />
-				<param name="w" value="landscape_w" />
-				<param name="h" value="landscape_h" />
-				<param name="label_w" value="landscape_label_w" />
+				<param name="w" value="$PARAM[w]" />
+				<param name="h" value="$PARAM[h]" />
+				<param name="label_w" value="$PARAM[label_w]" />
 				<param name="art" value="$VAR[FusionLandscapeArt]" />
 				<param name="mask" value="fusion/mask_tile24_wide.png" />
 				<param name="zoom" value="106" />
-				<param name="center" value="224,126" />
-				<param name="cap_top" value="landscape_caption_top" />
-				<param name="sub_top" value="landscape_subline_top" />
+				<param name="center" value="$PARAM[center]" />
+				<param name="cap_top" value="$PARAM[cap_top]" />
+				<param name="sub_top" value="$PARAM[sub_top]" />
 				<param name="shift" value="8" />
 				<param name="subline" value="$VAR[FusionEpisodeCode]" />
 			</include>

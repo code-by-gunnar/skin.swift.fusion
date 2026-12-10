@@ -16,6 +16,13 @@
         <stop>Integer.IsGreaterOrEqual(Skin.TimerElapsedSecs(1109_topbaroverlay),5) | Player.Playing</stop>
     </timer>
     <timer>
+        <name>fusion_skip_parent_episodes</name>
+        <description>Episode list: ".." is invisible there, so focus that reaches it (Up from the first episode) moves straight back down.</description>
+        <start reset="true">Control.HasFocus(53) + ListItem.IsParentFolder + Integer.IsGreater(Container.NumItems,0)</start>
+        <onstart>Action(Down)</onstart>
+        <stop>!ListItem.IsParentFolder</stop>
+    </timer>
+    <timer>
         <name>fusion_skip_parent</name>
         <description>Library: once per folder visit (fusion_folder remembers the folder), move focus off Kodi's ".." item so a folder opens on its first real item. ".." stays reachable with Left/Up; Back goes up as usual.</description>
         <start reset="true">Window.IsActive(videos) + !Container.IsUpdating + [Control.HasFocus(50) | Control.HasFocus(51) | Control.HasFocus(52) | Control.HasFocus(53)] + !String.IsEqual(Window(home).Property(fusion_folder),Container.FolderPath)</start>

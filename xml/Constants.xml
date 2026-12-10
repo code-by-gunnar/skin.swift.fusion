@@ -52,8 +52,15 @@
 	<constant name="library_list_top">248</constant><!-- library_content_top + tile_focus_pad: first row of the list views -->
 	<constant name="poster_grid_w">1736</constant><!-- grid_columns x poster_item_w -->
 	<constant name="poster_grid_row_h">452</constant><!-- poster_list_h + 38: with the next row's tile_focus_pad, Swiftly's 58 lattice gap under the caption -->
-	<constant name="landscape_grid_w">1464</constant><!-- 3 x landscape_item_w: 4 would not fit 1920 - 2 x edge_page -->
-	<constant name="landscape_grid_row_h">392</constant><!-- landscape_list_h + 38 -->
+	<!-- Landscape grid: 4 x grid_landscape_item_w = 1800 = 1920 - 2 x rail_list_left; 4 tiles + 3 gaps = 1760 = 1920 - 2 x edge_page -->
+	<constant name="grid_landscape_w">410</constant>
+	<constant name="grid_landscape_h">231</constant><!-- grid_landscape_w x 9 / 16 -->
+	<constant name="grid_landscape_item_w">450</constant><!-- grid_landscape_w + tile_gap -->
+	<constant name="grid_landscape_label_w">370</constant><!-- grid_landscape_w - 2 x 20 fallback-title inset -->
+	<constant name="grid_landscape_caption_top">249</constant><!-- grid_landscape_h + tile_caption_gap -->
+	<constant name="grid_landscape_subline_top">283</constant><!-- grid_landscape_caption_top + caption_line -->
+	<constant name="landscape_grid_w">1800</constant><!-- 4 x grid_landscape_item_w -->
+	<constant name="landscape_grid_row_h">371</constant><!-- tile_focus_pad + grid_landscape_h + tile_caption_gap + caption_line + subline_h + 38 -->
 	<constant name="list_w">1760</constant><!-- 1920 - 2 x edge_page -->
 	<constant name="list_row_h">120</constant>
 	<constant name="list_thumb_w">64</constant>
