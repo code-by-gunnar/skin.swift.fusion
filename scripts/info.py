@@ -166,8 +166,11 @@ def menu(item):
     if cond("Control.IsEnabled(7)"):
         entries.append((word(38023), "SendClick(12003,7)"))
     if item.type == "movie":
-        entries.append((word(40000), "SendClick(12003,14)"))
-        entries.append((word(40211), "SendClick(12003,15)"))
+        # Versions / Extras only when the movie has them; managing them stays in the library context menu
+        if cond("ListItem.HasVideoVersions"):
+            entries.append((word(40000), "SendClick(12003,14)"))
+        if cond("ListItem.HasVideoExtras"):
+            entries.append((word(40211), "SendClick(12003,15)"))
         set_id = xbmc.getInfoLabel("ListItem.SetID")
         if set_id:
             entries.append((word(20457), f"Dialog.Close(all,true)|ActivateWindow(Videos,videodb://movies/sets/{set_id}/?setid={set_id},return)"))
