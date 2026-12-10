@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Search: a field under the top bar (Select opens Kodi's keyboard), then Movies, TV shows and
+     Episodes rails filtered on its text. Rails refresh as soon as the text changes (scripts/search.py
+     encodes it for the rails' paths). Empty rails hide and the ones below close up; an empty field
+     or no match shows a note instead.
+     Id 1121: 1100-1110 are Estuary custom windows. -->
+<window id="1121">
+	<defaultcontrol always="true">9100</defaultcontrol>
+	<!-- fusion_search (the encoded query) is set from the field: in sync on open, cleared on close -->
+	<onload>RunScript(special://skin/scripts/search.py)</onload>
+	<onunload>ClearProperty(fusion_search,home)</onunload>
+	<backgroundcolor>surface_base</backgroundcolor>
+	<controls>
+		<control type="group">
+			<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
+			<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
+			<!-- Empty-state note (Swiftly): symbol and one quiet sentence where the rails would be: a hint
+			     while the field is empty, "No results" once a query has found nothing. -->
+			<control type="group">
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<top>note_top</top>
+					<width>note_icon</width>
+					<height>note_icon</height>
+					<texture colordiffuse="text_tertiary">fusion/icons/search.png</texture>
+					<visible>$EXP[fusion_search_note]</visible>
+				</control>
+				<control type="label" id="9140">
+					<left>edge_page</left>
+					<top>note_text_top</top>
+					<width>list_w</width>
+					<height>caption_line</height>
+					<font>body</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>text_tertiary</textcolor>
+					<label>$LOCALIZE[32041]</label>
+					<visible>$EXP[fusion_search_note] + String.IsEmpty(Control.GetLabel(9100).index(1))</visible>
+				</control>
+				<control type="label" id="9141">
+					<left>edge_page</left>
+					<top>note_text_top</top>
+					<width>list_w</width>
+					<height>caption_line</height>
+					<font>body</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>text_tertiary</textcolor>
+					<label>$LOCALIZE[32042]</label>
+					<visible>$EXP[fusion_search_note] + !String.IsEmpty(Control.GetLabel(9100).index(1)) + !String.IsEmpty(Window(home).Property(fusion_search))</visible>
+				</control>
+			</control>
+			<!-- Field and rails slide up together so the focused rail sits where Movies starts; the
+			     field and rails above it fade out. -->
+			<control type="group" id="9101">
+				<left>0</left>
+				<top>0</top>
+				<animation effect="slide" end="0,poster_rail_rise" time="240" tween="cubic" easing="out" condition="ControlGroup(9102).HasFocus + Integer.IsGreater(Container(9110).NumItems,0)">Conditional</animation>
+				<animation effect="slide" end="0,poster_rail_rise" time="240" tween="cubic" easing="out" condition="ControlGroup(9103).HasFocus + Integer.IsGreater(Container(9120).NumItems,0)">Conditional</animation>
+				<control type="group">
+					<left>edge_page</left>
+					<top>rails_top</top>
+					<width>detail_w</width>
+					<height>button_h</height>
+					<animation effect="fade" start="100" end="0" time="200" condition="ControlGroup(9102).HasFocus + Integer.IsGreater(Container(9110).NumItems,0)">Conditional</animation>
+					<control type="edit" id="9100">
+						<left>0</left>
+						<top>0</top>
+						<width>detail_w</width>
+						<height>button_h</height>
+						<label />
+						<hinttext>$LOCALIZE[32040]</hinttext>
+						<font>list_title</font>
+						<textoffsetx>icon_label_x</textoffsetx>
+						<aligny>center</aligny>
+						<textcolor>text_primary</textcolor>
+						<focusedcolor>text_on_focus</focusedcolor>
+						<disabledcolor>text_tertiary</disabledcolor>
+						<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
+						<texturenofocus border="16" colordiffuse="surface_control">fusion/rr16.png</texturenofocus>
+						<ontextchange>RunScript(special://skin/scripts/search.py)</ontextchange>
+						<onup>9013</onup>
+						<ondown>9110</ondown>
+					</control>
+					<control type="image">
+						<left>icon_inset</left>
+						<centertop>50%</centertop>
+						<width>icon_size</width>
+						<height>icon_size</height>
+						<texture colordiffuse="text_secondary">fusion/icons/search.png</texture>
+						<visible>!Control.HasFocus(9100)</visible>
+					</control>
+					<control type="image">
+						<left>icon_inset</left>
+						<centertop>50%</centertop>
+						<width>icon_size</width>
+						<height>icon_size</height>
+						<texture colordiffuse="text_on_focus">fusion/icons/search.png</texture>
+						<visible>Control.HasFocus(9100)</visible>
+					</control>
+				</control>
+				<control type="group">
+					<left>0</left>
+					<top>search_rails_top</top>
+					<include content="Rail">
+						<param name="id" value="9110" />
+						<param name="header_id" value="9111" />
+						<param name="header" value="$LOCALIZE[342]" />
+						<param name="content" value="$VAR[FusionSearchMovies]" />
+						<param name="layout" value="PosterTile" />
+						<param name="list_h" value="poster_list_h" />
+						<param name="rail_h" value="poster_rail_h" />
+						<param name="onup" value="9100" />
+						<param name="ondown" value="9120" />
+						<param name="scrolled_out" value="ControlGroup(9102).HasFocus" />
+					</include>
+					<control type="group" id="9102">
+						<top>poster_rail_step</top>
+						<animation effect="slide" end="0,poster_rail_rise" time="200" tween="cubic" easing="out" condition="!Integer.IsGreater(Container(9110).NumItems,0)">Conditional</animation>
+						<include content="Rail">
+							<param name="id" value="9120" />
+							<param name="header_id" value="9121" />
+							<param name="header" value="$LOCALIZE[20343]" />
+							<param name="content" value="$VAR[FusionSearchShows]" />
+							<param name="layout" value="PosterTile" />
+							<param name="list_h" value="poster_list_h" />
+							<param name="rail_h" value="poster_rail_h" />
+							<param name="onup" value="9110" />
+							<param name="ondown" value="9130" />
+							<param name="scrolled_out" value="ControlGroup(9103).HasFocus" />
+						</include>
+						<control type="group" id="9103">
+							<top>poster_rail_step</top>
+							<animation effect="slide" end="0,poster_rail_rise" time="200" tween="cubic" easing="out" condition="!Integer.IsGreater(Container(9120).NumItems,0)">Conditional</animation>
+							<include content="Rail">
+								<param name="id" value="9130" />
+								<param name="header_id" value="9131" />
+								<param name="header" value="$LOCALIZE[20360]" />
+								<param name="content" value="$VAR[FusionSearchEpisodes]" />
+								<param name="onup" value="9120" />
+								<param name="ondown" value="noop" />
+							</include>
+						</control>
+					</control>
+				</control>
+			</control>
+		</control>
+		<include content="FusionTopBar">
+			<param name="ondown" value="9100" />
+		</include>
+	</controls>
+</window>

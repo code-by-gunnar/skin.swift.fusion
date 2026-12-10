@@ -17,8 +17,7 @@ TABS = [
     pytest.param(9010, 10000, None, id="home"),
     pytest.param(9011, 10025, "videodb://movies", id="movies"),
     pytest.param(9012, 10025, "videodb://tvshows", id="tvshows"),
-    pytest.param(9013, 1121, None, id="search",
-                 marks=pytest.mark.skip(reason="Search window 1121 is created in Task 10")),
+    pytest.param(9013, 1121, None, id="search"),
     pytest.param(9014, MORE, None, id="more"),
     pytest.param(9015, 10004, None, id="settings"),
 ]

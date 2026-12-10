@@ -1040,3 +1040,18 @@ msgstr ""
 msgctxt "#32033"
 msgid "Chapters"
 msgstr ""
+
+#. Search page (Custom_1121_Search.xml): hint inside the empty search field
+msgctxt "#32040"
+msgid "Movies, shows, episodes"
+msgstr ""
+
+#. Search page: note while the field is empty
+msgctxt "#32041"
+msgid "Search your movies, TV shows and episodes by title."
+msgstr ""
+
+#. Search page: note when nothing matches
+msgctxt "#32042"
+msgid "No results"
+msgstr ""

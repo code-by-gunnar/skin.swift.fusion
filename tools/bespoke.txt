@@ -14,3 +14,4 @@ View_53_EpisodeList.xml
 DialogVideoInfo.xml
 VideoOSD.xml
 DialogSeekBar.xml
+Custom_1121_Search.xml
