@@ -103,7 +103,7 @@
 					<aligny>center</aligny>
 					<textoffsetx>40</textoffsetx>
 					<textoffsety>0</textoffsety>
-					<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
+					<texturefocus border="16" colordiffuse="surface_focus">fusion/rr16.png</texturefocus>
 					<texturenofocus />
 					<onup>20000</onup>
 					<ondown>15100</ondown>
