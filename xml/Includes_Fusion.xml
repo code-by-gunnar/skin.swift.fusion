@@ -434,8 +434,13 @@
 	<!-- ============ Top bar, rails and tiles (Home, More; later Library and Search) ============ -->
 
 	<!-- Top-bar tab: pill button. White fill when focused; surface_focus pill when it is the current
-	     section (selected) and not focused. -->
+	     section (selected) and not focused. A library tab (library_path) opens its node in the Videos
+	     window; when Videos is already open (the other library tab) Kodi ignores ActivateWindow, so the
+	     tab uses ReplaceWindow, which switches the folder and keeps Back going to Home. -->
 	<include name="TopBarTab">
+		<param name="is_library">false</param>
+		<param name="library_path"></param>
+		<param name="onclick">noop</param>
 		<definition>
 			<control type="togglebutton" id="$PARAM[id]">
 				<width>auto</width>
@@ -453,7 +458,9 @@
 				<alttexturefocus border="28" colordiffuse="focus_fill">fusion/pill.png</alttexturefocus>
 				<alttexturenofocus border="28" colordiffuse="surface_focus">fusion/pill.png</alttexturenofocus>
 				<usealttexture>$PARAM[selected]</usealttexture>
-				<onclick>$PARAM[onclick]</onclick>
+				<onclick condition="!$PARAM[is_library]">$PARAM[onclick]</onclick>
+				<onclick condition="$PARAM[is_library] + !Window.IsActive(videos)">ActivateWindow(Videos,$PARAM[library_path],return)</onclick>
+				<onclick condition="$PARAM[is_library] + Window.IsActive(videos)">ReplaceWindow(Videos,$PARAM[library_path],return)</onclick>
 			</control>
 		</definition>
 	</include>
@@ -492,13 +499,15 @@
 					<include content="TopBarTab">
 						<param name="id" value="9011" />
 						<param name="label" value="$LOCALIZE[342]" />
-						<param name="onclick" value="ActivateWindow(Videos,videodb://movies/titles/,return)" />
+						<param name="is_library" value="true" />
+						<param name="library_path" value="videodb://movies/titles/" />
 						<param name="selected" value="Window.IsActive(videos) + String.StartsWith(Container.FolderPath,videodb://movies/)" />
 					</include>
 					<include content="TopBarTab">
 						<param name="id" value="9012" />
 						<param name="label" value="$LOCALIZE[20343]" />
-						<param name="onclick" value="ActivateWindow(Videos,videodb://tvshows/titles/,return)" />
+						<param name="is_library" value="true" />
+						<param name="library_path" value="videodb://tvshows/titles/" />
 						<param name="selected" value="Window.IsActive(videos) + String.StartsWith(Container.FolderPath,videodb://tvshows/)" />
 					</include>
 					<include content="TopBarTab">

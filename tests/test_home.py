@@ -307,3 +307,18 @@ def test_topbar_weather_group(kodi):
     _home(kodi)
     assert kodi.wait_for("Weather.IsFetched + !String.IsEmpty(Weather.Temperature)", 15)
     kodi.screenshot("p4-topbar-weather")
+
+
+def test_library_tabs_switch_inside_videos(kodi):
+    """Movies <-> TV shows from the top bar while the Videos window is open: Kodi ignores
+    ActivateWindow for the open window, so the tab must still switch (ReplaceWindow); Back goes Home."""
+    _home(kodi)
+    kodi.builtin("ActivateWindow(Videos,videodb://tvshows/titles/,return)")
+    assert kodi.wait_for("String.StartsWith(Container.FolderPath,videodb://tvshows/titles)", 8)
+    for tab, path in ((9011, "videodb://movies/titles"), (9012, "videodb://tvshows/titles")):
+        kodi.builtin(f"SetFocus({tab})")
+        assert kodi.wait_for(f"Control.HasFocus({tab})", 3)
+        kodi.press("Select")
+        assert kodi.wait_for(f"String.StartsWith(Container.FolderPath,{path})", 8), f"tab {tab} did not switch"
+    kodi.press("Back")
+    assert kodi.wait_for("Window.IsActive(home)", 8)
