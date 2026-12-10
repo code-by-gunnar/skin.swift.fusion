@@ -177,7 +177,7 @@ def menu(item):
         entries.append((word(13511), "SendClick(12003,10)"))
     if cond("Control.IsEnabled(6)"):
         entries.append((word(184), "SendClick(12003,6)"))
-    choice = xbmcgui.Dialog().select("", [label for label, _ in entries])
+    choice = xbmcgui.Dialog().select(xbmc.getInfoLabel("ListItem.Title") or xbmc.getInfoLabel("ListItem.Label"), [label for label, _ in entries])
     if choice < 0:
         return
     action = entries[choice][1]

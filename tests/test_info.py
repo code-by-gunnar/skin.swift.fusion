@@ -321,13 +321,29 @@ def test_rail_above_cast(kodi):
     sid, _ = _show_with(kodi, lambda s: len(s) >= 3)
     _show_info(kodi, sid)
     assert kodi.wait_for(f"Integer.IsGreater(Container({RAIL}).NumItems,0)", RAIL_LOAD)
+    assert kodi.wait_for(f"Integer.IsGreater(Container({CAST}).NumItems,0)", 5), "show has no cast to order against"
     order = []
     for _ in range(4):
         kodi.press("Down")
         order.append(kodi.assert_focus_visible("down"))
-    assert RAIL in order, order
-    if CAST in order:
-        assert order.index(RAIL) < order.index(CAST), order
+    assert RAIL in order and CAST in order and order.index(RAIL) < order.index(CAST), order
+
+
+def test_movie_without_rail_down_reaches_cast(kodi):
+    """No 5000 content (no similar movies): Down from the plot skips it and lands on the cast."""
+    for offset in range(6):
+        _movie_info(kodi, _movie(kodi, offset)["movieid"])
+        time.sleep(RAIL_LOAD / 4)
+        if not _rail_count(kodi, RAIL):
+            break
+        kodi.press("Back")
+        assert kodi.wait_for("!Window.IsActive(12003)", 5)
+    else:
+        pytest.skip("every movie checked has similar movies")
+    kodi.builtin("SetFocus(61)")
+    assert kodi.wait_for("Control.HasFocus(61)", 3)
+    kodi.press("Down")
+    assert kodi.assert_focus_visible("down") == CAST
 
 
 def test_back_returns(kodi, library):

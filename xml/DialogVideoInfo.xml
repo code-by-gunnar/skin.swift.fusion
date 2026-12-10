@@ -177,7 +177,7 @@
 						<param name="id" value="400" />
 						<param name="label" value="$VAR[FusionPrimaryLabel]" />
 						<param name="width" value="primary_w" />
-						<param name="icon" value="fusion/icons/play.png" />
+						<param name="icon" value="$VAR[FusionPrimaryIcon]" />
 						<param name="align" value="left" />
 						<param name="textoffsetx" value="icon_label_x" />
 						<param name="onclick" value="SendClick(12003,$VAR[FusionPrimaryTarget])" />
