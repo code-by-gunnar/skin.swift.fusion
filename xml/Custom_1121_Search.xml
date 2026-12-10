@@ -58,7 +58,7 @@
 				<animation effect="slide" end="0,poster_rail_rise" time="240" tween="cubic" easing="out" condition="ControlGroup(9102).HasFocus + Integer.IsGreater(Container(9110).NumItems,0)">Conditional</animation>
 				<animation effect="slide" end="0,poster_rail_rise" time="240" tween="cubic" easing="out" condition="ControlGroup(9103).HasFocus + Integer.IsGreater(Container(9120).NumItems,0)">Conditional</animation>
 				<control type="group">
-					<left>edge_page</left>
+					<left>search_left</left>
 					<top>rails_top</top>
 					<width>detail_w</width>
 					<height>button_h</height>

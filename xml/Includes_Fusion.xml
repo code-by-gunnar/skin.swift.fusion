@@ -531,6 +531,31 @@
 					<textcolor>text_secondary</textcolor>
 					<label>$INFO[System.Time]</label>
 				</control>
+				<!-- Today's weather (Weather add-on), left of the clock; hidden until data has been fetched -->
+				<control type="grouplist">
+					<right>weather_right</right>
+					<top>edge_top</top>
+					<width>weather_w</width>
+					<height>topbar_h</height>
+					<orientation>horizontal</orientation>
+					<align>right</align>
+					<itemgap>8</itemgap>
+					<visible>Weather.IsFetched + !String.IsEmpty(Weather.Temperature)</visible>
+					<control type="image">
+						<width>check_size</width>
+						<height>topbar_h</height>
+						<aspectratio>keep</aspectratio>
+						<texture>$INFO[Weather.ConditionsIcon]</texture>
+					</control>
+					<control type="label">
+						<width min="0" max="120">auto</width>
+						<height>topbar_h</height>
+						<font>clock</font>
+						<aligny>center</aligny>
+						<textcolor>text_secondary</textcolor>
+						<label>$INFO[Weather.Temperature]</label>
+					</control>
+				</control>
 				<control type="button" id="9020">
 					<right>edge_page</right>
 					<top>edge_top</top>

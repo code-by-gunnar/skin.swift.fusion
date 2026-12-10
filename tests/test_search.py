@@ -1,3 +1,4 @@
+import re
 import sys
 import time
 from pathlib import Path
@@ -100,6 +101,7 @@ def test_results_while_typing_and_navigation(kodi):
     assert not kodi.cond(f"Control.IsVisible({HINT}) | Control.IsVisible({NO_RESULTS})")
     time.sleep(1.5)  # artwork
     kodi.screenshot("10-search-results")
+    kodi.screenshot("p4-search-results")
     seen = []
     for _ in RAILS:
         kodi.press("Down")
@@ -187,3 +189,13 @@ def test_result_opens_info(kodi):
     assert kodi.info(f"Control.GetLabel({EDIT}).index(1)")[f"Control.GetLabel({EDIT}).index(1)"] == "Andor"
     assert _shown(kodi, SHOWS)
     kodi.assert_focus_visible("back from info")
+
+
+def test_search_field_centred(kodi):
+    consts = (ROOT / "xml" / "Constants.xml").read_text()
+    left = int(re.search(r'name="search_left">(\d+)<', consts).group(1))
+    width = int(re.search(r'name="detail_w">(\d+)<', consts).group(1))
+    assert left == (1920 - width) // 2
+    assert "<left>search_left</left>" in (ROOT / "xml" / "Custom_1121_Search.xml").read_text()
+    _open(kodi)
+    kodi.screenshot("p4-search-centred")
