@@ -145,12 +145,14 @@
 		<itemgap>0</itemgap>
 		<align>left</align>
 	</default>
+	<!-- slider_track.png is as tall as slider_knob.png, so a slider's nib is as tall as the control and centred
+	     on the track (see tools/make_textures.py): make sliders slider_h high. -->
 	<default type="slider">
-		<texturesliderbar border="14" colordiffuse="surface_raised">fusion/rr14.png</texturesliderbar>
-		<texturesliderbardisabled border="14" colordiffuse="disabled">fusion/rr14.png</texturesliderbardisabled>
-		<textureslidernib colordiffuse="text_primary">fusion/toggle_knob.png</textureslidernib>
-		<textureslidernibfocus colordiffuse="accent">fusion/toggle_knob.png</textureslidernibfocus>
-		<textureslidernibdisabled colordiffuse="disabled">fusion/toggle_knob.png</textureslidernibdisabled>
+		<texturesliderbar border="20,0,20,0" colordiffuse="surface_raised">fusion/slider_track.png</texturesliderbar>
+		<texturesliderbardisabled border="20,0,20,0" colordiffuse="disabled">fusion/slider_track.png</texturesliderbardisabled>
+		<textureslidernib>fusion/slider_knob.png</textureslidernib>
+		<textureslidernibfocus>fusion/slider_knob.png</textureslidernibfocus>
+		<textureslidernibdisabled colordiffuse="disabled">fusion/slider_knob.png</textureslidernibdisabled>
 		<orientation>horizontal</orientation>
 	</default>
 	<default type="sliderex">
@@ -159,12 +161,12 @@
 		<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
 		<texturenofocus border="16" colordiffuse="surface_control">fusion/rr16.png</texturenofocus>
 		<sliderwidth>150</sliderwidth>
-		<sliderheight>28</sliderheight>
-		<texturesliderbar border="14" colordiffuse="surface_raised">fusion/rr14.png</texturesliderbar>
-		<texturesliderbardisabled border="14" colordiffuse="disabled">fusion/rr14.png</texturesliderbardisabled>
-		<textureslidernib colordiffuse="text_primary">fusion/toggle_knob.png</textureslidernib>
-		<textureslidernibfocus colordiffuse="accent">fusion/toggle_knob.png</textureslidernibfocus>
-		<textureslidernibdisabled colordiffuse="disabled">fusion/toggle_knob.png</textureslidernibdisabled>
+		<sliderheight>slider_h</sliderheight>
+		<texturesliderbar border="20,0,20,0" colordiffuse="surface_raised">fusion/slider_track.png</texturesliderbar>
+		<texturesliderbardisabled border="20,0,20,0" colordiffuse="disabled">fusion/slider_track.png</texturesliderbardisabled>
+		<textureslidernib>fusion/slider_knob.png</textureslidernib>
+		<textureslidernibfocus>fusion/slider_knob.png</textureslidernibfocus>
+		<textureslidernibdisabled colordiffuse="disabled">fusion/slider_knob.png</textureslidernibdisabled>
 		<font>font13</font>
 		<textcolor>white</textcolor>
 		<disabledcolor>disabled</disabledcolor>

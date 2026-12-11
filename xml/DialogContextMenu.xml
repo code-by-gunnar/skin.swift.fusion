@@ -2,7 +2,7 @@
 <!-- Kodi's context menu, always in the middle of the screen. Kodi itself centres this window on the control
      that had focus and only keeps its background (999) on screen; it also sizes 999 to the buttons. So 999 is a
      size reference that is never drawn: full width, and at least the screen's height for any number of buttons,
-     which pins the window at 0,0. The panel is sized from the number of buttons instead (ContextPanelShrink). -->
+     which pins the window at 0,0. The panel is sized from the number of buttons instead (ContextPanel). -->
 <window>
 	<defaultcontrol>996</defaultcontrol>
 	<include>Animation_DialogPopupOpenClose</include>
@@ -20,30 +20,57 @@
 			<height>ctx_sizer_h</height>
 			<texture />
 		</control>
-		<control type="image">
-			<description>panel, upper half: the two halves of the 10-row panel overlap in the middle; each moves half a
-				row towards the other for every row the menu does not have, so together they are exactly as tall as the
-				buttons. Each half's inner rounded end lies under the other half.</description>
-			<left>ctx_left</left>
-			<top>ctx_panel_top</top>
-			<width>ctx_w</width>
-			<height>ctx_half_h</height>
-			<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
-			<include content="ContextPanelShrink">
-				<param name="end" value="0,ctx_shrink" />
-			</include>
-		</control>
-		<control type="image">
-			<description>panel, lower half</description>
-			<left>ctx_left</left>
-			<top>ctx_lower_top</top>
-			<width>ctx_w</width>
-			<height>ctx_half_h</height>
-			<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
-			<include content="ContextPanelShrink">
-				<param name="end" value="0,ctx_shrink_up" />
-			</include>
-		</control>
+		<!-- the panel: one per number of buttons, 1 to 10 (more than 10 scroll in the 10-row panel) -->
+		<include content="ContextPanel">
+			<param name="top" value="486" />
+			<param name="height" value="108" />
+			<param name="visible" value="Control.IsVisible(1001) + !Control.IsVisible(1002)" />
+		</include>
+		<include content="ContextPanel">
+			<param name="top" value="444" />
+			<param name="height" value="192" />
+			<param name="visible" value="Control.IsVisible(1002) + !Control.IsVisible(1003)" />
+		</include>
+		<include content="ContextPanel">
+			<param name="top" value="402" />
+			<param name="height" value="276" />
+			<param name="visible" value="Control.IsVisible(1003) + !Control.IsVisible(1004)" />
+		</include>
+		<include content="ContextPanel">
+			<param name="top" value="360" />
+			<param name="height" value="360" />
+			<param name="visible" value="Control.IsVisible(1004) + !Control.IsVisible(1005)" />
+		</include>
+		<include content="ContextPanel">
+			<param name="top" value="318" />
+			<param name="height" value="444" />
+			<param name="visible" value="Control.IsVisible(1005) + !Control.IsVisible(1006)" />
+		</include>
+		<include content="ContextPanel">
+			<param name="top" value="276" />
+			<param name="height" value="528" />
+			<param name="visible" value="Control.IsVisible(1006) + !Control.IsVisible(1007)" />
+		</include>
+		<include content="ContextPanel">
+			<param name="top" value="234" />
+			<param name="height" value="612" />
+			<param name="visible" value="Control.IsVisible(1007) + !Control.IsVisible(1008)" />
+		</include>
+		<include content="ContextPanel">
+			<param name="top" value="192" />
+			<param name="height" value="696" />
+			<param name="visible" value="Control.IsVisible(1008) + !Control.IsVisible(1009)" />
+		</include>
+		<include content="ContextPanel">
+			<param name="top" value="150" />
+			<param name="height" value="780" />
+			<param name="visible" value="Control.IsVisible(1009) + !Control.IsVisible(1010)" />
+		</include>
+		<include content="ContextPanel">
+			<param name="top" value="108" />
+			<param name="height" value="864" />
+			<param name="visible" value="Control.IsVisible(1010)" />
+		</include>
 		<control type="grouplist" id="996">
 			<description>Kodi's buttons, centred down the 10-row area; more than 10 scroll</description>
 			<left>ctx_list_left</left>

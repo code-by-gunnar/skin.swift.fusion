@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import pytest
 
 import lint
-from conftest import Restore
+from conftest import Restore, panel_span
 
 ROOT = Path(__file__).resolve().parent.parent
 # A local-library movie that plays on this Mac (smb share) and has chapters (16).
@@ -195,3 +195,48 @@ def test_osd_settings_slider(kodi, playing):
     kodi.press("Back")
     assert kodi.wait_for("!Window.IsActive(osdaudiosettings)", 3)
     assert kodi.log_errors_since(mark) == []
+
+
+def test_osd_settings_menu_fits_its_rows(kodi, playing):
+    """The OSD's Settings menu: header and rows in one panel whose top stays at osd_menu_top and which is
+    exactly as tall as the rows showing (100 header + rows x row_h + 12, inside the 2px hairline)."""
+    mark = kodi.log_mark()
+    _open_osd(kodi)
+    kodi.builtin("SetFocus(70048)")
+    assert kodi.wait_for("Control.HasFocus(70048)", 3)
+    kodi.press("Select")
+    assert kodi.wait_for("Window.IsActive(1101) + Control.HasFocus(11100)", 5), kodi.focused()
+    time.sleep(0.8)
+    rows = int(kodi.info("Container(11100).NumItems")["Container(11100).NumItems"])
+    assert 3 <= rows <= 9
+    top, bottom = panel_span(kodi.screenshot("09-osd-settings-menu"), 1270 / 1920)  # right of any label, clear of the corners
+    assert abs(top - 108 / 1080) < 0.01, top
+    assert abs((bottom - top) - (108 + 84 * rows) / 1080) < 0.01, (top, bottom, rows)
+    kodi.press("Select")  # Audio settings, the first row
+    assert kodi.wait_for("Window.IsActive(osdaudiosettings)", 5)
+    kodi.press("Back")
+    assert kodi.wait_for("!Window.IsActive(osdaudiosettings)", 3)
+    kodi.press("Back")
+    assert kodi.wait_for("!Window.IsActive(1101)", 3)
+    assert kodi.log_errors_since(mark) == []
+
+
+def test_slider_nib_is_as_tall_as_the_slider():
+    """Kodi draws a slider's nib knob_h x control_h / bar_h tall from the bar's top edge
+    (GUISliderControl::Process), so the nib is centred on the track only if knob and bar textures are
+    equally high; the settings sliders and DialogSlider are then slider_h, the knob's own size."""
+    from PIL import Image
+    media = ROOT / "media" / "fusion"
+    knob, bar = Image.open(media / "slider_knob.png"), Image.open(media / "slider_track.png")
+    assert knob.height == bar.height
+    consts = {c.get("name"): c.text for c in ET.parse(ROOT / "xml" / "Constants.xml").iter("constant")}
+    assert int(consts["slider_h"]) == knob.height
+    defaults = ET.parse(ROOT / "xml" / "Defaults.xml")
+    for kind in ("slider", "sliderex"):
+        d = defaults.find(f".//default[@type='{kind}']")
+        for tag in ("texturesliderbar", "texturesliderbardisabled"):
+            assert d.find(tag).text == "fusion/slider_track.png", (kind, tag)
+        for tag in ("textureslidernib", "textureslidernibfocus", "textureslidernibdisabled"):
+            assert d.find(tag).text == "fusion/slider_knob.png", (kind, tag)
+    assert defaults.find(".//default[@type='sliderex']/sliderheight").text == "slider_h"
+    assert ET.parse(ROOT / "xml" / "DialogSlider.xml").find(".//control[@id='11']/height").text == "slider_h"

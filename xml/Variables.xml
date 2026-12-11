@@ -697,6 +697,23 @@
 		<value condition="!String.IsEmpty(Listitem.EpgEventIcon)">$INFO[ListItem.EpgEventIcon]</value>
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
+	<!-- on/off rows of the player settings menus (OSDMenu): Enabled / Disabled as the row's second label -->
+	<variable name="OSDStereoState">
+		<value condition="Integer.IsGreater(System.StereoscopicMode,0)">$LOCALIZE[305]</value>
+		<value>$LOCALIZE[1223]</value>
+	</variable>
+	<variable name="OSDMonoState">
+		<value condition="Integer.IsEqual(System.StereoscopicMode,9)">$LOCALIZE[305]</value>
+		<value>$LOCALIZE[1223]</value>
+	</variable>
+	<variable name="MusicFanartState">
+		<value condition="!Skin.HasSetting(hide_background_fanart)">$LOCALIZE[305]</value>
+		<value>$LOCALIZE[1223]</value>
+	</variable>
+	<variable name="MusicAnimateFanartState">
+		<value condition="Skin.HasSetting(animate_background_fanart)">$LOCALIZE[305]</value>
+		<value>$LOCALIZE[1223]</value>
+	</variable>
 	<variable name="ActiveVideoPlayerSubtitleLanguage">
 		<value condition="VideoPlayer.SubtitlesEnabled">[B]$INFO[VideoPlayer.SubtitlesLanguage][/B]</value>
 		<value>[B]$LOCALIZE[1223][/B]</value>

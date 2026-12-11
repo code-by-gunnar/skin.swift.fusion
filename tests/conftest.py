@@ -129,18 +129,31 @@ def _spans(values, colour, gap=40):
     return max(spans, key=lambda sp: sp[1] - sp[0])
 
 
+PANEL = (0x13, 0x13, 0x14)  # surface_group: the only large area of that exact grey
+
+
+def panel_span(shot, x):
+    """Top and bottom (fractions of the height) of the surface_group panel down column x (fraction of
+    the width); the focused row's highlight may interrupt it for a whole row (row_h of 1080)."""
+    from PIL import Image
+    img = Image.open(shot).convert("RGB")
+    w, h = img.size
+    col = round(x * w)
+    top, bottom = _spans(list(img.crop((col, 0, col + 1, h)).getdata()), PANEL, gap=h * 90 // 1080)
+    return top / h, bottom / h
+
+
 def assert_menu_centred(shot):
     """Kodi's context menu panel (surface_group, 131314: the only large area of that exact grey) sits in
     the middle of the screen, across and down, wherever the control it was opened from is."""
     from PIL import Image
     img = Image.open(shot).convert("RGB")
     w, h = img.size
-    panel = (0x13, 0x13, 0x14)
-    lo, hi = _spans(list(img.crop((0, h // 2, w, h // 2 + 1)).getdata()), panel)
-    x = (lo + hi) // 2
-    # down the panel the focused row's highlight interrupts the grey for a whole row (row_h of 1080)
-    top, bottom = _spans(list(img.crop((x, 0, x + 1, h)).getdata()), panel, gap=h * 90 // 1080)
-    across, down = (lo + hi) / 2 / w, (top + bottom) / 2 / h
+    # across the middle a short menu's focused button (ctx_list_w of 1920) may split the grey into its margins
+    lo, hi = _spans(list(img.crop((0, h // 2, w, h // 2 + 1)).getdata()), PANEL, gap=w * 500 // 1920)
+    across = (lo + hi) / 2 / w
+    top, bottom = panel_span(shot, across)
+    down = (top + bottom) / 2
     assert abs(across - 0.5) < 0.04, f"panel centre at {across:.2f} of the width"
     assert abs(down - 0.5) < 0.04, f"panel centre at {down:.2f} of the height"
-    return top / h, bottom / h
+    return top, bottom

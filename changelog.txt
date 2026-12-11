@@ -1,3 +1,8 @@
+[B]1.0.2[/B]
+• Player settings (video and music): one rounded panel with the title, sized to the rows it shows
+• Sliders in the player's audio, video and subtitle settings: full-size knob centred on the track, visible on the focused row
+• Context menu: the panel fits menus of five or fewer entries
+
 [B]1.0.1[/B]
 • Info page: Information on a season in a show's Seasons row opens the full season page (backdrop, logo, buttons)
 • Info page: Information chosen inside the page shows the new title's own resume time, watched mark and ratings

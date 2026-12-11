@@ -184,3 +184,23 @@ def test_long_context_menu_fits_and_scrolls(kodi):
     finally:
         kodi.press("Back")
         kodi.wait_for("!Window.IsActive(contextmenu)", 5)
+
+
+@pytest.mark.parametrize("count", [1, 2, 5])
+def test_short_context_menu_panel_fits_its_entries(kodi, count):
+    """The panel is exactly as tall as the buttons plus its padding (count x row_h + 24 of 1080), however
+    few entries the menu has."""
+    for _ in range(3):
+        if not kodi.cond("System.HasActiveModalDialog"):
+            break
+        kodi.action("back")
+        time.sleep(0.4)
+    kodi.rpc("Addons.ExecuteAddon", {"addonid": kodi.HELPER, "params": {"dialog": "contextmenu", "count": str(count)}})
+    assert kodi.wait_for("Window.IsActive(contextmenu)", 8)
+    time.sleep(0.8)
+    try:
+        top, bottom = assert_menu_centred(kodi.screenshot(f"05-contextmenu-{count}"))
+        assert abs((bottom - top) - (84 * count + 24) / 1080) < 0.01, (top, bottom)
+    finally:
+        kodi.press("Back")
+        kodi.wait_for("!Window.IsActive(contextmenu)", 5)

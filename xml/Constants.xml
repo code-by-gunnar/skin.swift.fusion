@@ -21,6 +21,13 @@
 	<constant name="info_button_gap">12</constant>
 	<constant name="info_button_text_y">80</constant>
 	<constant name="row_h">84</constant>
+	<constant name="osd_menu_w">700</constant>
+	<constant name="osd_menu_inner_w">696</constant><!-- osd_menu_w - 2 x 2 hairline -->
+	<constant name="osd_menu_list_w">676</constant><!-- osd_menu_w - 2 x 12 padding -->
+	<constant name="osd_menu_list_h">756</constant><!-- 9 x row_h: the most rows a player settings menu has -->
+	<constant name="osd_menu_left">610</constant><!-- (1920 - osd_menu_w) / 2 -->
+	<constant name="osd_menu_top">106</constant><!-- (1080 - (112 + osd_menu_list_h)) / 2: the 9-row menu centred -->
+	<constant name="slider_h">40</constant><!-- slider_knob / slider_track height: the slider nib is drawn this tall -->
 	<constant name="bar_h">5</constant>
 	<constant name="topbar_h">68</constant>
 	<constant name="grid_columns">7</constant>
@@ -109,10 +116,6 @@
 	<constant name="ctx_list_left">712</constant><!-- ctx_left + 12 -->
 	<constant name="ctx_list_h">840</constant><!-- 10 x row_h -->
 	<constant name="ctx_list_top">120</constant><!-- ctx_panel_top + 12 -->
-	<constant name="ctx_half_h">458</constant><!-- ctx_panel_h / 2 + 26: each panel half's inner rounded end hides under the other half -->
-	<constant name="ctx_lower_top">514</constant><!-- ctx_panel_top + ctx_panel_h / 2 - 26 -->
-	<constant name="ctx_shrink">42</constant><!-- row_h / 2: each half of the panel moves in this far per missing row -->
-	<constant name="ctx_shrink_up">-42</constant><!-- -ctx_shrink -->
 	<constant name="ctx_sizer_h">1920</constant><!-- 1080 + ctx_list_h: see DialogContextMenu image 999 -->
 	<constant name="ctx_arrow_left">942</constant><!-- (1920 - icon_size) / 2 -->
 	<constant name="ctx_arrow_up_top">66</constant><!-- ctx_panel_top - icon_size - 6 -->

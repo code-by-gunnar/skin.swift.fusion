@@ -19,7 +19,9 @@ OUT = ROOT / "media" / "fusion"
 COLORS = ROOT / "colors" / "defaults.xml"
 LUCIDE = Path(__file__).resolve().parent / "lucide"
 SS = 4  # supersampling factor
-TRACK_W, TRACK_H, KNOB = 84, 50, 40  # toggle geometry (toggle_track/knob and toggle_on/off)
+TRACK_W, TRACK_H, KNOB = 84, 50, 40  # toggle geometry (toggle_track, toggle_on/off; KNOB also sizes slider_knob)
+SLIDER_TRACK = 12  # slider_track.png: thickness of the track inside its KNOB-high canvas
+SLIDER_RING = 3  # slider_knob.png: dark ring round the white knob
 ICONS = ["play", "pause", "rotate-ccw", "rotate-cw", "skip-forward", "skip-back", "subtitles", "audio-lines",
          "list", "settings", "bookmark", "film", "circle-check", "ellipsis", "search", "power", "star",
          "chevron-down", "headphones", "puzzle", "image", "tv", "cloud-sun", "folder", "arrow-left",
@@ -161,6 +163,16 @@ def toggle(on: bool) -> Image.Image:
     return canvas
 
 
+def slider_knob() -> Image.Image:
+    """Slider nib: a white knob in a SLIDER_RING ring of surface_raised, so it shows on a dark row and on
+    a focused (white) row alike. Kodi's settings sliders keep the unfocused nib on a focused row."""
+    knob = Image.new("RGBA", (KNOB, KNOB), (0, 0, 0, 0))
+    knob.paste(Image.new("RGBA", knob.size, token("surface_raised") + (255,)), (0, 0), rounded(KNOB, KNOB, KNOB / 2))
+    inner = KNOB - 2 * SLIDER_RING
+    knob.alpha_composite(rounded(inner, inner, inner / 2), (SLIDER_RING, SLIDER_RING))
+    return knob
+
+
 def icon(name: str, size: int = 64, svg: str | None = None) -> Image.Image:
     svg = (svg or (LUCIDE / f"{name}.svg").read_text()).replace("currentColor", "#ffffff")
     data = resvg_py.svg_to_bytes(svg_string=svg, width=size, height=size)
@@ -287,9 +299,15 @@ def build() -> dict[Path, bytes]:
     inset.paste(rounded(80, 80, 40), (20, 20))
     files[OUT / "circle_inset.png"] = inset
     files[OUT / "toggle_track.png"] = rounded(TRACK_W, TRACK_H, TRACK_H / 2)
-    files[OUT / "toggle_knob.png"] = rounded(KNOB, KNOB, KNOB / 2)
     files[OUT / "toggle_on.png"] = toggle(True)
     files[OUT / "toggle_off.png"] = toggle(False)
+    # slider bar: a thin rounded track centred in a KNOB-high canvas. Kodi draws a slider's nib
+    # knob_height x control_height / bar_height tall from the bar's top edge, so a bar exactly as high
+    # as slider_knob makes the nib as tall as the control and centred on the track. Use border="20,0,20,0".
+    slider = Image.new("RGBA", (2 * KNOB, KNOB), (255, 255, 255, 0))
+    slider.paste(rounded(2 * KNOB, SLIDER_TRACK, SLIDER_TRACK / 2), (0, (KNOB - SLIDER_TRACK) // 2))
+    files[OUT / "slider_track.png"] = slider
+    files[OUT / "slider_knob.png"] = slider_knob()
     files[OUT / "clear.png"] = Image.new("RGBA", (128, 128), (0, 0, 0, 0))  # invisible slider bar: same height as circle.png, so a slider sizes its circle nib to the control height
     files[OUT / "bar.png"] = rounded(12, 5, 2.5)  # progress bar, 5px high: use border="2"
     files[OUT / "mask_tile24.png"] = rounded(208, 312, 24)  # poster tile

@@ -40,9 +40,9 @@
 			<control type="slider" id="11">
 				<description>Slider</description>
 				<left>40</left>
-				<top>65</top>
+				<top>59</top><!-- centred on the 28px arrows at 65 -->
 				<width>720</width>
-				<height>28</height>
+				<height>slider_h</height>
 				<onup>11</onup>
 				<ondown>11</ondown>
 				<onleft>11</onleft>

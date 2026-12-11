@@ -28,7 +28,7 @@ def test_rounded_rects_are_nine_slice_masks():
 
 def test_toggle_and_pill_and_circle():
     assert Image.open(FUSION / "toggle_track.png").size == (84, 50)
-    assert Image.open(FUSION / "toggle_knob.png").size == (40, 40)
+    assert Image.open(FUSION / "slider_knob.png").size == (40, 40)
     assert Image.open(FUSION / "circle.png").convert("RGBA").getpixel((0, 0))[3] == 0
     pill = Image.open(FUSION / "pill.png").convert("RGBA")
     assert pill.getpixel((0, 0))[3] == 0 and pill.getpixel((pill.width // 2, pill.height // 2))[3] == 255

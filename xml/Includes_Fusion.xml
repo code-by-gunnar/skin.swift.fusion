@@ -326,6 +326,120 @@
 		</definition>
 	</include>
 
+	<!-- Player settings menu (the OSD's Settings, the music OSD's settings): a header and a static list of DialogRow
+	     rows in one panel that fits the rows showing (PopoverPanel for 1 to 9 rows: 100 header + rows x row_h + 12).
+	     The panel's top stays put and it grows down, clear of the OSD bar. Use inside a group at osd_menu_left/top,
+	     followed by the list itself (its own <content>) with OSDMenuList inside it. -->
+	<include name="OSDMenu">
+		<definition>
+			<control type="group">
+				<visible>$PARAM[visible]</visible>
+				<include content="PopoverPanel">
+					<param name="list_id" value="$PARAM[list_id]" />
+					<param name="rows" value="1" />
+					<param name="width" value="osd_menu_w" />
+					<param name="height" value="196" />
+					<param name="inner_w" value="osd_menu_inner_w" />
+					<param name="inner_h" value="192" />
+				</include>
+				<include content="PopoverPanel">
+					<param name="list_id" value="$PARAM[list_id]" />
+					<param name="rows" value="2" />
+					<param name="width" value="osd_menu_w" />
+					<param name="height" value="280" />
+					<param name="inner_w" value="osd_menu_inner_w" />
+					<param name="inner_h" value="276" />
+				</include>
+				<include content="PopoverPanel">
+					<param name="list_id" value="$PARAM[list_id]" />
+					<param name="rows" value="3" />
+					<param name="width" value="osd_menu_w" />
+					<param name="height" value="364" />
+					<param name="inner_w" value="osd_menu_inner_w" />
+					<param name="inner_h" value="360" />
+				</include>
+				<include content="PopoverPanel">
+					<param name="list_id" value="$PARAM[list_id]" />
+					<param name="rows" value="4" />
+					<param name="width" value="osd_menu_w" />
+					<param name="height" value="448" />
+					<param name="inner_w" value="osd_menu_inner_w" />
+					<param name="inner_h" value="444" />
+				</include>
+				<include content="PopoverPanel">
+					<param name="list_id" value="$PARAM[list_id]" />
+					<param name="rows" value="5" />
+					<param name="width" value="osd_menu_w" />
+					<param name="height" value="532" />
+					<param name="inner_w" value="osd_menu_inner_w" />
+					<param name="inner_h" value="528" />
+				</include>
+				<include content="PopoverPanel">
+					<param name="list_id" value="$PARAM[list_id]" />
+					<param name="rows" value="6" />
+					<param name="width" value="osd_menu_w" />
+					<param name="height" value="616" />
+					<param name="inner_w" value="osd_menu_inner_w" />
+					<param name="inner_h" value="612" />
+				</include>
+				<include content="PopoverPanel">
+					<param name="list_id" value="$PARAM[list_id]" />
+					<param name="rows" value="7" />
+					<param name="width" value="osd_menu_w" />
+					<param name="height" value="700" />
+					<param name="inner_w" value="osd_menu_inner_w" />
+					<param name="inner_h" value="696" />
+				</include>
+				<include content="PopoverPanel">
+					<param name="list_id" value="$PARAM[list_id]" />
+					<param name="rows" value="8" />
+					<param name="width" value="osd_menu_w" />
+					<param name="height" value="784" />
+					<param name="inner_w" value="osd_menu_inner_w" />
+					<param name="inner_h" value="780" />
+				</include>
+				<include content="PopoverPanel">
+					<param name="list_id" value="$PARAM[list_id]" />
+					<param name="rows" value="9" />
+					<param name="width" value="osd_menu_w" />
+					<param name="height" value="868" />
+					<param name="inner_w" value="osd_menu_inner_w" />
+					<param name="inner_h" value="864" />
+				</include>
+				<control type="label">
+					<left>48</left>
+					<top>24</top>
+					<right>48</right>
+					<height>64</height>
+					<font>list_title</font>
+					<aligny>center</aligny>
+					<textcolor>text_primary</textcolor>
+					<label>$PARAM[header]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The list of an OSDMenu: position, wrap-around navigation and DialogRow rows. -->
+	<include name="OSDMenuList">
+		<definition>
+			<left>12</left>
+			<top>100</top>
+			<width>osd_menu_list_w</width>
+			<height>osd_menu_list_h</height>
+			<onup>$PARAM[list_id]</onup>
+			<ondown>$PARAM[list_id]</ondown>
+			<onleft>$PARAM[list_id]</onleft>
+			<onright>$PARAM[list_id]</onright>
+			<scrolltime>200</scrolltime>
+			<visible>$PARAM[visible]</visible>
+			<include content="DialogRow">
+				<param name="width" value="osd_menu_list_w" />
+				<param name="list_id" value="$PARAM[list_id]" />
+			</include>
+		</definition>
+	</include>
+
 	<!-- Select dialog (list 3 plain / list 6 with thumbs, buttons 5/8/7). Game and video layouts stay Estuary's. -->
 	<include name="DialogSelectLayout">
 		<control type="group">
@@ -1757,20 +1871,18 @@
 		</definition>
 	</include>
 
-	<!-- Context menu panel: one slide of $PARAM[end] for every button the menu does not have, from the 2nd to the
-	     10th (Kodi numbers its buttons 1001 up). The panel's two halves sliding towards each other end up exactly
-	     the buttons' height. -->
-	<include name="ContextPanelShrink">
+	<!-- Context menu panel for exactly `rows` buttons (Kodi names them 1001, 1002, ...; `visible`: button
+	     1000+rows exists and the next does not): rows x row_h + 2 x 12 padding, centred down the screen. -->
+	<include name="ContextPanel">
 		<definition>
-			<animation effect="slide" end="$PARAM[end]" time="0" condition="!Control.IsVisible(1002)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[end]" time="0" condition="!Control.IsVisible(1003)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[end]" time="0" condition="!Control.IsVisible(1004)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[end]" time="0" condition="!Control.IsVisible(1005)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[end]" time="0" condition="!Control.IsVisible(1006)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[end]" time="0" condition="!Control.IsVisible(1007)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[end]" time="0" condition="!Control.IsVisible(1008)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[end]" time="0" condition="!Control.IsVisible(1009)">Conditional</animation>
-			<animation effect="slide" end="$PARAM[end]" time="0" condition="!Control.IsVisible(1010)">Conditional</animation>
+			<control type="image">
+				<left>ctx_left</left>
+				<top>$PARAM[top]</top>
+				<width>ctx_w</width>
+				<height>$PARAM[height]</height>
+				<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
+				<visible>$PARAM[visible]</visible>
+			</control>
 		</definition>
 	</include>
 
