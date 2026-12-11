@@ -59,7 +59,7 @@
 						<param name="id" value="5200" />
 						<param name="header_id" value="5201" />
 						<param name="header" value="$LOCALIZE[32002]" />
-						<param name="content" value="plugin://script.embuary.helper/?info=getnextup&amp;reload=$INFO[Window(home).Property(EmbuaryWidgetUpdate)]" />
+						<param name="content" value="plugin://skin.swift.fusion/?info=nextup&amp;reload=$INFO[Window(home).Property(EmbuaryWidgetUpdate)]" />
 						<param name="onup" value="5100" />
 						<param name="ondown" value="5300" />
 						<param name="scrolled_out" value="ControlGroup(5003).HasFocus" />

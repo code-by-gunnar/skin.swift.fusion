@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import pytest
 
 import lint
+from conftest import RESUME_SHOWS
 
 ROOT = Path(__file__).resolve().parent.parent
 MORE = 1120  # Custom_1120_More.xml (1100 is Estuary's add-on launcher)
@@ -65,6 +66,17 @@ def test_home_more_and_power_menu_pass_strict_lint():
     assert lint.run(ROOT, listed, strict_only=True) == []
 
 
+def _episodes(kodi, rail):
+    """(show, season, episode) of a rail's episodes."""
+    out = []
+    for i in range(_rail_count(kodi, rail)):
+        keys = [f"Container({rail}).ListItemAbsolute({i}).{p}" for p in ("DBType", "TVShowTitle", "Season", "Episode")]
+        got = kodi.info(*keys)
+        if got[keys[0]] == "episode":
+            out.append(tuple(got[k] for k in keys[1:]))
+    return out
+
+
 def test_rails_populated(kodi, library):
     mark = kodi.log_mark()
     _home(kodi)
@@ -74,9 +86,13 @@ def test_rails_populated(kodi, library):
              for i in range(n)}
     assert {"movie", "episode"} <= types
     assert kodi.wait_for("Integer.IsGreater(Container(5200).NumItems,0)", RAIL_LOAD), "Next up empty"
-    keys = [f"Container(5200).ListItemAbsolute(0).{p}" for p in ("TVShowTitle", "Season", "Episode")]
-    first = kodi.info(*keys)
-    assert [first[k] for k in keys] == ["Andor", "1", "3"]
+    # the seeded show's next episode is listed (the owner's own watching may put other shows first)
+    next_up = _episodes(kodi, 5200)
+    assert ("Andor", "1", "3") in next_up, next_up
+    # an episode in progress belongs to Continue watching only (the seeded resume points: S1E1 of each)
+    continuing = set(_episodes(kodi, 5100))
+    assert {(show, "1", "1") for show in RESUME_SHOWS} <= continuing, continuing
+    assert not continuing & set(next_up), next_up
     assert kodi.wait_for("Integer.IsGreater(Container(5300).NumItems,0)", RAIL_LOAD)
     assert _rail_shown(kodi, 5100) and _rail_shown(kodi, 5200)
     kodi.builtin("SetFocus(5100)")

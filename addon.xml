@@ -2,10 +2,15 @@
 <addon id="skin.swift.fusion" version="0.1.0" name="Swift Fusion" provider-name="Gunnar">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
+		<import addon="xbmc.python" version="3.0.1"/>
 		<import addon="script.embuary.helper" version="2.0.8"/>
 	</requires>
 	<extension point="xbmc.gui.skin" debugging="false">
 		<res width="1920" height="1080" aspect="16:9" default="true" folder="xml" />
+	</extension>
+	<!-- the skin's own lists (scripts/plugin.py): Home's Next up -->
+	<extension point="xbmc.python.pluginsource" library="scripts/plugin.py">
+		<provides>video</provides>
 	</extension>
 	<extension point="xbmc.addon.metadata">
 		<platform>all</platform>
