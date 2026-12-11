@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.swift.fusion" version="0.1.0" name="Swift Fusion" provider-name="Gunnar">
+<addon id="skin.swift.fusion" version="1.0.0" name="Swift Fusion" provider-name="Gunnar">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 		<import addon="xbmc.python" version="3.0.1"/>
@@ -15,14 +15,14 @@
 	<extension point="xbmc.addon.metadata">
 		<platform>all</platform>
 		<license>CC BY-SA 4.0, GNU GENERAL PUBLIC LICENSE Version 2.0</license>
-		<forum>http://forum.kodi.tv/</forum>
-		<source>https://github.com/xbmc/xbmc/tree/21.3-Omega/addons/skin.estuary</source>
-		<summary lang="en_GB">Swift Fusion: a media-first skin for Kodi.</summary>
-		<description lang="en_GB">Swift Fusion is a fork of Estuary (by phil65 and Ichabod Fletchman), restyled with a dark, poster-led design.</description>
-		<disclaimer lang="en_GB">Based on Estuary, Kodi's default skin.</disclaimer>
+		<source>https://github.com/code-by-gunnar/skin.swift.fusion</source>
+		<summary lang="en_GB">A calm, poster-led skin for movie and TV libraries, made for the TV remote.</summary>
+		<description lang="en_GB">Swift Fusion is a dark, media-first skin for Kodi 21 (Omega), built for watching a local movie and TV library from the couch.[CR][CR]Home is a set of rows: Continue watching, Next up (never repeating what is in progress), recently added and unwatched. The library offers posters, landscape stills, episode lists and the Media info views with the focused title's art and details beside the list. Every movie, show, season and episode carries its watched state: a check, a half-filled circle while in progress, a crossed-out eye when unwatched.[CR][CR]The info page shows the title's logo over its backdrop, age rating, resolution and codecs by name, and the IMDb, Rotten Tomatoes and TMDB ratings with their marks, then the cast and more like this. Search answers as you type. Favourites are sorted into movies, shows, episodes and the rest; More and Settings, Programs and Add-ons follow the same card style, and dialogs, keyboard and number pad were reworked to fit it.[CR][CR]Standard Kodi behaviour is kept throughout: every Kodi function stays where a remote can reach it.</description>
+		<disclaimer lang="en_GB">A fork of Estuary, Kodi's default skin. Needs script.embuary.helper (installed with the skin from the Kodi repository).</disclaimer>
+		<news>1.0.0: first release, a fork of Estuary.</news>
 		<assets>
 			<icon>resources/icon.png</icon>
-			<fanart>resources/fanart.jpg</fanart>
+			<fanart>resources/screenshot-01.jpg</fanart>
 			<screenshot>resources/screenshot-01.jpg</screenshot>
 			<screenshot>resources/screenshot-02.jpg</screenshot>
 			<screenshot>resources/screenshot-03.jpg</screenshot>

@@ -1,5 +1,5 @@
-[B]0.1.0[/B]
-• First Swift Fusion build: a fork of Estuary restyled in a dark, poster-led design (Home rails, library views
+[B]1.0.0[/B]
+• First Swift Fusion release: a fork of Estuary restyled in a dark, poster-led design (Home rails, library views
   incl. Media info 1-3, info page with ratings by source, watched icons, Favourites by kind, Fusion-style
   More, Settings, Programs and Add-ons screens)
 
