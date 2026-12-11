@@ -27,6 +27,52 @@ ICONS = ["play", "pause", "rotate-ccw", "rotate-cw", "skip-forward", "skip-back"
          "glasses",
          # watched state: watched, unwatched (partly watched is `partial`, drawn in build())
          "check", "eye-off"]
+# Kodi's default icons (media/Default<Name>.png: folders, "..", genres, sources, add-on types...), loaded by
+# file name wherever an item has no art: one Lucide glyph each, in place of Estuary's filled ones.
+DEFAULTS = {
+    "Actor": "user-round", "ActorSolid": "user-round", "AddSource": "folder-plus", "Addon": "puzzle",
+    "AddonAlbumInfo": "disc-album", "AddonArtistInfo": "mic-vocal", "AddonAudioDSP": "audio-waveform",
+    "AddonAudioDecoder": "file-audio", "AddonAudioEncoder": "audio-lines", "AddonContextItem": "menu",
+    "AddonFont": "type", "AddonGame": "gamepad-2", "AddonHelper": "wrench", "AddonImageDecoder": "file-image",
+    "AddonImages": "images", "AddonInfoLibrary": "library", "AddonInfoProvider": "database",
+    "AddonInputstream": "cable", "AddonLanguage": "languages", "AddonLibrary": "library-big",
+    "AddonLookAndFeel": "palette", "AddonLyrics": "text-quote", "AddonMovieInfo": "clapperboard",
+    "AddonMusic": "music", "AddonMusicVideoInfo": "monitor-play", "AddonNone": "circle-slash",
+    "AddonPVRClient": "radio-tower", "AddonPeripheral": "joystick", "AddonPicture": "image",
+    "AddonProgram": "app-window", "AddonRepository": "package", "AddonScreensaver": "monitor",
+    "AddonService": "cog", "AddonSkin": "paintbrush", "AddonSubtitles": "subtitles", "AddonTvInfo": "tv",
+    "AddonUISounds": "volume-2", "AddonVfs": "hard-drive", "AddonVideo": "film",
+    "AddonVisualization": "audio-waveform", "AddonWeather": "cloud-sun", "AddonWebSkin": "globe",
+    "AddonsInstalled": "package-check", "AddonsRecentlyUpdated": "history", "AddonsRepo": "package",
+    "AddonsSearch": "search", "AddonsUpdates": "refresh-cw", "AddonsZip": "file-archive",
+    "AlbumCover": "disc-3", "Artist": "mic-vocal", "Audio": "music", "AudioDSP": "audio-waveform",
+    "BackBanner": "arrow-left", "Bluray": "disc", "CDDA": "disc-2", "Country": "earth", "DVDEmpty": "disc",
+    "DVDFull": "disc-3", "DVDRom": "disc", "Director": "megaphone", "ExtensionInfo": "info",
+    "Favourites": "heart", "File": "file", "Folder": "folder", "FolderBack": "arrow-left",
+    "FolderBackPoster": "arrow-left", "FolderBackSquare": "arrow-left", "FolderSquare": "folder",
+    "Genre": "drama", "HardDisk": "hard-drive", "IconError": "circle-x", "IconInfo": "info",
+    "IconWarning": "triangle-alert", "InProgressShows": "circle-play", "MimetypeInfo": "file-text",
+    "MovieTitle": "clapperboard", "Movies": "film", "MusicAlbums": "disc-3", "MusicArtists": "mic-vocal",
+    "MusicCompilations": "library", "MusicGenres": "guitar", "MusicPlaylists": "list-music",
+    "MusicRecentlyAdded": "list-plus", "MusicRecentlyPlayed": "history", "MusicRoles": "users",
+    "MusicSearch": "search", "MusicSongs": "music", "MusicSources": "folder-open", "MusicTop100": "trophy",
+    "MusicTop100Albums": "trophy", "MusicTop100Songs": "trophy", "MusicVideoTitle": "monitor-play",
+    "MusicVideos": "monitor-play", "MusicYears": "calendar-days", "Network": "network", "NoPreview": "image",
+    "PVRChannels": "tv", "PVRGuide": "calendar-range", "PVRRecordings": "circle-dot", "PVRSearch": "search",
+    "PVRTimerRules": "list-checks", "PVRTimers": "alarm-clock", "PartyMode": "party-popper",
+    "Picture": "image", "Playlist": "list-video", "Program": "app-window", "RecentlyAddedEpisodes": "tv",
+    "RecentlyAddedMovies": "film", "RecentlyAddedMusicVideos": "monitor-play", "RemovableDisk": "usb",
+    "Script": "file-code", "Sets": "layers", "Studios": "building-2", "TVShowTitle": "tv", "TVShows": "tv",
+    "Tags": "tags", "User": "circle-user", "VCD": "disc", "Video": "film", "VideoCover": "film",
+    "VideoDeleted": "trash-2", "VideoPlaylists": "list-video", "VideoVersions": "copy", "Year": "calendar-days",
+}
+# Placeholder cards (an item without art in a poster, square or banner slot): the glyph on surface_control
+DEFAULT_CARDS = {"ActorSolid": (256, 392), "FolderBackPoster": (256, 392), "Video": (256, 392),
+                 "VideoCover": (256, 392), "Audio": (256, 256), "FolderSquare": (256, 256),
+                 "FolderBackSquare": (256, 256), "BackBanner": (758, 140), "NoPreview": (385, 220)}
+DEFAULT_SMALL = {"IconError": 110, "IconInfo": 110, "IconWarning": 110, "AudioDSP": 128}  # others 256
+
+
 # Kodi weather code (FanartCode 0-47, "na") -> Lucide glyph: the skin's built-in weather icon pack
 WEATHER = {
     "0": "tornado", "1": "cloud-rain-wind", "2": "cloud-rain-wind", "3": "cloud-lightning", "4": "cloud-lightning",
@@ -115,6 +161,26 @@ def icon(name: str, size: int = 64, svg: str | None = None) -> Image.Image:
     return Image.open(io.BytesIO(bytes(data))).convert("RGBA")
 
 
+def default_icon(name: str) -> Image.Image:
+    glyph = DEFAULTS[name]
+    if name in DEFAULT_CARDS:
+        w, h = DEFAULT_CARDS[name]
+        card = Image.new("RGBA", (w, h), token("surface_control") + (255,))
+        g = round(min(w, h) * 0.42)
+        mark = icon(glyph, g)
+        mark = Image.merge("RGBA", (*[Image.new("L", mark.size, v) for v in token("text_tertiary")], mark.getchannel("A")))
+        card.alpha_composite(mark, ((w - g) // 2, (h - g) // 2))
+        return card
+    size = DEFAULT_SMALL.get(name, 256)
+    g = round(size * 13 / 16)  # Lucide's own 2/24 margin keeps the drawn glyph near Estuary's size
+    canvas = Image.new("RGBA", (size, size), (255, 255, 255, 0))
+    mark = icon(glyph, g)
+    if name == "IconError":  # Kodi's error notification icon is the one coloured default
+        mark = Image.merge("RGBA", (*[Image.new("L", mark.size, v) for v in token("state_error")], mark.getchannel("A")))
+    canvas.alpha_composite(mark, ((size - g) // 2, (size - g) // 2))
+    return canvas
+
+
 def wordmark(scale: int = 2) -> tuple[Image.Image, Image.Image]:
     """Top-bar wordmark "fusion" as two same-size white masks, stacked in XML: the word with a dotless i
     (tinted text_primary) and the i's dot alone (tinted accent). Drawn at `scale` x the top bar: 44 px Inter
@@ -199,6 +265,8 @@ def build() -> dict[Path, bytes]:
     # partly watched: Lucide's contrast glyph (a circle and a half disc) with the half disc filled, a pie
     contrast = (LUCIDE / "contrast.svg").read_text()
     files[OUT / "icons" / "partial.png"] = icon("contrast", svg=contrast.replace('<path d=', '<path fill="currentColor" d=', 1))
+    for name in DEFAULTS:
+        files[ROOT / "media" / f"Default{name}.png"] = default_icon(name)
     for code, name in WEATHER.items():
         files[OUT / "weather" / f"{code}.png"] = icon(name, 128)
     return {p: png(im) for p, im in files.items()}

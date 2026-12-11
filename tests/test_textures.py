@@ -6,7 +6,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from make_textures import ICONS  # noqa: E402
+from make_textures import DEFAULT_CARDS, DEFAULT_SMALL, DEFAULTS, ICONS  # noqa: E402
 FUSION = ROOT / "media" / "fusion"
 
 
@@ -83,3 +83,15 @@ def test_addon_icon():
     # Kodi's skin picker icon: the wordmark on an opaque square
     im = Image.open(ROOT / "resources" / "icon.png").convert("RGBA")
     assert im.size == (512, 512) and im.getpixel((0, 0))[3] == 255
+
+
+def test_default_icons_all_lucide():
+    # every Kodi default icon the skin ships is generated (no Estuary glyph left behind), same size as before
+    shipped = {p.stem[len("Default"):] for p in (FUSION.parent).glob("Default*.png")}
+    assert shipped == set(DEFAULTS)
+    for name in DEFAULTS:
+        im = Image.open(FUSION.parent / f"Default{name}.png")
+        size = DEFAULT_CARDS.get(name) or (DEFAULT_SMALL.get(name, 256),) * 2
+        assert im.size == size, name
+    # ".." matches the back arrow the tiles and rows draw
+    assert DEFAULTS["FolderBack"] == "arrow-left"
