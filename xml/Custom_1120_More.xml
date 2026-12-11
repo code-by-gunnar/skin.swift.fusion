@@ -27,88 +27,9 @@
 				<orientation>vertical</orientation>
 				<onup>9000</onup>
 				<scrolltime tween="cubic" easing="out">200</scrolltime>
-				<itemlayout width="400" height="260">
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
-						<width>360</width>
-						<height>220</height>
-						<texture border="24" colordiffuse="surface_control">fusion/rr24.png</texture>
-					</control>
-					<control type="image">
-						<left>36</left>
-						<top>36</top>
-						<width>64</width>
-						<height>64</height>
-						<texture colordiffuse="text_primary">$INFO[ListItem.Icon]</texture>
-					</control>
-					<control type="label">
-						<left>36</left>
-						<top>140</top>
-						<width>288</width>
-						<height>44</height>
-						<font>list_title</font>
-						<aligny>center</aligny>
-						<textcolor>text_primary</textcolor>
-						<label>$INFO[ListItem.Label]</label>
-					</control>
-				</itemlayout>
-				<focusedlayout width="400" height="260">
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
-						<width>360</width>
-						<height>220</height>
-						<texture border="24" colordiffuse="surface_control">fusion/rr24.png</texture>
-						<visible>!Control.HasFocus(6000)</visible>
-					</control>
-					<control type="image">
-						<left>0</left>
-						<top>0</top>
-						<width>360</width>
-						<height>220</height>
-						<texture border="24" colordiffuse="focus_fill">fusion/rr24.png</texture>
-						<visible>Control.HasFocus(6000)</visible>
-					</control>
-					<control type="image">
-						<left>36</left>
-						<top>36</top>
-						<width>64</width>
-						<height>64</height>
-						<texture colordiffuse="text_primary">$INFO[ListItem.Icon]</texture>
-						<visible>!Control.HasFocus(6000)</visible>
-					</control>
-					<control type="image">
-						<left>36</left>
-						<top>36</top>
-						<width>64</width>
-						<height>64</height>
-						<texture colordiffuse="text_on_focus">$INFO[ListItem.Icon]</texture>
-						<visible>Control.HasFocus(6000)</visible>
-					</control>
-					<control type="label">
-						<left>36</left>
-						<top>140</top>
-						<width>288</width>
-						<height>44</height>
-						<font>list_title</font>
-						<aligny>center</aligny>
-						<textcolor>text_primary</textcolor>
-						<label>$INFO[ListItem.Label]</label>
-						<visible>!Control.HasFocus(6000)</visible>
-					</control>
-					<control type="label">
-						<left>36</left>
-						<top>140</top>
-						<width>288</width>
-						<height>44</height>
-						<font>list_title</font>
-						<aligny>center</aligny>
-						<textcolor>text_on_focus</textcolor>
-						<label>$INFO[ListItem.Label]</label>
-						<visible>Control.HasFocus(6000)</visible>
-					</control>
-				</focusedlayout>
+				<include content="FusionMenuCardLayouts">
+					<param name="id" value="6000" />
+				</include>
 				<content>
 					<item>
 						<label>$LOCALIZE[2]</label>

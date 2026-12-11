@@ -26,3 +26,4 @@ DialogVideoInfo.xml
 VideoOSD.xml
 DialogSeekBar.xml
 Custom_1121_Search.xml
+Settings.xml

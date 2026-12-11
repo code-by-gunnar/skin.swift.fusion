@@ -1051,6 +1051,101 @@
 		</control>
 	</include>
 
+	<!-- Menu cards (More, Settings): a surface_control card with the item's icon top-left and its label
+	     below; the focused card of the focused panel turns white. Defaults are More's 360 x 220 cards
+	     with 64 px icons; Settings passes shorter cards and its 256 px tile icons (glyph in the middle half). -->
+	<include name="FusionMenuCardLayouts">
+		<param name="item_h">menu_item_h</param>
+		<param name="card_h">menu_card_h</param>
+		<param name="label_top">menu_label_top</param>
+		<param name="icon_inset">36</param>
+		<param name="icon_size">64</param>
+		<definition>
+			<itemlayout width="menu_item_w" height="$PARAM[item_h]">
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>menu_card_w</width>
+					<height>$PARAM[card_h]</height>
+					<texture border="24" colordiffuse="surface_control">fusion/rr24.png</texture>
+				</control>
+				<control type="image">
+					<left>$PARAM[icon_inset]</left>
+					<top>$PARAM[icon_inset]</top>
+					<width>$PARAM[icon_size]</width>
+					<height>$PARAM[icon_size]</height>
+					<texture colordiffuse="text_primary">$INFO[ListItem.Icon]</texture>
+				</control>
+				<control type="label">
+					<left>36</left>
+					<top>$PARAM[label_top]</top>
+					<width>288</width>
+					<height>44</height>
+					<font>list_title</font>
+					<aligny>center</aligny>
+					<textcolor>text_primary</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+			</itemlayout>
+			<focusedlayout width="menu_item_w" height="$PARAM[item_h]">
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>menu_card_w</width>
+					<height>$PARAM[card_h]</height>
+					<texture border="24" colordiffuse="surface_control">fusion/rr24.png</texture>
+					<visible>!Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>menu_card_w</width>
+					<height>$PARAM[card_h]</height>
+					<texture border="24" colordiffuse="focus_fill">fusion/rr24.png</texture>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="image">
+					<left>$PARAM[icon_inset]</left>
+					<top>$PARAM[icon_inset]</top>
+					<width>$PARAM[icon_size]</width>
+					<height>$PARAM[icon_size]</height>
+					<texture colordiffuse="text_primary">$INFO[ListItem.Icon]</texture>
+					<visible>!Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="image">
+					<left>$PARAM[icon_inset]</left>
+					<top>$PARAM[icon_inset]</top>
+					<width>$PARAM[icon_size]</width>
+					<height>$PARAM[icon_size]</height>
+					<texture colordiffuse="text_on_focus">$INFO[ListItem.Icon]</texture>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="label">
+					<left>36</left>
+					<top>$PARAM[label_top]</top>
+					<width>288</width>
+					<height>44</height>
+					<font>list_title</font>
+					<aligny>center</aligny>
+					<textcolor>text_primary</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>!Control.HasFocus($PARAM[id])</visible>
+				</control>
+				<control type="label">
+					<left>36</left>
+					<top>$PARAM[label_top]</top>
+					<width>288</width>
+					<height>44</height>
+					<font>list_title</font>
+					<aligny>center</aligny>
+					<textcolor>text_on_focus</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>Control.HasFocus($PARAM[id])</visible>
+				</control>
+			</focusedlayout>
+		</definition>
+	</include>
+
 	<!-- Pill button on the library header line (Kodi's view / sort buttons). -->
 	<include name="HeaderChip">
 		<definition>

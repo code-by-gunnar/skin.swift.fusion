@@ -332,3 +332,29 @@ def test_library_tabs_switch_inside_videos(kodi):
         assert kodi.wait_for(f"String.StartsWith(Container.FolderPath,{path})", 8), f"tab {tab} from Home"
         kodi.press("Back")
         assert kodi.wait_for("Window.IsActive(home)", 8)
+
+
+def test_settings_window_fusion_cards(kodi):
+    """Settings is styled like More: Fusion top bar, two card panels (System 6000, Settings 6001) sharing
+    FusionMenuCardLayouts; Down keeps the column, Up from the top row reaches the top bar."""
+    text = (ROOT / "xml" / "Settings.xml").read_text()
+    assert text.count('<include content="FusionMenuCardLayouts">') == 2
+    assert '<include content="FusionTopBar">' in text
+    more = (ROOT / "xml" / "Custom_1120_More.xml").read_text()
+    assert '<include content="FusionMenuCardLayouts">' in more
+    _home(kodi)
+    kodi.rpc("GUI.ActivateWindow", {"window": "settings"})
+    assert kodi.wait_for("Window.IsActive(settings) + Control.HasFocus(6000)", 5)
+    # keys, not SetFocus: the helper runs builtins async, and the panel keeps its position between visits
+    time.sleep(0.5)  # Kodi drops key presses during the window's open animation
+    # step from wherever the panel was left (it keeps its position; Left at the edge wraps, as Kodi's panels do)
+    position = int(kodi.info("Container(6000).Position")["Container(6000).Position"])
+    kodi.press(*(["Right"] * (2 - position) if position < 2 else ["Left"] * (position - 2)))
+    assert kodi.wait_for("Integer.IsEqual(Container(6000).Position,2)", 3)
+    kodi.press("Down")
+    assert kodi.wait_for("Control.HasFocus(6001) + Integer.IsEqual(Container(6001).Position,2)", 3), kodi.focused()
+    kodi.press("Up")
+    assert kodi.wait_for("Control.HasFocus(6000)", 3)
+    kodi.press("Up")
+    assert kodi.wait_for("ControlGroup(9000).HasFocus()", 3), kodi.focused()
+    kodi.screenshot("p4-settings")

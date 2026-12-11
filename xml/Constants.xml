@@ -98,6 +98,20 @@
 	<constant name="status_chip">44</constant>
 	<constant name="status_text_left">40</constant>
 	<constant name="badge_inset">12</constant><!-- the chip's distance from a tile's top and right edges -->
+	<!-- Menu cards (More, Settings: FusionMenuCardLayouts); Settings fits a row of four and two of up to
+	     four under two headings, so its cards are shorter -->
+	<constant name="menu_item_w">400</constant><!-- card + 40 gap -->
+	<constant name="menu_card_w">360</constant>
+	<constant name="menu_item_h">260</constant>
+	<constant name="menu_card_h">220</constant>
+	<constant name="menu_label_top">140</constant>
+	<constant name="settings_item_h">210</constant>
+	<constant name="settings_card_h">180</constant>
+	<constant name="settings_label_top">112</constant>
+	<constant name="settings_system_top">248</constant><!-- rails_top + rail_header_h + rail_header_gap -->
+	<constant name="settings_header_top">476</constant><!-- settings_system_top + settings_card_h + 48 -->
+	<constant name="settings_panel_top">556</constant><!-- settings_header_top + rail_header_h + rail_header_gap -->
+	<constant name="settings_panel_h">420</constant><!-- two rows of settings_item_h -->
 	<!-- Keyboard (DialogKeyboard): OK, Cancel, layout, IP address, symbols beside the keys -->
 	<constant name="kb_button_w">300</constant>
 	<constant name="kb_button_h">72</constant>
