@@ -473,3 +473,18 @@ def test_home_episode_has_episodes_rail(kodi, library):
     assert kodi.wait_for(f"Integer.IsGreater(Container({RAIL}).NumItems,0)", RAIL_LOAD), \
         kodi.info("ListItem.TvShowDBID", f"Window({INFO}).Property(ShowPath)")
     assert kodi.cond(f"Control.IsVisible({RAIL + 1})")
+
+
+def test_ratings_with_their_sources(kodi):
+    """The info page names each rating's source: IMDb, Rotten Tomatoes critics as a percentage (Kodi keeps
+    6.7 for 67 %), TMDB. Picks a movie that has all three."""
+    movies = kodi.rpc("VideoLibrary.GetMovies", {"properties": ["ratings"], "sort": {"method": "title"}})["movies"]
+    movie = next((m for m in movies if {"imdb", "themoviedb", "tomatometerallcritics"} <= set(m["ratings"])), None)
+    if movie is None:
+        pytest.skip("no movie with IMDb, TMDB and Rotten Tomatoes ratings")
+    _movie_info(kodi, movie["movieid"])
+    expected = str(round(movie["ratings"]["tomatometerallcritics"]["rating"] * 10))
+    assert kodi.wait_for(f"String.IsEqual(Window(12003).Property(Tomatometer),{expected})", 5)
+    assert kodi.info("ListItem.Rating(imdb)")["ListItem.Rating(imdb)"]
+    assert kodi.info("ListItem.Rating(themoviedb)")["ListItem.Rating(themoviedb)"]
+    assert "<include>FusionRatings</include>" in (ROOT / "xml" / "DialogVideoInfo.xml").read_text()

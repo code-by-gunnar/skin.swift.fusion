@@ -103,3 +103,15 @@ def test_settings_tile_icons_all_lucide():
     named = set(re.findall(r"icons/settings/(\w+)\.png", (ROOT / "xml" / "Settings.xml").read_text()))
     shipped = {p.stem for p in (ROOT / "media" / "icons" / "settings").glob("*.png")}
     assert named <= set(SETTINGS_ICONS) == shipped
+
+
+def test_rating_marks():
+    # 128 px high one-colour masks (tinted grey in XML): IMDb and TMDB badges with the name cut out,
+    # tomato (fresh) and splat (rotten)
+    for name in ("imdb", "tmdb", "rt_fresh", "rt_rotten"):
+        im = Image.open(FUSION / "ratings" / f"{name}.png").convert("RGBA")
+        assert im.height == 128, name
+        assert im.getpixel((0, 0))[3] == 0  # rounded / round: transparent corner
+        assert {px[:3] for px in im.getdata() if px[3]} == {(255, 255, 255)}, name  # white: a mask
+    badge = Image.open(FUSION / "ratings" / "imdb.png").convert("RGBA")
+    assert badge.getpixel((12, 64))[3] == 255 and badge.getpixel((badge.width // 2, 64))[3] < 255  # letters cut out

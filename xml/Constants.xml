@@ -112,6 +112,13 @@
 	<constant name="settings_header_top">476</constant><!-- settings_system_top + settings_card_h + 48 -->
 	<constant name="settings_panel_top">556</constant><!-- settings_header_top + rail_header_h + rail_header_gap -->
 	<constant name="settings_panel_h">420</constant><!-- two rows of settings_item_h -->
+	<!-- Rating marks (FusionRatings, rows): media/fusion/ratings are 128 px high; widths for 30 px high -->
+	<constant name="rating_imdb_w">60</constant><!-- 254 x 30 / 128 -->
+	<constant name="rating_tmdb_w">67</constant><!-- 287 x 30 / 128 -->
+	<constant name="rating_tomato_w">34</constant>
+	<constant name="rating_pair_gap">1</constant><!-- a spacer item: the grouplist gap on both sides puts ~25 px after a score, 12 after a mark -->
+	<constant name="row_imdb_w">40</constant><!-- the IMDb mark in a library row, 20 px high -->
+	<constant name="row_imdb_h">20</constant>
 	<!-- Keyboard (DialogKeyboard): OK, Cancel, layout, IP address, symbols beside the keys -->
 	<constant name="kb_button_w">300</constant>
 	<constant name="kb_button_h">72</constant>
@@ -131,10 +138,11 @@
 	<constant name="mi_lead_left">64</constant><!-- mi_row_pad + status_text_left: after the watched icon -->
 	<constant name="mi_lead_w">90</constant><!-- year column (movies, shows) -->
 	<constant name="mi_title_left">164</constant><!-- mi_lead_left + mi_lead_w + 10 -->
-	<constant name="mi_title_right">280</constant><!-- clears amount and rating -->
-	<constant name="mi_amount_right">112</constant>
+	<constant name="mi_title_right">290</constant><!-- clears the amount (mi_amount_right + mi_amount_w) -->
+	<constant name="mi_amount_right">130</constant><!-- clear of the rating and its IMDb mark (114) -->
 	<constant name="mi_amount_w">150</constant>
 	<constant name="mi_rating_w">72</constant>
+	<constant name="mi_imdb_right">74</constant><!-- mi_row_pad + the score (~44) + 6 -->
 	<constant name="mi_panel_left">1020</constant>
 	<constant name="mi_panel_w">820</constant>
 	<constant name="mi_art_h">461</constant><!-- 820 x 9 / 16 -->
@@ -143,7 +151,7 @@
 	<constant name="mi_plot_top">817</constant>
 	<constant name="mi_plot_h">144</constant><!-- 4 lines of body -->
 	<constant name="mi_meta_top">975</constant>
-	<constant name="mi_narrow_title_right">112</constant><!-- title-only rows: clears the rating -->
+	<constant name="mi_narrow_title_right">128</constant><!-- title-only rows: clears the rating and its IMDb mark -->
 	<!-- Poster list (59): list x edge_page-1300, poster x 1340-1840 (2:3) -->
 	<constant name="pl_list_w">1220</constant>
 	<constant name="pl_poster_left">1340</constant>

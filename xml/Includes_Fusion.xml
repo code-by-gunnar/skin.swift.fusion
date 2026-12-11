@@ -798,11 +798,127 @@
 
 	<!-- ============ Library views 53-57: details of an item (rows, details panel) ============ -->
 
-	<!-- "2012 · 93 min · Science Fiction · ★ 7.4"; episodes "42 min · 2022-09-21"; sets "4 movies · 2007 – 2014" -->
+	<!-- Info dialog ratings, each after a grey mark of where it comes from: IMDb, Rotten Tomatoes critics
+	     (tomato from 60 %, else splat; the % from scripts/info.py), TMDB. An item with none of these (a show's single
+	     rating has no source) keeps the star. Marks: media/fusion/ratings, from tools/make_textures.py. -->
+	<include name="FusionRatings">
+		<control type="image">
+			<width>rating_imdb_w</width>
+			<height>chip_h</height>
+			<aspectratio aligny="center">keep</aspectratio>
+			<texture colordiffuse="text_secondary">fusion/ratings/imdb.png</texture>
+			<visible>!String.IsEmpty(ListItem.Rating(imdb))</visible>
+		</control>
+		<control type="label">
+			<width>auto</width>
+			<height>chip_h</height>
+			<font>body</font>
+			<aligny>center</aligny>
+			<textcolor>text_primary</textcolor>
+			<label>$INFO[ListItem.Rating(imdb)]</label>
+			<visible>!String.IsEmpty(ListItem.Rating(imdb))</visible>
+		</control>
+		<control type="image">
+			<width>rating_pair_gap</width>
+			<height>chip_h</height>
+			<texture>fusion/clear.png</texture>
+			<visible>!String.IsEmpty(ListItem.Rating(imdb))</visible>
+		</control>
+		<control type="image">
+			<width>rating_tomato_w</width>
+			<height>chip_h</height>
+			<aspectratio aligny="center">keep</aspectratio>
+			<texture colordiffuse="text_secondary">fusion/ratings/rt_fresh.png</texture>
+			<visible>Integer.IsGreaterOrEqual(Window(12003).Property(Tomatometer),60)</visible>
+		</control>
+		<control type="label">
+			<width>auto</width>
+			<height>chip_h</height>
+			<font>body</font>
+			<aligny>center</aligny>
+			<textcolor>text_primary</textcolor>
+			<label>$INFO[Window(12003).Property(Tomatometer),,%]</label>
+			<visible>Integer.IsGreaterOrEqual(Window(12003).Property(Tomatometer),60)</visible>
+		</control>
+		<control type="image">
+			<width>rating_pair_gap</width>
+			<height>chip_h</height>
+			<texture>fusion/clear.png</texture>
+			<visible>Integer.IsGreaterOrEqual(Window(12003).Property(Tomatometer),60)</visible>
+		</control>
+		<control type="image">
+			<width>rating_tomato_w</width>
+			<height>chip_h</height>
+			<aspectratio aligny="center">keep</aspectratio>
+			<texture colordiffuse="text_secondary">fusion/ratings/rt_rotten.png</texture>
+			<visible>!String.IsEmpty(Window(12003).Property(Tomatometer)) + Integer.IsLess(Window(12003).Property(Tomatometer),60)</visible>
+		</control>
+		<control type="label">
+			<width>auto</width>
+			<height>chip_h</height>
+			<font>body</font>
+			<aligny>center</aligny>
+			<textcolor>text_primary</textcolor>
+			<label>$INFO[Window(12003).Property(Tomatometer),,%]</label>
+			<visible>!String.IsEmpty(Window(12003).Property(Tomatometer)) + Integer.IsLess(Window(12003).Property(Tomatometer),60)</visible>
+		</control>
+		<control type="image">
+			<width>rating_pair_gap</width>
+			<height>chip_h</height>
+			<texture>fusion/clear.png</texture>
+			<visible>!String.IsEmpty(Window(12003).Property(Tomatometer)) + Integer.IsLess(Window(12003).Property(Tomatometer),60)</visible>
+		</control>
+		<control type="image">
+			<width>rating_tmdb_w</width>
+			<height>chip_h</height>
+			<aspectratio aligny="center">keep</aspectratio>
+			<texture colordiffuse="text_secondary">fusion/ratings/tmdb.png</texture>
+			<visible>!String.IsEmpty(ListItem.Rating(themoviedb))</visible>
+		</control>
+		<control type="label">
+			<width>auto</width>
+			<height>chip_h</height>
+			<font>body</font>
+			<aligny>center</aligny>
+			<textcolor>text_primary</textcolor>
+			<label>$INFO[ListItem.Rating(themoviedb)]</label>
+			<visible>!String.IsEmpty(ListItem.Rating(themoviedb))</visible>
+		</control>
+		<control type="image">
+			<width>rating_pair_gap</width>
+			<height>chip_h</height>
+			<texture>fusion/clear.png</texture>
+			<visible>!String.IsEmpty(ListItem.Rating(themoviedb))</visible>
+		</control>
+		<control type="image">
+			<width>48</width>
+			<height>chip_h</height>
+			<aspectratio aligny="center">keep</aspectratio>
+			<texture colordiffuse="text_primary">fusion/icons/star.png</texture>
+			<visible>$EXP[fusion_rating_unsourced]</visible>
+		</control>
+		<control type="label">
+			<width>auto</width>
+			<height>chip_h</height>
+			<font>body</font>
+			<aligny>center</aligny>
+			<textcolor>text_primary</textcolor>
+			<label>$INFO[ListItem.Rating]</label>
+			<visible>$EXP[fusion_rating_unsourced]</visible>
+		</control>
+	</include>
+	<expression name="fusion_rating_unsourced">!String.IsEmpty(ListItem.Rating) + String.IsEmpty(ListItem.Rating(imdb)) + String.IsEmpty(ListItem.Rating(themoviedb))</expression>
+	<!-- " · IMDb 7.4" after a movie's details line; other items keep " · ★ 7.4" (no known source) -->
+	<variable name="FusionRatingText">
+		<value condition="!String.IsEmpty(ListItem.Rating(imdb))">$INFO[ListItem.Rating(imdb), · IMDb ]</value>
+		<value>$INFO[ListItem.Rating, · ★ ]</value>
+	</variable>
+
+	<!-- "2012 · 93 min · Science Fiction · IMDb 7.4"; episodes "42 min · 2022-09-21"; sets "4 movies · 2007 – 2014" -->
 	<variable name="FusionViewMeta">
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Duration(mins),, $LOCALIZE[32012]]$INFO[ListItem.Premiered, · ]$INFO[ListItem.Rating, · ★ ]$INFO[ListItem.MPAA, · ]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Duration(mins),, $LOCALIZE[32012]]$INFO[ListItem.Premiered, · ]$VAR[FusionRatingText]$INFO[ListItem.MPAA, · ]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[Container(5710).NumItems,, $LOCALIZE[32053]]$VAR[FusionSetYears]</value>
-		<value>$VAR[FusionInfoMeta]$INFO[ListItem.Rating, · ★ ]</value>
+		<value>$VAR[FusionInfoMeta]$VAR[FusionRatingText]</value>
 	</variable>
 	<!-- A set's first movie (its strip is sorted by year) to the set's year, which Kodi gives as its latest -->
 	<variable name="FusionSetYears">

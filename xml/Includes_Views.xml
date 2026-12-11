@@ -130,6 +130,28 @@
 				<label>$VAR[FusionViewRowAmount]</label>
 				<visible>$PARAM[amount]</visible>
 			</control>
+			<!-- rating: the IMDb mark and score where the item has an IMDb rating, else the star -->
+			<control type="image">
+				<right>mi_imdb_right</right>
+				<centertop>50%</centertop>
+				<width>row_imdb_w</width>
+				<height>row_imdb_h</height>
+				<aspectratio>keep</aspectratio>
+				<texture colordiffuse="$PARAM[secondary]">fusion/ratings/imdb.png</texture>
+				<visible>!String.IsEmpty(ListItem.Rating(imdb))</visible>
+			</control>
+			<control type="label">
+				<right>mi_row_pad</right>
+				<top>0</top>
+				<width>mi_rating_w</width>
+				<height>mi_row_h</height>
+				<align>right</align>
+				<aligny>center</aligny>
+				<font>caption</font>
+				<textcolor>$PARAM[secondary]</textcolor>
+				<label>$INFO[ListItem.Rating(imdb)]</label>
+				<visible>!String.IsEmpty(ListItem.Rating(imdb))</visible>
+			</control>
 			<control type="label">
 				<right>mi_row_pad</right>
 				<top>0</top>
@@ -140,6 +162,7 @@
 				<font>caption</font>
 				<textcolor>$PARAM[secondary]</textcolor>
 				<label>$INFO[ListItem.Rating,★ ]</label>
+				<visible>String.IsEmpty(ListItem.Rating(imdb))</visible>
 			</control>
 		</definition>
 	</include>

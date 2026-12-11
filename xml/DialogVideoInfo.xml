@@ -100,7 +100,7 @@
 			<control type="group">
 				<width>1920</width>
 				<height>chips_row_h</height>
-				<visible>!String.IsEmpty(ListItem.VideoResolution) | !String.IsEmpty(ListItem.Rating)</visible>
+				<visible>!String.IsEmpty(ListItem.VideoResolution) | !String.IsEmpty(ListItem.Rating) | !String.IsEmpty(ListItem.Rating(themoviedb))</visible>
 				<control type="grouplist">
 					<left>edge_page</left>
 					<top>20</top>
@@ -128,22 +128,7 @@
 						<param name="color" value="badge_audio" />
 						<param name="visible" value="!String.IsEmpty(ListItem.AudioCodec)" />
 					</include>
-					<control type="image">
-						<width>48</width>
-						<height>chip_h</height>
-						<aspectratio aligny="center">keep</aspectratio>
-						<texture colordiffuse="text_primary">fusion/icons/star.png</texture>
-						<visible>!String.IsEmpty(ListItem.Rating)</visible>
-					</control>
-					<control type="label">
-						<width>auto</width>
-						<height>chip_h</height>
-						<font>body</font>
-						<aligny>center</aligny>
-						<textcolor>text_primary</textcolor>
-						<label>$INFO[ListItem.Rating]</label>
-						<visible>!String.IsEmpty(ListItem.Rating)</visible>
-					</control>
+					<include>FusionRatings</include>
 				</control>
 			</control>
 			<control type="group">

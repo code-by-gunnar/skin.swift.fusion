@@ -3,7 +3,8 @@
 Kodi gives the Info dialog no resume time in minutes, no watched or favourite toggle and no
 context menu, so this fills the gaps through JSON-RPC (never the database directly):
 
-  load       window properties ResumeMinutes, MinutesLeft, Watched (1/0), Favourite (1/0) and,
+  load       window properties ResumeMinutes, MinutesLeft, Watched (1/0), Favourite (1/0), Tomatometer
+             (Rotten Tomatoes critics %, when the item has one) and,
              for shows, seasons and episodes, ShowPath (the show's library folder: the seasons
              rail opens into it, the episodes rail lists from it)
   watched    toggle watched (movie, episode, or every episode of a show / season)
@@ -136,8 +137,18 @@ def publish(item):
         WIN.setProperty("ShowPath", show_path(item.show))
     else:
         WIN.clearProperty("ShowPath")
+    publish_tomatometer()
     WIN.setProperty("Favourite", "1" if item.is_favourite() else "0")
     WIN.setProperty("Watched", "1" if item.watched else "0")  # last: tests wait for it
+
+
+def publish_tomatometer():
+    """Rotten Tomatoes critics score as a percentage (Kodi keeps it on a 0-10 scale: 6.7 -> 67)."""
+    score = xbmc.getInfoLabel("ListItem.Rating(tomatometerallcritics)")
+    try:
+        WIN.setProperty("Tomatometer", str(round(float(score) * 10)))
+    except ValueError:
+        WIN.clearProperty("Tomatometer")
 
 
 def refresh_home_rails():
