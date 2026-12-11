@@ -122,3 +122,23 @@ def test_keyboard_side_buttons_fit_their_column():
     height = int(re.search(r"<height>(\d+)</height>", column).group(1))
     assert 5 * c["kb_button_h"] + 4 * gap <= height
     assert "frame/osdfade.png" not in text  # a solid backdrop: the title and field never sit over Home
+
+
+def test_addon_windows_fusion_style_keep_kodis_controls():
+    """Programs and Add-ons are Fusion screens (top bar, title, card / row views) and keep every control
+    Estuary's side menu offered: Kodi's sort (3) and view (2), and on Add-ons its hide foreign (7),
+    hide incompatible (8), check for updates (9) and settings (5) buttons."""
+    for name in ("MyPrograms", "AddonBrowser"):
+        text = (XML / f"{name}.xml").read_text()
+        assert '<include content="FusionTopBar">' in text and "<views>520,50</views>" in text, name
+        assert '<include content="FusionWindowTitle">' in text, name
+        for kodi_id in ("3", "2"):
+            assert f'<param name="id" value="{kodi_id}" />' in text, (name, kodi_id)
+    addons = (XML / "AddonBrowser.xml").read_text()
+    for kodi_id in ("7", "8"):
+        assert f'<param name="id" value="{kodi_id}" />' in addons
+    for kodi_id in ("9", "5"):
+        assert f'<control type="button" id="{kodi_id}">' in addons
+    programs = (XML / "MyPrograms.xml").read_text()
+    assert "Addon.OpenSettings($INFO[Container.PluginName])" in programs
+    assert "addons://more/executable/" in programs

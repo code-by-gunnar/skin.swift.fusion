@@ -1132,3 +1132,8 @@ msgstr ""
 msgctxt "#32059"
 msgid "No favourites yet. Add one with the ⋯ menu of a movie, show or episode."
 msgstr ""
+
+#. View name (Programs, Add-ons): a grid of cards with each add-on's icon
+msgctxt "#32060"
+msgid "Cards"
+msgstr ""

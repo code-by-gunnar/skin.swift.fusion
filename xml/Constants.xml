@@ -122,6 +122,10 @@
 	<constant name="rating_pair_gap">1</constant><!-- a spacer item: the grouplist gap on both sides puts ~25 px after a score, 12 after a mark -->
 	<constant name="row_imdb_w">45</constant><!-- the IMDb mark in a library row (imdb_row.png 90 x 40, shown 20 high) -->
 	<constant name="row_imdb_h">20</constant>
+	<!-- Header toggle chip (Add-ons: hide foreign / incompatible): check at the left, then the label -->
+	<constant name="chip_toggle_check_x">20</constant>
+	<constant name="chip_toggle_text_x">56</constant>
+	<constant name="chip_toggle_w">280</constant>
 	<!-- Keyboard (DialogKeyboard): OK, Cancel, layout, IP address, symbols beside the keys -->
 	<constant name="kb_button_w">300</constant>
 	<constant name="kb_button_h">72</constant>

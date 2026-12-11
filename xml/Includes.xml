@@ -20,6 +20,7 @@
 	<include file="View_503_NowPlaying.xml" />
 	<include file="View_500_Wall.xml" />
 	<include file="View_50_RowList.xml" />
+	<include file="View_520_Cards.xml" />
 	<include file="View_51_PosterGrid.xml" />
 	<include file="View_52_LandscapeGrid.xml" />
 	<include file="View_53_EpisodeList.xml" />
@@ -721,38 +722,6 @@
 						<param name="visible" value="![Integer.IsGreater(Container($PARAM[group_id]50).NumItems,0) | Container($PARAM[group_id]50).IsUpdating]"/>
 						<param name="button2_onclick" value="Skin.SetBool(HomeMenuNoTVShowButton)"/>
 					</include>
-				</control>
-			</control>
-		</definition>
-	</include>
-	<include name="LeftAlignedInfo">
-		<param name="id">33333</param>
-		<definition>
-			<control type="grouplist">
-				<left>20</left>
-				<top>5</top>
-				<animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
-				<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
-				<width>1400</width>
-				<height>80</height>
-				<itemgap>0</itemgap>
-				<orientation>vertical</orientation>
-				<control type="label">
-					<width>1400</width>
-					<label>$PARAM[main_label]</label>
-					<font>font30_title</font>
-					<shadowcolor>text_shadow</shadowcolor>
-					<height>35</height>
-					<scroll>true</scroll>
-					<animation effect="slide" start="0,0" end="0,15" time="0" condition="String.IsEmpty(Control.GetLabel($PARAM[id]))">Conditional</animation>
-				</control>
-				<control type="label" id="$PARAM[id]">
-					<label>$PARAM[sub_label]</label>
-					<font>font12</font>
-					<left>85</left>
-					<shadowcolor>text_shadow</shadowcolor>
-					<height>100</height>
-					<width>1400</width>
 				</control>
 			</control>
 		</definition>

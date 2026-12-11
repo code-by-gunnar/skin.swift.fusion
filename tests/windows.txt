@@ -21,7 +21,7 @@ music               music               window:music
 pictures            pictures            window:pictures
 tvguide             tvguide             special:pvr
 tvchannels          tvchannels          special:pvr
-favourites          favouritesbrowser   window:favouritesbrowser
+favourites          1122                window:favouritesbrowser
 weather             weather             window:weather
 keyboard            virtualkeyboard     dialog:keyboard
 numeric             numericinput        dialog:numeric

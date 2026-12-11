@@ -43,32 +43,9 @@
 					<label>$LOCALIZE[32011]</label>
 					<visible>Integer.IsEqual(Container.NumItems,0) + !Container.IsUpdating</visible>
 				</control>
-				<control type="grouplist" id="9100">
-					<left>edge_page</left>
-					<top>rails_top</top>
-					<width>1200</width>
-					<height>rail_header_h</height>
-					<orientation>horizontal</orientation>
-					<itemgap>20</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
-					<control type="label" id="9101">
-						<width>auto</width>
-						<height>rail_header_h</height>
-						<font>section</font>
-						<aligny>center</aligny>
-						<textcolor>text_primary</textcolor>
-						<label>$VAR[FusionLibraryTitle]</label>
-					</control>
-					<control type="label" id="9102">
-						<top>8</top>
-						<width>auto</width>
-						<height>rail_header_h</height>
-						<font>caption</font>
-						<aligny>center</aligny>
-						<textcolor>text_tertiary</textcolor>
-						<label>$INFO[Container.NumItems,, $LOCALIZE[32010]]</label>
-					</control>
-				</control>
+				<include content="FusionWindowTitle">
+					<param name="title" value="$VAR[FusionLibraryTitle]" />
+				</include>
 				<!-- Kodi's own view (2: cycles the views allowed here) and sort (3) buttons. -->
 				<control type="grouplist" id="9050">
 					<right>edge_page</right>

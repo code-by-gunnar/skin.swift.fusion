@@ -531,7 +531,7 @@
 						<param name="id" value="9014" />
 						<param name="label" value="$LOCALIZE[32006]" />
 						<param name="onclick" value="ActivateWindow(1120)" />
-						<param name="selected" value="Window.IsActive(1120) | Window.IsActive(1122)" />
+						<param name="selected" value="Window.IsActive(1120) | Window.IsActive(1122) | Window.IsActive(programs) | Window.IsActive(addonbrowser)" />
 					</include>
 					<include content="TopBarTab">
 						<param name="id" value="9015" />
@@ -1213,7 +1213,7 @@
 						<top>$PARAM[icon_inset]</top>
 						<width>$PARAM[icon_size]</width>
 						<height>$PARAM[icon_size]</height>
-						<texture colordiffuse="$PARAM[icon_color]">$INFO[ListItem.Icon]</texture>
+						<texture colordiffuse="$PARAM[icon_color]">$VAR[FusionCardIcon]</texture>
 					</control>
 					<control type="label">
 						<left>36</left>
@@ -1252,7 +1252,7 @@
 						<top>$PARAM[icon_inset]</top>
 						<width>$PARAM[icon_size]</width>
 						<height>$PARAM[icon_size]</height>
-						<texture colordiffuse="$PARAM[icon_color]">$INFO[ListItem.Icon]</texture>
+						<texture colordiffuse="$PARAM[icon_color]">$VAR[FusionCardIcon]</texture>
 						<visible>!Control.HasFocus($PARAM[id])</visible>
 					</control>
 					<control type="image">
@@ -1260,7 +1260,7 @@
 						<top>$PARAM[icon_inset]</top>
 						<width>$PARAM[icon_size]</width>
 						<height>$PARAM[icon_size]</height>
-						<texture colordiffuse="$PARAM[icon_focus_color]">$INFO[ListItem.Icon]</texture>
+						<texture colordiffuse="$PARAM[icon_focus_color]">$VAR[FusionCardIcon]</texture>
 						<visible>Control.HasFocus($PARAM[id])</visible>
 					</control>
 					<control type="label">
@@ -1290,6 +1290,11 @@
 		</definition>
 	</include>
 
+	<!-- A card's icon: Kodi gives ".." none in some lists (Programs), so it gets the back arrow -->
+	<variable name="FusionCardIcon">
+		<value condition="ListItem.IsParentFolder">DefaultFolderBack.png</value>
+		<value>$INFO[ListItem.Icon]</value>
+	</variable>
 	<!-- A Rail of menu cards with the item's own (coloured) icon: Favourites' "Other" row. In a Rail each
 	     item carries its leading tile_gap and top tile_focus_pad, as the tiles do (card_left, card_top). -->
 	<include name="MenuCardTile">
@@ -1347,6 +1352,107 @@
 	<expression name="fusion_no_favourites">!String.IsEmpty(Window(home).Property(fusion_fav_reload)) + String.IsEqual(Window(home).Property(fusion_fav_movie),0) + String.IsEqual(Window(home).Property(fusion_fav_tvshow),0) + String.IsEqual(Window(home).Property(fusion_fav_episode),0) + String.IsEqual(Window(home).Property(fusion_fav_other),0)</expression>
 
 	<!-- Pill button on the library header line (Kodi's view / sort buttons). -->
+	<!-- A media window's title and item count (library, Programs, Add-ons), left of the header chips -->
+	<include name="FusionWindowTitle">
+		<param name="count">$INFO[Container.NumItems,, $LOCALIZE[32010]]</param>
+		<definition>
+			<control type="grouplist" id="9100">
+				<left>edge_page</left>
+				<top>rails_top</top>
+				<width>1200</width>
+				<height>rail_header_h</height>
+				<orientation>horizontal</orientation>
+				<itemgap>20</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<control type="label" id="9101">
+					<width>auto</width>
+					<height>rail_header_h</height>
+					<font>section</font>
+					<aligny>center</aligny>
+					<textcolor>text_primary</textcolor>
+					<label>$PARAM[title]</label>
+				</control>
+				<control type="label" id="9102">
+					<top>8</top>
+					<width>auto</width>
+					<height>rail_header_h</height>
+					<font>caption</font>
+					<aligny>center</aligny>
+					<textcolor>text_tertiary</textcolor>
+					<label>$PARAM[count]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- A header chip for one of Kodi's toggles (radiobutton): a check before the label when it is on -->
+	<include name="HeaderToggleChip">
+		<definition>
+			<control type="radiobutton" id="$PARAM[id]">
+				<width>$PARAM[width]</width>
+				<height>chip_h</height>
+				<label>$PARAM[label]</label>
+				<font>caption</font>
+				<textoffsetx>chip_toggle_text_x</textoffsetx>
+				<aligny>center</aligny>
+				<textcolor>text_secondary</textcolor>
+				<focusedcolor>text_on_focus</focusedcolor>
+				<texturefocus border="28" colordiffuse="focus_fill">fusion/pill.png</texturefocus>
+				<texturenofocus border="28" colordiffuse="surface_control">fusion/pill.png</texturenofocus>
+				<radioposx>chip_toggle_check_x</radioposx>
+				<radiowidth>24</radiowidth>
+				<radioheight>24</radioheight>
+				<textureradioonfocus colordiffuse="text_on_focus">fusion/icons/check.png</textureradioonfocus>
+				<textureradioonnofocus colordiffuse="accent">fusion/icons/check.png</textureradioonnofocus>
+				<textureradioofffocus />
+				<textureradiooffnofocus />
+				<visible>Control.IsEnabled($PARAM[id])</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- The header chip look for a button whose id the window file sets (Kodi's own buttons, label given) -->
+	<include name="HeaderChipLook">
+		<definition>
+			<width>auto</width>
+			<height>chip_h</height>
+			<label>$PARAM[label]</label>
+			<font>caption</font>
+			<textoffsetx>tab_pad</textoffsetx>
+			<align>center</align>
+			<aligny>center</aligny>
+			<textcolor>text_secondary</textcolor>
+			<focusedcolor>text_on_focus</focusedcolor>
+			<texturefocus border="28" colordiffuse="focus_fill">fusion/pill.png</texturefocus>
+			<texturenofocus border="28" colordiffuse="surface_control">fusion/pill.png</texturenofocus>
+		</definition>
+	</include>
+	<!-- A header chip that runs an action (Programs: add-on settings, get more) -->
+	<include name="HeaderActionChip">
+		<param name="visible">true</param>
+		<definition>
+			<control type="button">
+				<width>auto</width>
+				<height>chip_h</height>
+				<label>$PARAM[label]</label>
+				<font>caption</font>
+				<textoffsetx>tab_pad</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<textcolor>text_secondary</textcolor>
+				<focusedcolor>text_on_focus</focusedcolor>
+				<texturefocus border="28" colordiffuse="focus_fill">fusion/pill.png</texturefocus>
+				<texturenofocus border="28" colordiffuse="surface_control">fusion/pill.png</texturenofocus>
+				<onclick>$PARAM[onclick]</onclick>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- Programs / Add-ons title: the section at its root, else the folder -->
+	<variable name="FusionAddonsTitle">
+		<value condition="String.StartsWith(Container.FolderPath,addons://sources/executable)">$LOCALIZE[0]</value>
+		<value condition="String.IsEqual(Container.FolderPath,addons://) | String.IsEmpty(Container.FolderPath)">$LOCALIZE[24001]</value>
+		<value>$INFO[Container.FolderName]</value>
+	</variable>
+
 	<include name="HeaderChip">
 		<definition>
 			<control type="button" id="$PARAM[id]">

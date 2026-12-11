@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<!-- Programs and Add-ons: a grid of menu cards (FusionMenuCardLayouts, as on More) with each item's own
+	     icon in its colours: add-on icons, Kodi's category and folder icons. -->
+	<include name="View_520_Cards">
+		<control type="panel" id="520">
+			<left>edge_page</left>
+			<top>library_list_top</top>
+			<width>1760</width>
+			<bottom>0</bottom>
+			<viewtype label="$LOCALIZE[32060]">icon</viewtype>
+			<orientation>vertical</orientation>
+			<scrolltime tween="cubic" easing="out">200</scrolltime>
+			<preloaditems>2</preloaditems>
+			<onup>9050</onup>
+			<include content="FusionMenuCardLayouts">
+				<param name="id" value="520" />
+				<param name="icon_inset" value="28" />
+				<param name="icon_size" value="96" />
+				<param name="icon_color" value="untinted" />
+				<param name="icon_focus_color" value="untinted" />
+			</include>
+		</control>
+	</include>
+</includes>
