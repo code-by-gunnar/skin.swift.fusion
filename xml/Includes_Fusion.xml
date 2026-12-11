@@ -624,15 +624,22 @@
 		</definition>
 	</include>
 
-	<!-- Episodes show their show's title, except inside the Info dialog's episode rail (same show) and
-	     in search results (the episode title is what matched). -->
+	<!-- Episodes show their show's title, except where they all belong to one show: a season in the
+	     library ("03. Title" over the runtime and air date) and the Info dialog's episode rail; and in
+	     search results (the episode title is what matched). -->
+	<expression name="fusion_one_show_episode">String.IsEqual(ListItem.DBType,episode) + Window.IsActive(videos) + !String.IsEmpty(Container.ShowTitle)</expression>
 	<variable name="FusionTileTitle">
+		<value condition="$EXP[fusion_one_show_episode]">$VAR[FusionEpisodeTitle]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode) + [Window.IsActive(12003) | Window.IsActive(1121)]">$INFO[ListItem.Title]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.TVShowTitle]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
 	<!-- Landscape tiles: "S1 · E3" for episodes (led by the show in search results, whose title is
 	     the episode's), nothing for movies (Swiftly shows only the title). -->
+	<variable name="FusionLandscapeSubline">
+		<value condition="$EXP[fusion_one_show_episode]">$VAR[FusionViewMeta]</value>
+		<value>$VAR[FusionEpisodeCode]</value>
+	</variable>
 	<variable name="FusionEpisodeCode">
 		<value condition="String.IsEqual(ListItem.DBType,episode) + Window.IsActive(1121)">$INFO[ListItem.TVShowTitle,, · ]$INFO[ListItem.Season,S, · ]$INFO[ListItem.Episode,E]</value>
 		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,S, · ]$INFO[ListItem.Episode,E]</value>
@@ -677,107 +684,98 @@
 		<value condition="String.IsEqual(ListItem.DBType,episode) + !String.IsEmpty(ListItem.Art(thumb))">$INFO[ListItem.Art(thumb)]</value>
 		<value>$INFO[ListItem.Icon]</value>
 	</variable>
-	<!-- List rows: "year · runtime" for movies, the episode code for episodes, else Kodi's label2. -->
+	<!-- List rows: "year · rating · runtime" for movies, the counts for shows and seasons, an episode's
+	     runtime and air date (its number leads the title), else Kodi's label2. -->
 	<variable name="FusionListSubline">
-		<value condition="String.IsEqual(ListItem.DBType,movie)">$INFO[ListItem.Year]$INFO[ListItem.Duration(mins), · , $LOCALIZE[32012]]</value>
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$INFO[ListItem.Property(TotalEpisodes), · , $LOCALIZE[20453]]$VAR[FusionUnwatchedCount]</value>
-		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[20453]]$VAR[FusionUnwatchedCount]</value>
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[FusionEpisodeCode]$INFO[ListItem.Duration(mins), · , $LOCALIZE[32012]]</value>
+		<value condition="String.IsEqual(ListItem.DBType,movie)">$INFO[ListItem.Year]$INFO[ListItem.MPAA, · ]$INFO[ListItem.Duration(mins), · , $LOCALIZE[32012]]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$INFO[ListItem.MPAA, · ]$VAR[FusionShowCounts]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">$VAR[FusionSeasonCounts]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[FusionViewMeta]</value>
 		<value>$INFO[ListItem.Label2]</value>
 	</variable>
 	<expression name="fusion_has_subline">!ListItem.IsParentFolder + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode) | !String.IsEmpty(ListItem.Label2)]</expression>
 
-	<!-- Watched state, Embuary/Eminence style: an accent check on a watched movie, episode, season or
-	     show; a show or season with unwatched episodes shows their count in an accent pill instead.
-	     Top-right corner of tiles (TileCard), right end of library rows. -->
+	<!-- Watched state, Eminence style: a check (watched), a half-filled circle (partly watched: a show or
+	     season with some episodes watched, a movie or episode with a resume point) or a crossed-out eye
+	     (unwatched). Rows draw it in front of the title (FusionStatusIcon); tiles mark only watched and
+	     partly watched shows and seasons, on a dark chip in the top-right corner (FusionStatusChip); a
+	     movie or episode in progress already has its progress bar. -->
 	<expression name="fusion_item_is_show">String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)</expression>
-	<expression name="fusion_item_unwatched_count">$EXP[fusion_item_is_show] + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0)</expression>
-	<expression name="fusion_item_watched">!ListItem.IsParentFolder + !$EXP[fusion_item_unwatched_count] + [Integer.IsGreater(ListItem.PlayCount,0) | [$EXP[fusion_item_is_show] + Integer.IsGreater(ListItem.Property(TotalEpisodes),0) + String.IsEqual(ListItem.Property(WatchedEpisodes),ListItem.Property(TotalEpisodes))]]</expression>
+	<expression name="fusion_item_has_status">!ListItem.IsParentFolder + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode) | $EXP[fusion_item_is_show]]</expression>
+	<expression name="fusion_item_partial">$EXP[fusion_item_has_status] + [[$EXP[fusion_item_is_show] + Integer.IsGreater(ListItem.Property(WatchedEpisodes),0) + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0)] | [!$EXP[fusion_item_is_show] + ListItem.IsResumable]]</expression>
+	<expression name="fusion_item_watched">$EXP[fusion_item_has_status] + !$EXP[fusion_item_partial] + [Integer.IsGreater(ListItem.PlayCount,0) | [$EXP[fusion_item_is_show] + Integer.IsGreater(ListItem.Property(TotalEpisodes),0) + String.IsEqual(ListItem.Property(WatchedEpisodes),ListItem.Property(TotalEpisodes))]]</expression>
+	<variable name="FusionStatusTexture">
+		<value condition="$EXP[fusion_item_partial]">fusion/icons/partial.png</value>
+		<value condition="$EXP[fusion_item_watched]">fusion/icons/check.png</value>
+		<value condition="$EXP[fusion_item_has_status]">fusion/icons/eye-off.png</value>
+	</variable>
 	<!-- " · 5 unwatched" after a show's or season's episode count, only when some are unwatched -->
 	<variable name="FusionUnwatchedCount">
 		<value condition="Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0)">$INFO[ListItem.Property(UnWatchedEpisodes), · , $LOCALIZE[32045]]</value>
 	</variable>
-	<include name="FusionStatusBadge">
-		<param name="right">0</param>
-		<param name="top">0</param>
+	<!-- "1 season · 8 episodes": the count's word, singular or plural; empty without a count.
+	     Use as $INFO[ListItem.Property(TotalSeasons),<prefix>, ]$VAR[FusionSeasonsWord]. -->
+	<variable name="FusionSeasonsWord">
+		<value condition="String.IsEqual(ListItem.Property(TotalSeasons),1)">$LOCALIZE[32046]</value>
+		<value condition="!String.IsEmpty(ListItem.Property(TotalSeasons))">$LOCALIZE[32047]</value>
+	</variable>
+	<variable name="FusionEpisodesWord">
+		<value condition="String.IsEqual(ListItem.Property(TotalEpisodes),1)">$LOCALIZE[32048]</value>
+		<value condition="!String.IsEmpty(ListItem.Property(TotalEpisodes))">$LOCALIZE[20453]</value>
+	</variable>
+	<!-- A show's or season's counts after something else: " · 3 seasons · 8 episodes · 5 unwatched" -->
+	<variable name="FusionShowCounts">
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Property(TotalSeasons), · , ]$VAR[FusionSeasonsWord]$INFO[ListItem.Property(TotalEpisodes), · , ]$VAR[FusionEpisodesWord]$VAR[FusionUnwatchedCount]</value>
+		<value>$INFO[ListItem.Property(TotalEpisodes), · , ]$VAR[FusionEpisodesWord]$VAR[FusionUnwatchedCount]</value>
+	</variable>
+	<!-- A season's line starts with its episodes: "8 episodes · 5 unwatched" -->
+	<variable name="FusionSeasonCounts">
+		<value>$INFO[ListItem.Property(TotalEpisodes),, ]$VAR[FusionEpisodesWord]$VAR[FusionUnwatchedCount]</value>
+	</variable>
+	<!-- In front of a row's title: accent when watched or partly watched, `muted` when unwatched.
+	     A focused row passes its focus colour for both. -->
+	<include name="FusionStatusIcon">
+		<param name="size">status_icon</param>
+		<definition>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<centertop>50%</centertop>
+				<width>$PARAM[size]</width>
+				<height>$PARAM[size]</height>
+				<texture colordiffuse="$PARAM[accent]">$VAR[FusionStatusTexture]</texture>
+				<visible>$EXP[fusion_item_watched] | $EXP[fusion_item_partial]</visible>
+			</control>
+			<control type="image">
+				<left>$PARAM[left]</left>
+				<centertop>50%</centertop>
+				<width>$PARAM[size]</width>
+				<height>$PARAM[size]</height>
+				<texture colordiffuse="$PARAM[muted]">fusion/icons/eye-off.png</texture>
+				<visible>$EXP[fusion_item_has_status] + !$EXP[fusion_item_watched] + !$EXP[fusion_item_partial]</visible>
+			</control>
+		</definition>
+	</include>
+	<include name="FusionStatusChip">
+		<param name="right">badge_inset</param>
+		<param name="top">badge_inset</param>
 		<definition>
 			<control type="group">
 				<right>$PARAM[right]</right>
 				<top>$PARAM[top]</top>
-				<width>badge_pill_w3</width>
-				<height>badge_size</height>
-				<control type="group">
-					<visible>$EXP[fusion_item_watched]</visible>
-					<control type="image">
-						<right>0</right>
-						<width>badge_size</width>
-						<height>badge_size</height>
-						<texture colordiffuse="accent">fusion/circle.png</texture>
-					</control>
-					<control type="image">
-						<right>8</right>
-						<top>8</top>
-						<width>20</width>
-						<height>20</height>
-						<texture colordiffuse="text_on_focus">fusion/icons/check.png</texture>
-					</control>
+				<width>status_chip</width>
+				<height>status_chip</height>
+				<visible>$EXP[fusion_item_watched] | [$EXP[fusion_item_partial] + $EXP[fusion_item_is_show]]</visible>
+				<control type="image">
+					<width>status_chip</width>
+					<height>status_chip</height>
+					<texture border="14" colordiffuse="status_chip">fusion/rr14.png</texture>
 				</control>
-				<control type="group">
-					<visible>$EXP[fusion_item_unwatched_count]</visible>
-					<control type="image">
-						<right>0</right>
-						<width>badge_size</width>
-						<height>badge_size</height>
-						<texture colordiffuse="accent">fusion/circle.png</texture>
-						<visible>!Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),9)</visible>
-					</control>
-					<control type="image">
-						<right>0</right>
-						<width>badge_pill_w2</width>
-						<height>badge_size</height>
-						<texture border="18,0,18,0" colordiffuse="accent">fusion/badge_pill.png</texture>
-						<visible>Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),9) + !Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),99)</visible>
-					</control>
-					<control type="image">
-						<right>0</right>
-						<width>badge_pill_w3</width>
-						<height>badge_size</height>
-						<texture border="18,0,18,0" colordiffuse="accent">fusion/badge_pill.png</texture>
-						<visible>Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),99)</visible>
-					</control>
-					<control type="label">
-						<right>0</right>
-						<width>badge_size</width>
-						<height>badge_size</height>
-						<align>center</align>
-						<aligny>center</aligny>
-						<font>small</font>
-						<textcolor>text_on_focus</textcolor>
-						<label>$INFO[ListItem.Property(UnWatchedEpisodes)]</label>
-						<visible>!Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),9)</visible>
-					</control>
-					<control type="label">
-						<right>0</right>
-						<width>badge_pill_w2</width>
-						<height>badge_size</height>
-						<align>center</align>
-						<aligny>center</aligny>
-						<font>small</font>
-						<textcolor>text_on_focus</textcolor>
-						<label>$INFO[ListItem.Property(UnWatchedEpisodes)]</label>
-						<visible>Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),9) + !Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),99)</visible>
-					</control>
-					<control type="label">
-						<right>0</right>
-						<width>badge_pill_w3</width>
-						<height>badge_size</height>
-						<align>center</align>
-						<aligny>center</aligny>
-						<font>small</font>
-						<textcolor>text_on_focus</textcolor>
-						<label>$INFO[ListItem.Property(UnWatchedEpisodes)]</label>
-						<visible>Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),99)</visible>
-					</control>
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>status_icon</width>
+					<height>status_icon</height>
+					<texture colordiffuse="accent">$VAR[FusionStatusTexture]</texture>
 				</control>
 			</control>
 		</definition>
@@ -787,7 +785,7 @@
 
 	<!-- "2012 · 93 min · Science Fiction · ★ 7.4"; episodes "42 min · 2022-09-21"; sets "4 movies · 2007 – 2014" -->
 	<variable name="FusionViewMeta">
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Duration(mins),, $LOCALIZE[32012]]$INFO[ListItem.Premiered, · ]$INFO[ListItem.Rating, · ★ ]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Duration(mins),, $LOCALIZE[32012]]$INFO[ListItem.Premiered, · ]$INFO[ListItem.Rating, · ★ ]$INFO[ListItem.MPAA, · ]</value>
 		<value condition="String.IsEqual(ListItem.DBType,set)">$INFO[Container(5710).NumItems,, $LOCALIZE[32053]]$VAR[FusionSetYears]</value>
 		<value>$VAR[FusionInfoMeta]$INFO[ListItem.Rating, · ★ ]</value>
 	</variable>
@@ -845,7 +843,7 @@
 	</include>
 
 	<!-- Big rows (Episodes 53, Big list 54): the landscape tile card left, then title, the meta line,
-	     two lines of plot and the watched check. Focus zooms the card (wide 1.03) and lays a
+	     two lines of plot; the watched state in front of the title. Focus zooms the card (wide 1.03) and lays a
 	     surface_focus panel behind the row. -->
 	<include name="BigRowLayouts">
 		<definition>
@@ -870,8 +868,15 @@
 		</definition>
 	</include>
 
-	<variable name="FusionBigRowTitle">
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Episode,,. ]$INFO[ListItem.Title]</value>
+	<!-- "03. Title", the number zero-padded like Kodi's own episode labels: every view numbers episodes so -->
+	<variable name="FusionEpisodeTitle">
+		<value condition="String.IsEmpty(ListItem.Episode) | Integer.IsLess(ListItem.Episode,0)">$INFO[ListItem.Title]</value>
+		<value condition="Integer.IsLess(ListItem.Episode,10)">0$INFO[ListItem.Episode,,. ]$INFO[ListItem.Title]</value>
+		<value>$INFO[ListItem.Episode,,. ]$INFO[ListItem.Title]</value>
+	</variable>
+	<!-- An item's title in rows and details panels: the numbered title for an episode, else Kodi's label -->
+	<variable name="FusionItemTitle">
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[FusionEpisodeTitle]</value>
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
 
@@ -888,14 +893,24 @@
 						<param name="label_w" value="landscape_label_w" />
 						<param name="art" value="$VAR[FusionLandscapeArt]" />
 						<param name="mask" value="fusion/mask_tile24_wide.png" />
+						<param name="status" value="false" />
 					</include>
 				</control>
 				<control type="group">
 					<left>episode_text_left</left>
 					<top>tile_focus_pad</top>
 					<right>row_inset_plain</right>
+					<control type="group">
+						<top>16</top>
+						<height>caption_line</height>
+						<include content="FusionStatusIcon">
+							<param name="left" value="0" />
+							<param name="accent" value="accent" />
+							<param name="muted" value="text_tertiary" />
+						</include>
+					</control>
 					<control type="label">
-						<left>0</left>
+						<left>status_text_left</left>
 						<top>16</top>
 						<right>0</right>
 						<height>caption_line</height>
@@ -903,7 +918,7 @@
 						<aligny>center</aligny>
 						<scroll>$PARAM[focused]</scroll>
 						<textcolor>text_primary</textcolor>
-						<label>$VAR[FusionBigRowTitle]</label>
+						<label>$VAR[FusionItemTitle]</label>
 					</control>
 					<control type="label">
 						<left>0</left>
@@ -1067,6 +1082,7 @@
 	<!-- Picture part of a tile: surface_control card with the title (shows when art is missing or
 	     still loading), the masked artwork on top, and the progress bar inside the bottom edge. -->
 	<include name="TileCard">
+		<param name="status">true</param>
 		<definition>
 			<control type="group">
 				<width>$PARAM[w]</width>
@@ -1114,10 +1130,10 @@
 					<param name="right" value="16" />
 					<param name="bottom" value="14" />
 				</include>
-				<include content="FusionStatusBadge">
-					<param name="right" value="badge_inset" />
-					<param name="top" value="badge_inset" />
-				</include>
+				<control type="group">
+					<visible>$PARAM[status]</visible>
+					<include>FusionStatusChip</include>
+				</control>
 			</control>
 		</definition>
 	</include>
@@ -1249,7 +1265,7 @@
 				<param name="cap_top" value="$PARAM[cap_top]" />
 				<param name="sub_top" value="$PARAM[sub_top]" />
 				<param name="shift" value="8" />
-				<param name="subline" value="$VAR[FusionEpisodeCode]" />
+				<param name="subline" value="$VAR[FusionLandscapeSubline]" />
 			</include>
 		</definition>
 	</include>
@@ -1532,14 +1548,14 @@
 		<value>$INFO[ListItem.Label]</value>
 	</variable>
 	<variable name="FusionInfoSubtitle">
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$VAR[FusionEpisodeCode]$INFO[ListItem.Title, · ]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,$LOCALIZE[20373] , · ]$VAR[FusionEpisodeTitle]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Label]</value>
 	</variable>
-	<!-- "2012 · 12 min · Science Fiction" -->
+	<!-- "2012 · PG-13 · 12 min · Science Fiction" -->
 	<variable name="FusionInfoMeta">
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$INFO[ListItem.Genre, · ]$INFO[ListItem.Property(TotalSeasons), · , $LOCALIZE[33054]]$INFO[ListItem.Property(TotalEpisodes), · , $LOCALIZE[20453]]$VAR[FusionUnwatchedCount]</value>
-		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[20453]]$VAR[FusionUnwatchedCount]$INFO[ListItem.Year, · ]</value>
-		<value>$INFO[ListItem.Year]$INFO[ListItem.Duration(mins), · , $LOCALIZE[32012]]$INFO[ListItem.Genre, · ]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$INFO[ListItem.MPAA, · ]$INFO[ListItem.Genre, · ]$VAR[FusionShowCounts]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">$VAR[FusionSeasonCounts]$INFO[ListItem.Year, · ]</value>
+		<value>$INFO[ListItem.Year]$INFO[ListItem.MPAA, · ]$INFO[ListItem.Duration(mins), · , $LOCALIZE[32012]]$INFO[ListItem.Genre, · ]</value>
 	</variable>
 	<variable name="FusionResolution">
 		<value condition="String.IsEqual(ListItem.VideoResolution,4K) | String.IsEqual(ListItem.VideoResolution,8K) | String.IsEqual(ListItem.VideoResolution,SD)">$INFO[ListItem.VideoResolution]</value>
@@ -1552,20 +1568,39 @@
 		<value condition="String.IsEqual(ListItem.HdrType,hlg)">HLG</value>
 		<value>$INFO[ListItem.HdrType]</value>
 	</variable>
+	<!-- Codec names as people know them. Kodi reports what the file's stream says, so one format comes
+	     in several spellings (x264/avc1/h264; eac3, "eac3 atmos", eac3_ddp_atmos): match by prefix and
+	     by "atmos" anywhere, so every spelling gets the same name. -->
 	<variable name="FusionVideoCodec">
-		<value condition="String.IsEqual(ListItem.VideoCodec,h264) | String.IsEqual(ListItem.VideoCodec,avc1)">H.264</value>
-		<value condition="String.IsEqual(ListItem.VideoCodec,hevc) | String.IsEqual(ListItem.VideoCodec,h265)">HEVC</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,h264) | String.IsEqual(ListItem.VideoCodec,avc1) | String.IsEqual(ListItem.VideoCodec,x264)">H.264</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,hevc) | String.IsEqual(ListItem.VideoCodec,h265) | String.IsEqual(ListItem.VideoCodec,x265) | String.IsEqual(ListItem.VideoCodec,hvc1) | String.IsEqual(ListItem.VideoCodec,hev1)">HEVC</value>
 		<value condition="String.IsEqual(ListItem.VideoCodec,av1)">AV1</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,vp9)">VP9</value>
 		<value condition="String.IsEqual(ListItem.VideoCodec,mpeg2video)">MPEG-2</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,mpeg4)">MPEG-4</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,xvid)">XviD</value>
+		<value condition="String.IsEqual(ListItem.VideoCodec,divx) | String.StartsWith(ListItem.VideoCodec,dx50)">DivX</value>
+		<value condition="String.StartsWith(ListItem.VideoCodec,vc1) | String.IsEqual(ListItem.VideoCodec,wvc1)">VC-1</value>
 		<value>$INFO[ListItem.VideoCodec]</value>
 	</variable>
 	<variable name="FusionAudioCodec">
-		<value condition="String.IsEqual(ListItem.AudioCodec,eac3)">Dolby Digital+</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,ac3)">Dolby Digital</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,truehd)">Dolby TrueHD</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_ma)">DTS-HD MA</value>
+		<value condition="String.StartsWith(ListItem.AudioCodec,truehd) + String.Contains(ListItem.AudioCodec,atmos)">Dolby TrueHD Atmos</value>
+		<value condition="String.StartsWith(ListItem.AudioCodec,truehd)">Dolby TrueHD</value>
+		<value condition="String.StartsWith(ListItem.AudioCodec,eac3) + String.Contains(ListItem.AudioCodec,atmos)">Dolby Digital+ Atmos</value>
+		<value condition="String.StartsWith(ListItem.AudioCodec,eac3)">Dolby Digital+</value>
+		<value condition="String.StartsWith(ListItem.AudioCodec,ac3)">Dolby Digital</value>
+		<value condition="String.Contains(ListItem.AudioCodec,dts:x) | String.Contains(ListItem.AudioCodec,dtsx)">DTS:X</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_ma) | String.StartsWith(ListItem.AudioCodec,dts-hd ma) | String.StartsWith(ListItem.AudioCodec,dtshd ma)">DTS-HD MA</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_hra) | String.StartsWith(ListItem.AudioCodec,dts-hd hra) | String.StartsWith(ListItem.AudioCodec,dts-hd hr)">DTS-HD HRA</value>
+		<value condition="String.StartsWith(ListItem.AudioCodec,dts-es) | String.StartsWith(ListItem.AudioCodec,dts_es)">DTS-ES</value>
 		<value condition="String.StartsWith(ListItem.AudioCodec,dts)">DTS</value>
-		<value condition="String.IsEqual(ListItem.AudioCodec,aac)">AAC</value>
+		<value condition="String.StartsWith(ListItem.AudioCodec,aac) | String.StartsWith(ListItem.AudioCodec,he_aac) | String.StartsWith(ListItem.AudioCodec,he-aac)">AAC</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,mp3) | String.IsEqual(ListItem.AudioCodec,mp3float)">MP3</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,mp2)">MP2</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,flac)">FLAC</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,opus)">Opus</value>
+		<value condition="String.IsEqual(ListItem.AudioCodec,vorbis)">Vorbis</value>
+		<value condition="String.StartsWith(ListItem.AudioCodec,pcm)">PCM</value>
 		<value>$INFO[ListItem.AudioCodec]</value>
 	</variable>
 	<variable name="FusionAudioChannels">

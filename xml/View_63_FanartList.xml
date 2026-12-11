@@ -38,7 +38,6 @@
 			<param name="visible" value="Container.Content(movies) | Container.Content(tvshows) | Container.Content(seasons) | Container.Content(episodes) | Container.Content(sets)" />
 			<param name="lead" value="false" />
 			<param name="amount" value="false" />
-			<param name="title_left" value="mi_row_pad" />
 			<param name="title_right" value="mi_narrow_title_right" />
 		</include>
 	</include>

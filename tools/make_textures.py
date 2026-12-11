@@ -24,7 +24,9 @@ ICONS = ["play", "pause", "rotate-ccw", "rotate-cw", "skip-forward", "skip-back"
          "chevron-down", "headphones", "puzzle", "image", "tv", "cloud-sun", "folder", "arrow-left",
          # player OSD
          "square", "rewind", "fast-forward", "info", "house", "list-video", "calendar-days", "circle-dot", "text",
-         "glasses", "check"]
+         "glasses",
+         # watched state: watched, unwatched (partly watched is `partial`, drawn in build())
+         "check", "eye-off"]
 # Kodi weather code (FanartCode 0-47, "na") -> Lucide glyph: the skin's built-in weather icon pack
 WEATHER = {
     "0": "tornado", "1": "cloud-rain-wind", "2": "cloud-rain-wind", "3": "cloud-lightning", "4": "cloud-lightning",
@@ -107,8 +109,8 @@ def toggle(on: bool) -> Image.Image:
     return canvas
 
 
-def icon(name: str, size: int = 64) -> Image.Image:
-    svg = (LUCIDE / f"{name}.svg").read_text().replace("currentColor", "#ffffff")
+def icon(name: str, size: int = 64, svg: str | None = None) -> Image.Image:
+    svg = (svg or (LUCIDE / f"{name}.svg").read_text()).replace("currentColor", "#ffffff")
     data = resvg_py.svg_to_bytes(svg_string=svg, width=size, height=size)
     return Image.open(io.BytesIO(bytes(data))).convert("RGBA")
 
@@ -165,7 +167,6 @@ def build() -> dict[Path, bytes]:
     ImageDraw.Draw(sel).rectangle((6, 16, 9, 47), fill=token("accent") + (255,))
     files[OUT / "category_selected.png"] = sel
     files[OUT / "pill.png"] = rounded(112, 56, 28)
-    files[OUT / "badge_pill.png"] = rounded(72, 36, 18)  # unwatched-count badge: exactly badge_size high, stretched sideways only (border="18,0,18,0")
     files[OUT / "circle.png"] = rounded(128, 128, 64)
     files[OUT / "wordmark.png"], files[OUT / "wordmark_dot.png"] = wordmark()
     files[ROOT / "resources" / "icon.png"] = addon_icon()
@@ -195,6 +196,9 @@ def build() -> dict[Path, bytes]:
     files[OUT / "gradient_left.png"] = ramp(512, 256, vertical=False)
     for name in ICONS:
         files[OUT / "icons" / f"{name}.png"] = icon(name)
+    # partly watched: Lucide's contrast glyph (a circle and a half disc) with the half disc filled, a pie
+    contrast = (LUCIDE / "contrast.svg").read_text()
+    files[OUT / "icons" / "partial.png"] = icon("contrast", svg=contrast.replace('<path d=', '<path fill="currentColor" d=', 1))
     for code, name in WEATHER.items():
         files[OUT / "weather" / f"{code}.png"] = icon(name, 128)
     return {p: png(im) for p, im in files.items()}

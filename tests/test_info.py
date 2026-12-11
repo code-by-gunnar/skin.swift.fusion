@@ -296,7 +296,8 @@ def test_episode_info_title_line(kodi):
     _episode_info(kodi, sid, 1, ep["episodeid"])
     labels = kodi.info("Control.GetLabel(101)", "Control.GetLabel(102)")
     assert labels["Control.GetLabel(101)"] == ep["showtitle"], labels
-    assert labels["Control.GetLabel(102)"] == f"S1 · E{ep['episode']} · {ep['title']}", labels
+    # numbered like every library view: "Season 1 · 03. Title"
+    assert labels["Control.GetLabel(102)"] == f"Season 1 · {ep['episode']:02d}. {ep['title']}", labels
     time.sleep(1.5)
     kodi.screenshot("08-episode")
     assert kodi.log_errors_since(mark) == []
@@ -388,9 +389,11 @@ def test_hidden_kodi_buttons_answer_clicks(kodi):
     """The ⋯ menu reaches Kodi's buttons by SendClick; they work while hidden (10: choose art)."""
     _movie_info(kodi, _movie(kodi)["movieid"])
     kodi.builtin(f"SendClick({INFO},10)")
-    assert kodi.wait_for("Window.IsActive(contextmenu)", 5)
+    # Kodi asks for the art type in its context menu or, depending on the movie's art, its select dialog
+    picker = "Window.IsActive(contextmenu) | Window.IsActive(selectdialog)"
+    assert kodi.wait_for(picker, 5)
     kodi.press("Back")
-    assert kodi.wait_for(f"Window.IsActive({INFO}) + !Window.IsActive(contextmenu)", 5)
+    assert kodi.wait_for(f"Window.IsActive({INFO}) + ![{picker}]", 5)
 
 
 def test_plot_expands(kodi):

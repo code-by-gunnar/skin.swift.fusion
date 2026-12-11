@@ -60,9 +60,13 @@ def test_weather_icons_cover_every_kodi_code():
         assert im.getchannel("A").getextrema()[1] == 255
 
 
-def test_badge_pill_is_badge_high():
-    # the unwatched-count pill stretches sideways only, so its height must equal badge_size (36)
-    assert Image.open(FUSION / "badge_pill.png").size == (72, 36)
+def test_watched_state_icons():
+    # check (watched), eye-off (unwatched) and partial (a circle with its right half filled, a pie)
+    for name in ("check", "eye-off", "partial"):
+        assert Image.open(FUSION / "icons" / f"{name}.png").size == (64, 64)
+    pie = Image.open(FUSION / "icons" / "partial.png").convert("RGBA")
+    assert pie.getpixel((40, 32))[3] == 255  # inside the filled right half
+    assert pie.getpixel((24, 32))[3] == 0  # inside the ring, left of the half disc: empty
 
 
 def test_wordmark_layers_stack():

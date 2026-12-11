@@ -7,7 +7,6 @@
 		<param name="bottom">40</param>
 		<param name="lead">true</param>
 		<param name="amount">true</param>
-		<param name="title_left">mi_title_left</param>
 		<param name="title_right">mi_title_right</param>
 		<definition>
 			<control type="list" id="$PARAM[id]">
@@ -25,9 +24,9 @@
 						<param name="primary" value="text_primary" />
 						<param name="secondary" value="text_secondary" />
 						<param name="tertiary" value="text_tertiary" />
+						<param name="accent" value="accent" />
 						<param name="lead" value="$PARAM[lead]" />
 						<param name="amount" value="$PARAM[amount]" />
-						<param name="title_left" value="$PARAM[title_left]" />
 						<param name="title_right" value="$PARAM[title_right]" />
 					</include>
 				</itemlayout>
@@ -44,9 +43,9 @@
 						<param name="primary" value="$VAR[FusionViewRowFocusColor]" />
 						<param name="secondary" value="$VAR[FusionViewRowFocusColor]" />
 						<param name="tertiary" value="$VAR[FusionViewRowFocusColor]" />
+						<param name="accent" value="$VAR[FusionViewRowAccent]" />
 						<param name="lead" value="$PARAM[lead]" />
 						<param name="amount" value="$PARAM[amount]" />
-						<param name="title_left" value="$PARAM[title_left]" />
 						<param name="title_right" value="$PARAM[title_right]" />
 					</include>
 				</focusedlayout>
@@ -59,13 +58,15 @@
 		<value condition="Control.HasFocus(58) | Control.HasFocus(59) | Control.HasFocus(60) | Control.HasFocus(62) | Control.HasFocus(63)">text_on_focus</value>
 		<value>text_primary</value>
 	</variable>
-	<!-- Row: year (movies, shows) or "1x03" (episodes) | title | runtime or episode count | badge | rating -->
-	<variable name="FusionViewRowLead">
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,,x]$INFO[ListItem.Episode]</value>
-		<value>$INFO[ListItem.Year]</value>
+	<variable name="FusionViewRowAccent">
+		<value condition="Control.HasFocus(58) | Control.HasFocus(59) | Control.HasFocus(60) | Control.HasFocus(62) | Control.HasFocus(63)">text_on_focus</value>
+		<value>accent</value>
 	</variable>
+	<!-- Row: watched icon | year (movies, shows; views with a lead column) | title ("03. Title" for an
+	     episode, in every view) | runtime or episode count | rating -->
+	<expression name="fusion_view_row_lead">!ListItem.IsParentFolder + !String.IsEqual(ListItem.DBType,episode)</expression>
 	<variable name="FusionViewRowAmount">
-		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[20453]]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Property(TotalEpisodes),, ]$VAR[FusionEpisodesWord]</value>
 		<value>$INFO[ListItem.Duration(mins),, $LOCALIZE[32012]]</value>
 	</variable>
 
@@ -79,27 +80,43 @@
 				<texture colordiffuse="$PARAM[secondary]">fusion/icons/arrow-left.png</texture>
 				<visible>ListItem.IsParentFolder</visible>
 			</control>
+			<include content="FusionStatusIcon">
+				<param name="left" value="mi_row_pad" />
+				<param name="accent" value="$PARAM[accent]" />
+				<param name="muted" value="$PARAM[tertiary]" />
+			</include>
 			<control type="label">
-				<left>mi_row_pad</left>
+				<left>mi_lead_left</left>
 				<top>0</top>
 				<width>mi_lead_w</width>
 				<height>mi_row_h</height>
 				<aligny>center</aligny>
 				<font>body</font>
 				<textcolor>$PARAM[tertiary]</textcolor>
-				<label>$VAR[FusionViewRowLead]</label>
-				<visible>$PARAM[lead] + !ListItem.IsParentFolder</visible>
+				<label>$INFO[ListItem.Year]</label>
+				<visible>$PARAM[lead] + $EXP[fusion_view_row_lead]</visible>
 			</control>
 			<control type="label">
-				<left>$PARAM[title_left]</left>
+				<left>mi_title_left</left>
 				<top>0</top>
 				<right>$PARAM[title_right]</right>
 				<height>mi_row_h</height>
 				<aligny>center</aligny>
 				<font>body</font>
 				<textcolor>$PARAM[primary]</textcolor>
-				<label>$VAR[FusionDetailTitle]</label>
-				<visible>!ListItem.IsParentFolder</visible>
+				<label>$VAR[FusionItemTitle]</label>
+				<visible>$PARAM[lead] + $EXP[fusion_view_row_lead]</visible>
+			</control>
+			<control type="label">
+				<left>mi_lead_left</left>
+				<top>0</top>
+				<right>$PARAM[title_right]</right>
+				<height>mi_row_h</height>
+				<aligny>center</aligny>
+				<font>body</font>
+				<textcolor>$PARAM[primary]</textcolor>
+				<label>$VAR[FusionItemTitle]</label>
+				<visible>![$PARAM[lead] + $EXP[fusion_view_row_lead]] + !ListItem.IsParentFolder</visible>
 			</control>
 			<control type="label">
 				<right>mi_amount_right</right>
@@ -113,10 +130,6 @@
 				<label>$VAR[FusionViewRowAmount]</label>
 				<visible>$PARAM[amount]</visible>
 			</control>
-			<include content="FusionStatusBadge">
-				<param name="right" value="mi_badge_right" />
-				<param name="top" value="18" />
-			</include>
 			<control type="label">
 				<right>mi_row_pad</right>
 				<top>0</top>
@@ -148,7 +161,7 @@
 					<height>40</height>
 					<font>list_title</font>
 					<textcolor>text_primary</textcolor>
-					<label>$VAR[FusionDetailTitle]</label>
+					<label>$VAR[FusionItemTitle]</label>
 				</control>
 				<control type="label">
 					<width>$PARAM[width]</width>
@@ -176,22 +189,17 @@
 		</definition>
 	</include>
 
-	<variable name="FusionDetailTitle">
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Title]</value>
-		<value>$INFO[ListItem.Label]</value>
-	</variable>
-	<!-- Under the title: the show and episode code for an episode, the show for a season, else the genres -->
+	<!-- Under the title: the show and season for an episode, the show for a season, else the genres -->
 	<variable name="FusionDetailGenre">
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.TVShowTitle]$INFO[ListItem.Season, · S]$INFO[ListItem.Episode, · E]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.TVShowTitle]$INFO[ListItem.Season, · $LOCALIZE[20373] ]</value>
 		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.TVShowTitle]</value>
 		<value>$INFO[ListItem.Genre]</value>
 	</variable>
 	<!-- Under the plot (the genres are already above it) -->
 	<variable name="FusionDetailMeta">
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$INFO[ListItem.Property(TotalSeasons), · , $LOCALIZE[33054]]$INFO[ListItem.Property(TotalEpisodes), · , $LOCALIZE[20453]]$VAR[FusionUnwatchedCount]$INFO[ListItem.Studio, · ]</value>
-		<value condition="String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Property(TotalEpisodes),, $LOCALIZE[20453]]$VAR[FusionUnwatchedCount]$INFO[ListItem.Year, · ]</value>
-		<value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Duration(mins),, $LOCALIZE[32012]]$INFO[ListItem.Premiered, · ]$INFO[ListItem.Rating, · ★ ]</value>
-		<value condition="String.IsEqual(ListItem.DBType,set)">$VAR[FusionViewMeta]</value>
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">$INFO[ListItem.Year]$INFO[ListItem.MPAA, · ]$VAR[FusionShowCounts]$INFO[ListItem.Studio, · ]</value>
+		<value condition="String.IsEqual(ListItem.DBType,season)">$VAR[FusionSeasonCounts]$INFO[ListItem.Year, · ]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,set)">$VAR[FusionViewMeta]</value>
 		<value>$INFO[ListItem.Year]$INFO[ListItem.Duration(mins), · , $LOCALIZE[32012]]$INFO[ListItem.MPAA, · ]$INFO[ListItem.Director, · ]</value>
 	</variable>
 
@@ -215,7 +223,7 @@
 					<aligny>center</aligny>
 					<font>list_title</font>
 					<textcolor>text_tertiary</textcolor>
-					<label>$VAR[FusionDetailTitle]</label>
+					<label>$VAR[FusionItemTitle]</label>
 				</control>
 				<control type="image">
 					<aspectratio>scale</aspectratio>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Season's episodes in big rows (BigRowLayouts): still 448x252 left, then "N. Title", the meta
-	     line, two lines of plot and the watched check. -->
+	<!-- Season's episodes in big rows (BigRowLayouts): still 448x252 left, then "03. Title", the meta
+	     line and two lines of plot; the watched icon leads the title. -->
 	<include name="View_53_EpisodeList">
 		<control type="list" id="53">
 			<left>rail_list_left</left>

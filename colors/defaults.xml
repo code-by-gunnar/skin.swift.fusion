@@ -8,6 +8,7 @@
 	<color name="surface_pressed">FF2C2C30</color>
 	<color name="surface_focus">1FFFFFFF</color>
 	<color name="surface_overlay">80000000</color>
+	<color name="status_chip">CC0A0A0B</color><!-- watched chip on a tile's art -->
 	<color name="text_primary">FFF5F5F7</color>
 	<color name="text_secondary">FFB4B4B9</color>
 	<color name="text_tertiary">FF9A9A9C</color>

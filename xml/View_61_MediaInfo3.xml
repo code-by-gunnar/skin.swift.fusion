@@ -92,10 +92,7 @@
 				<control type="image">
 					<texture colordiffuse="surface_base">fusion/banner_corners.png</texture>
 				</control>
-				<include content="FusionStatusBadge">
-					<param name="right" value="badge_inset" />
-					<param name="top" value="badge_inset" />
-				</include>
+				<include>FusionStatusChip</include>
 			</control>
 			<!-- on top: hollow, and above the corner overlay -->
 			<control type="image">

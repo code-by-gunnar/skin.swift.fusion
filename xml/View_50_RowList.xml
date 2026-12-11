@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
 	<!-- Library list: the fallback view, offered for every content type (folders, files, genres...).
-	     Rows: thumb, title, "year · runtime" (or Kodi's label2), watched check. White fill on focus.
+	     Rows: thumb, then the watched icon in front of the title, "year · runtime" (or Kodi's label2) under it.
+	     White fill on focus.
 	     Other windows keep Estuary's View_50_List; only MyVideoNav uses this one. -->
 	<include name="View_50_RowList">
 		<control type="list" id="50">
@@ -18,6 +19,8 @@
 					<param name="focused" value="false" />
 					<param name="title_color" value="text_primary" />
 					<param name="sub_color" value="text_secondary" />
+					<param name="accent_color" value="accent" />
+					<param name="muted_color" value="text_tertiary" />
 				</include>
 			</itemlayout>
 			<focusedlayout width="list_w" height="list_row_h">
@@ -33,6 +36,8 @@
 					<param name="focused" value="Control.HasFocus(50)" />
 					<param name="title_color" value="$VAR[FusionListTitleFocusColor]" />
 					<param name="sub_color" value="$VAR[FusionListSubFocusColor]" />
+					<param name="accent_color" value="$VAR[FusionListAccentFocusColor]" />
+					<param name="muted_color" value="$VAR[FusionListSubFocusColor]" />
 				</include>
 			</focusedlayout>
 		</control>
@@ -45,6 +50,11 @@
 	<variable name="FusionListSubFocusColor">
 		<value condition="Control.HasFocus(50)">text_on_focus</value>
 		<value>text_secondary</value>
+	</variable>
+
+	<variable name="FusionListAccentFocusColor">
+		<value condition="Control.HasFocus(50)">text_on_focus</value>
+		<value>accent</value>
 	</variable>
 
 	<!-- One list row's content (the focus fill is drawn by the focused layout). -->
@@ -99,7 +109,28 @@
 				<scroll>$PARAM[focused]</scroll>
 				<textcolor>$PARAM[title_color]</textcolor>
 				<label>$INFO[ListItem.Label]</label>
-				<visible>$EXP[fusion_has_subline]</visible>
+				<visible>$EXP[fusion_has_subline] + !$EXP[fusion_item_has_status]</visible>
+			</control>
+			<control type="group">
+				<top>20</top>
+				<height>caption_line</height>
+				<visible>$EXP[fusion_item_has_status]</visible>
+				<include content="FusionStatusIcon">
+					<param name="left" value="list_text_left" />
+					<param name="accent" value="$PARAM[accent_color]" />
+					<param name="muted" value="$PARAM[muted_color]" />
+				</include>
+				<control type="label">
+					<left>list_status_title_left</left>
+					<top>0</top>
+					<right>row_inset_plain</right>
+					<height>caption_line</height>
+					<font>list_title</font>
+					<aligny>center</aligny>
+					<scroll>$PARAM[focused]</scroll>
+					<textcolor>$PARAM[title_color]</textcolor>
+					<label>$VAR[FusionItemTitle]</label>
+				</control>
 			</control>
 			<control type="label">
 				<left>list_text_left</left>
@@ -112,10 +143,6 @@
 				<label>$VAR[FusionListSubline]</label>
 				<visible>$EXP[fusion_has_subline]</visible>
 			</control>
-			<include content="FusionStatusBadge">
-				<param name="right" value="check_inset" />
-				<param name="top" value="42" />
-			</include>
 		</definition>
 	</include>
 </includes>

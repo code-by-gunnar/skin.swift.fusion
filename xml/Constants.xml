@@ -71,6 +71,7 @@
 	<constant name="list_thumb_w">64</constant>
 	<constant name="list_thumb_h">96</constant>
 	<constant name="list_text_left">104</constant><!-- 20 + list_thumb_w + 20 -->
+	<constant name="list_status_title_left">144</constant><!-- list_text_left + status_text_left: after the watched icon -->
 	<constant name="episode_list_w">1840</constant><!-- 1920 - 2 x rail_list_left -->
 	<constant name="episode_row_h">292</constant><!-- tile_focus_pad + landscape_h + 20 -->
 	<constant name="episode_text_left">528</constant><!-- tile_gap + landscape_w + tile_gap: text column right of the still -->
@@ -91,21 +92,22 @@
 	<constant name="set_strip_h">132</constant>
 	<constant name="set_strip_item_w">104</constant><!-- set_strip_w + 16 -->
 	<constant name="set_strip_label_w">68</constant><!-- set_strip_w - 2 x 10 -->
-	<constant name="check_inset">28</constant><!-- status badge's distance from a library row's right edge -->
-	<constant name="badge_size">36</constant><!-- status badge: watched check circle / unwatched count -->
-	<constant name="badge_pill_w2">48</constant><!-- unwatched count 10-99 -->
-	<constant name="badge_pill_w3">60</constant><!-- unwatched count 100+ -->
-	<constant name="badge_inset">12</constant>
+	<!-- Watched state (FusionStatusIcon / FusionStatusChip): the icon, the tile chip behind it, and a
+	     title's left edge when the icon sits in front of it (icon + 12) -->
+	<constant name="status_icon">28</constant>
+	<constant name="status_chip">44</constant>
+	<constant name="status_text_left">40</constant>
+	<constant name="badge_inset">12</constant><!-- the chip's distance from a tile's top and right edges -->
 	<!-- Media info (view 58): list x edge_page-980, panel x 1020-1840; panel art 16:9 from library_list_top -->
 	<constant name="mi_list_w">900</constant>
 	<constant name="mi_row_h">72</constant>
 	<constant name="mi_row_pad">24</constant>
-	<constant name="mi_lead_w">90</constant><!-- year / "1x03" column -->
-	<constant name="mi_title_left">124</constant><!-- mi_row_pad + mi_lead_w + 10 -->
-	<constant name="mi_title_right">340</constant><!-- clears amount, badge and rating -->
-	<constant name="mi_amount_right">172</constant>
+	<constant name="mi_lead_left">64</constant><!-- mi_row_pad + status_text_left: after the watched icon -->
+	<constant name="mi_lead_w">90</constant><!-- year column (movies, shows) -->
+	<constant name="mi_title_left">164</constant><!-- mi_lead_left + mi_lead_w + 10 -->
+	<constant name="mi_title_right">280</constant><!-- clears amount and rating -->
+	<constant name="mi_amount_right">112</constant>
 	<constant name="mi_amount_w">150</constant>
-	<constant name="mi_badge_right">112</constant>
 	<constant name="mi_rating_w">72</constant>
 	<constant name="mi_panel_left">1020</constant>
 	<constant name="mi_panel_w">820</constant>
@@ -115,7 +117,7 @@
 	<constant name="mi_plot_top">817</constant>
 	<constant name="mi_plot_h">144</constant><!-- 4 lines of body -->
 	<constant name="mi_meta_top">975</constant>
-	<constant name="mi_narrow_title_right">172</constant><!-- title-only rows: clears badge and rating -->
+	<constant name="mi_narrow_title_right">112</constant><!-- title-only rows: clears the rating -->
 	<!-- Poster list (59): list x edge_page-1300, poster x 1340-1840 (2:3) -->
 	<constant name="pl_list_w">1220</constant>
 	<constant name="pl_poster_left">1340</constant>
@@ -154,7 +156,7 @@
 	<constant name="fl_details_left">640</constant>
 	<constant name="fl_details_w">1160</constant>
 	<constant name="fl_details_top">728</constant><!-- art bottom - 24 - details stack (194) -->
-	<constant name="fl_plot_h">72</constant><!-- 2 lines --><!-- badge's distance from a tile's top and right edges -->
+	<constant name="fl_plot_h">72</constant><!-- 2 lines -->
 	<!-- Info dialog (DialogVideoInfo): Swiftly's detail block, left edge_page, top detail_top, text width detail_w -->
 	<constant name="detail_top">180</constant>
 	<constant name="title_h">62</constant><!-- 48 Bold title line (Swiftly titleSlot) -->

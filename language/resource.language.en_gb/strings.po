@@ -1065,6 +1065,19 @@ msgctxt "#32045"
 msgid "unwatched"
 msgstr ""
 
+#. Shows: "1 season" / "3 seasons"; seasons: "1 episode" (Kodi's 20453 gives "8 episodes")
+msgctxt "#32046"
+msgid "season"
+msgstr ""
+
+msgctxt "#32047"
+msgid "seasons"
+msgstr ""
+
+msgctxt "#32048"
+msgid "episode"
+msgstr ""
+
 #. Library view name (MyVideoNav.xml): compact list on the left, the focused item's art and details on the right
 msgctxt "#32052"
 msgid "Media info"

@@ -242,11 +242,10 @@ def test_episode_list_view(kodi):
     assert _view(kodi) == 53
     assert kodi.info("Container.ViewMode")["Container.ViewMode"] == "Episodes"
     time.sleep(1.5)
-    # with "show parent folder items" off (the recommended setting) no ".." is listed
+    # ".." is listed (owner's choice) at the top, but the folder opens on its first episode
     assert kodi.wait_for("Control.HasFocus(53) + !ListItem.IsParentFolder", 3)
     kodi.builtin("SetFocus(53,0,absolute)")
-    assert kodi.wait_for("Container(53).Row(0)", 3)
-    assert not kodi.cond("ListItem.IsParentFolder")
+    assert kodi.wait_for("Container(53).Row(0) + ListItem.IsParentFolder", 3)
     time.sleep(1)
     kodi.screenshot("p5-episode-list")
     kodi.press("Back")

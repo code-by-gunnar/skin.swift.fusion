@@ -238,16 +238,78 @@ def test_sets_view(kodi):
     assert kodi.log_errors_since(mark) == []
 
 
-def test_status_badge_on_tiles_and_rows():
-    """Every tile (TileCard) and library list row carries the watched / unwatched-count badge."""
-    fusion = (ROOT / "xml" / "Includes_Fusion.xml").read_text()
-    card = fusion[fusion.index('<include name="TileCard">'):]
-    card = card[:card.index("</include>\n\n")]
-    assert '<include content="FusionStatusBadge">' in card
-    assert '<include content="FusionStatusBadge">' in (ROOT / "xml" / "View_50_RowList.xml").read_text()
-    badge = fusion[fusion.index('<include name="FusionStatusBadge">'):]
-    assert "$EXP[fusion_item_watched]" in badge and "$EXP[fusion_item_unwatched_count]" in badge
-    assert "UnWatchedEpisodes" in fusion
+def _block(text, start, end="</definition>"):
+    part = text[text.index(start):]
+    return part[:part.index(end)]
+
+
+def test_watched_state_in_front_of_titles():
+    """Eminence style: every library row draws the watched icon (check / pie / crossed-out eye) in front
+    of its title, tiles carry a chip for watched and partly watched only, and no count pill is left."""
+    fusion = (XML / "Includes_Fusion.xml").read_text()
+    rows = {"FusionViewRow": _block((XML / "Includes_Views.xml").read_text(), '<include name="FusionViewRow">'),
+            "View_50": (XML / "View_50_RowList.xml").read_text(),
+            "FusionBigRow": _block(fusion, '<include name="FusionBigRow">')}
+    for name, row in rows.items():
+        icon = row.index('<include content="FusionStatusIcon">')
+        assert icon < row.index("$VAR[FusionItemTitle]"), f"{name}: the icon comes after the title"
+    card = _block(fusion, '<include name="TileCard">')
+    assert "<include>FusionStatusChip</include>" in card
+    chip = _block(fusion, '<include name="FusionStatusChip">')
+    assert "$EXP[fusion_item_watched]" in chip and "$EXP[fusion_item_partial]" in chip
+    icon = _block(fusion, '<include name="FusionStatusIcon">')
+    assert "fusion/icons/eye-off.png" in icon
+    every = "".join(p.read_text() for p in XML.glob("*.xml"))
+    assert "FusionStatusBadge" not in every and "badge_pill" not in every
+
+
+def test_episodes_numbered_alike_in_every_view():
+    """One "03. Title" for episodes: rows, details panels, big rows and a season's tiles."""
+    fusion = (XML / "Includes_Fusion.xml").read_text()
+    item = _block(fusion, '<variable name="FusionItemTitle">', "</variable>")
+    assert "$VAR[FusionEpisodeTitle]" in item
+    tile = _block(fusion, '<variable name="FusionTileTitle">', "</variable>")
+    assert "$VAR[FusionEpisodeTitle]" in tile
+    number = _block(fusion, '<variable name="FusionEpisodeTitle">', "</variable>")
+    assert "0$INFO[ListItem.Episode,,. ]" in number  # zero-padded like Kodi's own episode labels
+    views = (XML / "Includes_Views.xml").read_text()
+    assert "FusionDetailTitle" not in views and "ListItem.Season,,x" not in views
+
+
+def _codec_name(variable, codec):
+    """Evaluates a Fusion codec variable for one codec string, as Kodi would (case-insensitive)."""
+    text = _block((XML / "Includes_Fusion.xml").read_text(), f'<variable name="{variable}">', "</variable>")
+    for cond, value in re.findall(r'<value(?: condition="([^"]*)")?>([^<]*)</value>', text):
+        if not cond:
+            return None  # fell through to the raw codec
+        def term(t):
+            fn, arg = re.fullmatch(r"String\.(\w+)\(ListItem\.\w+,(.*)\)", t.strip()).groups()
+            arg, c = arg.lower(), codec.lower()
+            return {"IsEqual": c == arg, "StartsWith": c.startswith(arg), "Contains": arg in c}[fn]
+        if any(all(term(t) for t in alt.split("+")) for alt in cond.split("|")):
+            return value
+
+
+def test_codec_names_cover_the_library(kodi):
+    """Every audio and video codec in the library gets a name; Atmos in any spelling says Atmos."""
+    movies = kodi.rpc("VideoLibrary.GetMovies", {"properties": ["streamdetails"]})["movies"]
+    episodes = kodi.rpc("VideoLibrary.GetEpisodes", {"properties": ["streamdetails"]})["episodes"]
+    audio, video = set(), set()
+    for item in movies + episodes:
+        audio |= {s["codec"] for s in item["streamdetails"]["audio"][:1] if s["codec"]}
+        video |= {s["codec"] for s in item["streamdetails"]["video"][:1] if s["codec"]}
+    for codec in audio:
+        name = _codec_name("FusionAudioCodec", codec)
+        assert name, f"audio codec {codec!r} shown raw"
+        assert ("atmos" in codec.lower()) == ("Atmos" in name), (codec, name)
+    for codec in video:
+        assert _codec_name("FusionVideoCodec", codec), f"video codec {codec!r} shown raw"
+    # the spellings seen on the owner's Shield and Mac
+    assert _codec_name("FusionAudioCodec", "eac3_ddp_atmos") == "Dolby Digital+ Atmos"
+    assert _codec_name("FusionAudioCodec", "truehd atmos") == "Dolby TrueHD Atmos"
+    assert _codec_name("FusionAudioCodec", "dts-hd ma") == "DTS-HD MA"
+    assert _codec_name("FusionAudioCodec", "he_aac") == "AAC"
+    assert _codec_name("FusionVideoCodec", "x264") == "H.264"
 
 
 def test_media_info_view_registered():
@@ -260,8 +322,7 @@ def test_media_info_view_registered():
         assert f"Container.Content({content})" in view
     assert '<include content="FusionViewList">' in view
     shared = (ROOT / "xml" / "Includes_Views.xml").read_text()
-    row = shared[shared.index('<include name="FusionViewRow">'):]
-    assert '<include content="FusionStatusBadge">' in row[:row.index("</include>\n")]
+    assert '<include content="FusionStatusIcon">' in _block(shared, '<include name="FusionViewRow">')
     # the Eminence-style views built on the shared list (61 is a banner list of its own)
     for vid in (59, 60, 62, 63):
         assert '<include content="FusionViewList">' in (ROOT / "xml" / NEW_FILES[vid]).read_text()

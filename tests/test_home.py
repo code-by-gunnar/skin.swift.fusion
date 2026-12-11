@@ -303,7 +303,8 @@ def test_select_info_prompt_once(kodi):
 def test_topbar_weather_group(kodi):
     text = (ROOT / "xml" / "Includes_Fusion.xml").read_text()
     assert "Weather.IsFetched + !String.IsEmpty(Weather.Temperature)" in text
-    assert "$INFO[Weather.ConditionsIcon]" in text and "$INFO[Weather.Temperature]" in text
+    # the icon comes from the chosen weather icon pack (built-in Lucide pack by default)
+    assert "$VAR[FusionWeatherIconCurrent]" in text and "$INFO[Weather.Temperature]" in text
     _home(kodi)
     assert kodi.wait_for("Weather.IsFetched + !String.IsEmpty(Weather.Temperature)", 15)
     kodi.screenshot("p4-topbar-weather")
