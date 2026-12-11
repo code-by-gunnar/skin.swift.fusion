@@ -200,6 +200,9 @@
 	<constant name="fl_plot_h">72</constant><!-- 2 lines -->
 	<!-- Info dialog (DialogVideoInfo): Swiftly's detail block, left edge_page, top detail_top, text width detail_w -->
 	<constant name="detail_top">180</constant>
+	<constant name="info_logo_top">120</constant><!-- the page's start when the title is a logo (else detail_top) -->
+	<constant name="info_logo_w">720</constant>
+	<constant name="info_logo_h">200</constant><!-- logos keep their shape inside, bottom-left aligned on the text column -->
 	<constant name="title_h">62</constant><!-- 48 Bold title line (Swiftly titleSlot) -->
 	<constant name="subtitle_h">56</constant><!-- 12 gap + 44 line: episode code / season name under the title -->
 	<constant name="meta_h">52</constant><!-- 12 gap + 40 line -->

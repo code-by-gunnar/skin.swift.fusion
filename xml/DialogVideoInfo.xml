@@ -13,6 +13,7 @@
 	<onload>ClearProperty(Favourite,12003)</onload>
 	<onload>ClearProperty(ShowPath,12003)</onload>
 	<onload>ClearProperty(PlotExpanded,12003)</onload>
+	<onload>ClearProperty(Tomatometer,12003)</onload>
 	<onload>RunScript(special://skin/scripts/info.py,load,$INFO[ListItem.DBType],$INFO[ListItem.DBID])</onload>
 	<backgroundcolor>surface_base</backgroundcolor>
 	<controls>
@@ -26,11 +27,9 @@
 		</control>
 		<control type="group">
 			<description>hero: fanart anchored top-right (hero_art_w x hero_art_h), fading left and down into surface_base; fades out while the rails below have focus</description>
-			<animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
-			<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
-			<animation effect="fade" start="100" end="0" time="240" condition="Control.HasFocus(50) | Control.HasFocus(5000)">Conditional</animation>
 			<include content="FusionHero">
 				<param name="art" value="$VAR[FusionInfoBackdrop]" />
+				<param name="hidden" value="Control.HasFocus(50) | Control.HasFocus(5000)" />
 			</include>
 			<control type="image">
 				<left>0</left>
@@ -54,10 +53,33 @@
 			<control type="group">
 				<width>1920</width>
 				<height>detail_top</height>
+				<visible>!$EXP[fusion_info_has_logo]</visible>
+			</control>
+			<!-- the title as its logo (the show's for an episode or season) where there is one: a taller row,
+			     so the page starts higher (info_logo_top) and the rest moves down a little -->
+			<control type="group">
+				<width>1920</width>
+				<height>info_logo_top</height>
+				<visible>$EXP[fusion_info_has_logo]</visible>
+			</control>
+			<control type="group">
+				<width>1920</width>
+				<height>info_logo_h</height>
+				<visible>$EXP[fusion_info_has_logo]</visible>
+				<control type="image">
+					<left>edge_page</left>
+					<top>0</top>
+					<width>info_logo_w</width>
+					<height>info_logo_h</height>
+					<aspectratio align="left" aligny="bottom">keep</aspectratio>
+					<fadetime>200</fadetime>
+					<texture background="true">$VAR[FusionInfoLogo]</texture>
+				</control>
 			</control>
 			<control type="group">
 				<width>1920</width>
 				<height>title_h</height>
+				<visible>!$EXP[fusion_info_has_logo]</visible>
 				<control type="label" id="101">
 					<left>edge_page</left>
 					<width>detail_w</width>
@@ -324,6 +346,8 @@
 				<param name="list_h" value="poster_list_h" />
 				<param name="rail_h" value="poster_rail_h" />
 				<param name="content" value="$VAR[FusionInfoRailPath]" />
+				<!-- the dialog is reused: until the new list arrives its tiles are the last item's -->
+				<param name="loading" value="Container(5000).IsUpdating" />
 				<param name="onup" value="61" />
 				<param name="ondown" value="50" />
 				<param name="onclick_if" value="String.IsEqual(Container(5000).ListItem.DBType,season)" />

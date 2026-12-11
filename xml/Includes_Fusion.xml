@@ -946,7 +946,10 @@
 	<!-- Fanart anchored top-right (hero_art_w x hero_art_h), fading left and down into surface_base
 	     (Info page, Seasons and Sets views). -->
 	<include name="FusionHero">
+		<param name="hidden">false</param>
 		<definition>
+			<!-- Only the art fades (window open / close, `hidden`): the gradients stay opaque, so the art's
+			     hard left edge never shows mid-fade and the page does not snap to its blended look. -->
 			<control type="image">
 				<right>0</right>
 				<top>0</top>
@@ -954,6 +957,9 @@
 				<height>hero_art_h</height>
 				<aspectratio>scale</aspectratio>
 				<fadetime>300</fadetime>
+				<animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
+				<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
+				<animation effect="fade" start="100" end="0" time="240" condition="$PARAM[hidden]">Conditional</animation>
 				<texture background="true">$PARAM[art]</texture>
 			</control>
 			<control type="image">
@@ -1710,6 +1716,7 @@
 		<param name="onup">noop</param>
 		<param name="ondown">noop</param>
 		<param name="scrolled_out">false</param>
+		<param name="loading">false</param>
 		<param name="onclick">Action(Info)</param>
 		<param name="onclick_if">true</param>
 		<definition>
@@ -1729,6 +1736,7 @@
 					<visible>Integer.IsGreater(Container($PARAM[id]).NumItems,0)</visible>
 				</control>
 				<control type="list" id="$PARAM[id]">
+					<animation effect="fade" start="100" end="0" time="0" condition="$PARAM[loading]">Conditional</animation>
 					<left>rail_list_left</left>
 					<top>rail_tiles_top</top>
 					<right>0</right>
@@ -1944,6 +1952,15 @@
 	</variable>
 
 	<!-- Title: the show for episodes and seasons; the line under it names the episode or season. -->
+	<!-- The title's logo: Kodi's clearlogo, else "logo" (a logo.png beside the media, as on the owner's
+	     library); an episode or season shows its show's -->
+	<variable name="FusionInfoLogo">
+		<value condition="[String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)] + !String.IsEmpty(ListItem.Art(tvshow.clearlogo))">$INFO[ListItem.Art(tvshow.clearlogo)]</value>
+		<value condition="String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)">$INFO[ListItem.Art(tvshow.logo)]</value>
+		<value condition="!String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
+		<value>$INFO[ListItem.Art(logo)]</value>
+	</variable>
+	<expression name="fusion_info_has_logo">[[String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)] + [!String.IsEmpty(ListItem.Art(tvshow.clearlogo)) | !String.IsEmpty(ListItem.Art(tvshow.logo))]] | [!String.IsEqual(ListItem.DBType,episode) + !String.IsEqual(ListItem.DBType,season) + [!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(logo))]]</expression>
 	<variable name="FusionInfoTitle">
 		<value condition="$EXP[fusion_info_episode_rail]">$INFO[ListItem.TVShowTitle]</value>
 		<value>$INFO[ListItem.Label]</value>

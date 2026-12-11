@@ -488,3 +488,22 @@ def test_ratings_with_their_sources(kodi):
     assert kodi.info("ListItem.Rating(imdb)")["ListItem.Rating(imdb)"]
     assert kodi.info("ListItem.Rating(themoviedb)")["ListItem.Rating(themoviedb)"]
     assert "<include>FusionRatings</include>" in (ROOT / "xml" / "DialogVideoInfo.xml").read_text()
+
+
+def test_title_logo_and_smooth_open():
+    """The title is the item's logo where it has one (clearlogo, else the "logo" art beside the media; the
+    show's for episodes and seasons), else the text. Opening fades only the backdrop art under opaque
+    gradients (no hard edge mid-fade), and the rail hides until its new list replaces the last item's."""
+    info = (ROOT / "xml" / "DialogVideoInfo.xml").read_text()
+    fusion = (ROOT / "xml" / "Includes_Fusion.xml").read_text()
+    assert "$VAR[FusionInfoLogo]" in info and info.count("$EXP[fusion_info_has_logo]") == 4
+    logo = fusion[fusion.index('<variable name="FusionInfoLogo">'):]
+    logo = logo[:logo.index("</variable>")]
+    for art in ("tvshow.clearlogo", "tvshow.logo", "ListItem.Art(clearlogo)", "ListItem.Art(logo)"):
+        assert art in logo, art
+    hero = fusion[fusion.index('<include name="FusionHero">'):]
+    hero = hero[:hero.index("</definition>")]
+    art, gradients = hero.split("fusion/gradient_left.png")[0], hero.split("$PARAM[art]")[1]
+    assert "WindowOpen" in art and "animation" not in gradients
+    assert '<param name="loading" value="Container(5000).IsUpdating" />' in info
+    assert "ClearProperty(Tomatometer,12003)" in info
