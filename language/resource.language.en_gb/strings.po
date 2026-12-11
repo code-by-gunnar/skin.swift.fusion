@@ -1122,3 +1122,13 @@ msgstr ""
 msgctxt "#32053"
 msgid "movies"
 msgstr ""
+
+#. Favourites screen: the row of favourites that are not library movies, shows or episodes (add-ons, folders...)
+msgctxt "#32049"
+msgid "Other"
+msgstr ""
+
+#. Favourites screen when there are none
+msgctxt "#32059"
+msgid "No favourites yet. Add one with the ⋯ menu of a movie, show or episode."
+msgstr ""

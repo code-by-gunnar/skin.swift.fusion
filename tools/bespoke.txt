@@ -27,3 +27,4 @@ VideoOSD.xml
 DialogSeekBar.xml
 Custom_1121_Search.xml
 Settings.xml
+Custom_1122_Favourites.xml

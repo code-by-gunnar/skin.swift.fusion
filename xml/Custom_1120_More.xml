@@ -60,7 +60,7 @@
 					<item>
 						<label>$LOCALIZE[1036]</label>
 						<icon>fusion/icons/star.png</icon>
-						<onclick>ActivateWindow(FavouritesBrowser)</onclick>
+						<onclick>ActivateWindow(1122)</onclick>
 					</item>
 					<item>
 						<label>$LOCALIZE[8]</label>

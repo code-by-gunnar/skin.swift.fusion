@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
 	<defaultcontrol always="true">500</defaultcontrol>
+	<!-- the skin's Favourites screen (Custom_1122_Favourites.xml) lists favourites by kind with library art -->
+	<onload>ReplaceWindow(1122)</onload>
 	<backgroundcolor>background</backgroundcolor>
 	<views>50,52,53,55,500</views>
 	<menucontrol>9000</menucontrol>

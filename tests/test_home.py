@@ -31,7 +31,7 @@ MORE_ITEMS = [
     pytest.param(2, 10001, "addons://sources/executable", id="programs"),
     pytest.param(3, 10002, None, id="pictures"),
     pytest.param(4, "tv", None, id="tv"),
-    pytest.param(5, 10060, None, id="favourites"),
+    pytest.param(5, 1122, None, id="favourites"),
     pytest.param(6, 12600, None, id="weather"),
     pytest.param(7, 10025, "sources://video/", id="files"),
 ]
@@ -396,3 +396,33 @@ def test_settings_window_fusion_cards(kodi):
     kodi.press("Up")
     assert kodi.wait_for("ControlGroup(9000).HasFocus()", 3), kodi.focused()
     kodi.screenshot("p4-settings")
+
+
+FAVOURITE_ROWS = {"movie": 7100, "tvshow": 7200, "episode": 7300, "other": 7400}
+
+
+def test_favourites_rows_by_kind(kodi):
+    """Favourites (More > Favourites, or Kodi's own Favourites window) lists every favourite once, in the row
+    of its kind: library movies and shows as posters, episodes as stills, the rest as cards. Rows without
+    items hide; focus starts on the first shown row."""
+    favourites = kodi.rpc("Favourites.GetFavourites").get("favourites") or []
+    if not favourites:
+        pytest.skip("no favourites")
+    _home(kodi)
+    kodi.builtin("ActivateWindow(FavouritesBrowser)")  # Kodi's window hands over to the skin's
+    assert kodi.wait_for("Window.IsActive(1122)", 8)
+    assert kodi.wait_for(" | ".join(f"Control.HasFocus({row})" for row in FAVOURITE_ROWS.values()), 10), kodi.focused()
+    counts = {}
+    for kind, row in FAVOURITE_ROWS.items():
+        prop = f"Window(home).Property(fusion_fav_{kind})"
+        counts[kind] = int(kodi.info(prop)[prop] or 0)
+        if counts[kind]:
+            assert kodi.wait_for(f"Integer.IsEqual(Container({row}).NumItems,{counts[kind]})", 10), kind
+        else:  # its row group hides (Kodi's Control.IsVisible ignores a hidden parent: check the items)
+            assert not kodi.cond(f"Integer.IsGreater(Container({row}).NumItems,0)"), kind
+    assert sum(counts.values()) == len(favourites), counts
+    for kind in ("movie", "episode"):  # library items keep their library identity (art, info page)
+        if counts[kind]:
+            key = f"Container({FAVOURITE_ROWS[kind]}).ListItem(0).DBType"
+            assert kodi.info(key)[key] == kind
+    kodi.screenshot("p4-favourites")

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Favourites (More > Favourites, and Kodi's own Favourites window, which hands over here): Kodi's favourites
+     in rows by kind, like Home. Library movies, shows and episodes are listed as their library items
+     (scripts/plugin.py matches them), so they get their art and watched marks and Select opens the info
+     page; anything else (add-ons, folders) is a card that runs the favourite. Up/Down go to the next shown row (FusionFavUp/Down variables), skipping hidden ones. Rows without items hide:
+     scripts/plugin.py counts the kinds on load (Home's properties fusion_fav_<kind>). -->
+<window id="1122">
+	<defaultcontrol always="true">7000</defaultcontrol>
+	<onload>RunScript(special://skin/scripts/plugin.py,count_favourites)</onload>
+	<backgroundcolor>surface_base</backgroundcolor>
+	<controls>
+		<control type="group">
+			<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
+			<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
+			<control type="grouplist" id="7000">
+				<left>0</left>
+				<top>rails_top</top>
+				<width>1920</width>
+				<height>favourites_stack_h</height>
+				<orientation>vertical</orientation>
+				<itemgap>rail_gap</itemgap>
+				<onup>9000</onup>
+				<!-- as on Home, the focused row moves to the top: the stack slides up by each shown row above
+				     it (slides add up), and those rows fade out (scrolled_out). It never scrolls itself. -->
+				<animation effect="slide" end="0,poster_rail_rise" time="240" tween="cubic" easing="out" condition="Integer.IsGreater(Window(home).Property(fusion_fav_movie),0) + [Control.HasFocus(7200) | Control.HasFocus(7300) | Control.HasFocus(7400)]">Conditional</animation>
+				<animation effect="slide" end="0,poster_rail_rise" time="240" tween="cubic" easing="out" condition="Integer.IsGreater(Window(home).Property(fusion_fav_tvshow),0) + [Control.HasFocus(7300) | Control.HasFocus(7400)]">Conditional</animation>
+				<animation effect="slide" end="0,landscape_rail_rise" time="240" tween="cubic" easing="out" condition="Integer.IsGreater(Window(home).Property(fusion_fav_episode),0) + [Control.HasFocus(7400)]">Conditional</animation>
+			<control type="group">
+				<height>poster_rail_h</height>
+				<visible>Integer.IsGreater(Window(home).Property(fusion_fav_movie),0)</visible>
+				<include content="Rail">
+					<param name="id" value="7100" />
+					<param name="scrolled_out" value="Control.HasFocus(7200) | Control.HasFocus(7300) | Control.HasFocus(7400)" />
+					<param name="header_id" value="7101" />
+					<param name="header" value="$LOCALIZE[342]" />
+					<param name="onup" value="SetFocus($VAR[FusionFavUp7100])" />
+					<param name="ondown" value="SetFocus($VAR[FusionFavDown7100])" />
+					<param name="content" value="plugin://skin.swift.fusion/?info=favourites&amp;kind=movie&amp;reload=$INFO[Window(home).Property(fusion_fav_reload)]" />
+					<param name="layout" value="PosterTile" />
+					<param name="list_h" value="poster_list_h" />
+					<param name="rail_h" value="poster_rail_h" />
+				</include>
+			</control>
+			<control type="group">
+				<height>poster_rail_h</height>
+				<visible>Integer.IsGreater(Window(home).Property(fusion_fav_tvshow),0)</visible>
+				<include content="Rail">
+					<param name="id" value="7200" />
+					<param name="scrolled_out" value="Control.HasFocus(7300) | Control.HasFocus(7400)" />
+					<param name="header_id" value="7201" />
+					<param name="header" value="$LOCALIZE[20343]" />
+					<param name="onup" value="SetFocus($VAR[FusionFavUp7200])" />
+					<param name="ondown" value="SetFocus($VAR[FusionFavDown7200])" />
+					<param name="content" value="plugin://skin.swift.fusion/?info=favourites&amp;kind=tvshow&amp;reload=$INFO[Window(home).Property(fusion_fav_reload)]" />
+					<param name="layout" value="PosterTile" />
+					<param name="list_h" value="poster_list_h" />
+					<param name="rail_h" value="poster_rail_h" />
+				</include>
+			</control>
+			<control type="group">
+				<height>landscape_rail_h</height>
+				<visible>Integer.IsGreater(Window(home).Property(fusion_fav_episode),0)</visible>
+				<include content="Rail">
+					<param name="id" value="7300" />
+					<param name="scrolled_out" value="Control.HasFocus(7400)" />
+					<param name="header_id" value="7301" />
+					<param name="header" value="$LOCALIZE[20360]" />
+					<param name="onup" value="SetFocus($VAR[FusionFavUp7300])" />
+					<param name="ondown" value="SetFocus($VAR[FusionFavDown7300])" />
+					<param name="content" value="plugin://skin.swift.fusion/?info=favourites&amp;kind=episode&amp;reload=$INFO[Window(home).Property(fusion_fav_reload)]" />
+					<param name="rail_h" value="landscape_rail_h" />
+				</include>
+			</control>
+			<control type="group">
+				<height>menu_rail_h</height>
+				<visible>Integer.IsGreater(Window(home).Property(fusion_fav_other),0)</visible>
+				<include content="Rail">
+					<param name="id" value="7400" />
+					<param name="header_id" value="7401" />
+					<param name="header" value="$LOCALIZE[32049]" />
+					<param name="onup" value="SetFocus($VAR[FusionFavUp7400])" />
+					<param name="ondown" value="SetFocus($VAR[FusionFavDown7400])" />
+					<param name="content" value="plugin://skin.swift.fusion/?info=favourites&amp;kind=other&amp;reload=$INFO[Window(home).Property(fusion_fav_reload)]" />
+					<param name="layout" value="MenuCardTile" />
+					<param name="list_h" value="menu_item_h" />
+					<param name="rail_h" value="menu_rail_h" />
+					<param name="onclick_if" value="false" />
+				</include>
+			</control>
+			</control>
+			<control type="label">
+				<left>edge_page</left>
+				<top>rails_top</top>
+				<width>1400</width>
+				<height>rail_header_h</height>
+				<font>section</font>
+				<aligny>center</aligny>
+				<textcolor>text_primary</textcolor>
+				<label>$LOCALIZE[1036]</label>
+				<visible>$EXP[fusion_no_favourites]</visible>
+			</control>
+			<control type="label">
+				<left>edge_page</left>
+				<top>248</top>
+				<width>1400</width>
+				<height>rail_header_h</height>
+				<font>body</font>
+				<aligny>center</aligny>
+				<textcolor>text_secondary</textcolor>
+				<label>$LOCALIZE[32059]</label>
+				<visible>$EXP[fusion_no_favourites]</visible>
+			</control>
+		</control>
+		<include content="FusionTopBar">
+			<param name="ondown" value="7000" />
+		</include>
+	</controls>
+</window>

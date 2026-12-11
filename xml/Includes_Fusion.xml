@@ -531,7 +531,7 @@
 						<param name="id" value="9014" />
 						<param name="label" value="$LOCALIZE[32006]" />
 						<param name="onclick" value="ActivateWindow(1120)" />
-						<param name="selected" value="Window.IsActive(1120)" />
+						<param name="selected" value="Window.IsActive(1120) | Window.IsActive(1122)" />
 					</include>
 					<include content="TopBarTab">
 						<param name="id" value="9015" />
@@ -1184,98 +1184,167 @@
 
 	<!-- Menu cards (More, Settings): a surface_control card with the item's icon top-left and its label
 	     below; the focused card of the focused panel turns white. Defaults are More's 360 x 220 cards
-	     with 64 px icons; Settings passes shorter cards and its 256 px tile icons (glyph in the middle half). -->
+	     with 64 px icons; Settings passes shorter cards and its 256 px tile icons (glyph in the middle half).
+	     Icons are masks tinted text_primary (text_on_focus when focused); pass white for coloured icons. -->
 	<include name="FusionMenuCardLayouts">
 		<param name="item_h">menu_item_h</param>
 		<param name="card_h">menu_card_h</param>
 		<param name="label_top">menu_label_top</param>
 		<param name="icon_inset">36</param>
 		<param name="icon_size">64</param>
+		<param name="card_left">0</param>
+		<param name="card_top">0</param>
+		<param name="icon_color">text_primary</param>
+		<param name="icon_focus_color">text_on_focus</param>
 		<definition>
 			<itemlayout width="menu_item_w" height="$PARAM[item_h]">
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>menu_card_w</width>
-					<height>$PARAM[card_h]</height>
-					<texture border="24" colordiffuse="surface_control">fusion/rr24.png</texture>
-				</control>
-				<control type="image">
-					<left>$PARAM[icon_inset]</left>
-					<top>$PARAM[icon_inset]</top>
-					<width>$PARAM[icon_size]</width>
-					<height>$PARAM[icon_size]</height>
-					<texture colordiffuse="text_primary">$INFO[ListItem.Icon]</texture>
-				</control>
-				<control type="label">
-					<left>36</left>
-					<top>$PARAM[label_top]</top>
-					<width>288</width>
-					<height>44</height>
-					<font>list_title</font>
-					<aligny>center</aligny>
-					<textcolor>text_primary</textcolor>
-					<label>$INFO[ListItem.Label]</label>
+				<control type="group">
+					<left>$PARAM[card_left]</left>
+					<top>$PARAM[card_top]</top>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>menu_card_w</width>
+						<height>$PARAM[card_h]</height>
+						<texture border="24" colordiffuse="surface_control">fusion/rr24.png</texture>
+					</control>
+					<control type="image">
+						<left>$PARAM[icon_inset]</left>
+						<top>$PARAM[icon_inset]</top>
+						<width>$PARAM[icon_size]</width>
+						<height>$PARAM[icon_size]</height>
+						<texture colordiffuse="$PARAM[icon_color]">$INFO[ListItem.Icon]</texture>
+					</control>
+					<control type="label">
+						<left>36</left>
+						<top>$PARAM[label_top]</top>
+						<width>288</width>
+						<height>44</height>
+						<font>list_title</font>
+						<aligny>center</aligny>
+						<textcolor>text_primary</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+					</control>
 				</control>
 			</itemlayout>
 			<focusedlayout width="menu_item_w" height="$PARAM[item_h]">
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>menu_card_w</width>
-					<height>$PARAM[card_h]</height>
-					<texture border="24" colordiffuse="surface_control">fusion/rr24.png</texture>
-					<visible>!Control.HasFocus($PARAM[id])</visible>
-				</control>
-				<control type="image">
-					<left>0</left>
-					<top>0</top>
-					<width>menu_card_w</width>
-					<height>$PARAM[card_h]</height>
-					<texture border="24" colordiffuse="focus_fill">fusion/rr24.png</texture>
-					<visible>Control.HasFocus($PARAM[id])</visible>
-				</control>
-				<control type="image">
-					<left>$PARAM[icon_inset]</left>
-					<top>$PARAM[icon_inset]</top>
-					<width>$PARAM[icon_size]</width>
-					<height>$PARAM[icon_size]</height>
-					<texture colordiffuse="text_primary">$INFO[ListItem.Icon]</texture>
-					<visible>!Control.HasFocus($PARAM[id])</visible>
-				</control>
-				<control type="image">
-					<left>$PARAM[icon_inset]</left>
-					<top>$PARAM[icon_inset]</top>
-					<width>$PARAM[icon_size]</width>
-					<height>$PARAM[icon_size]</height>
-					<texture colordiffuse="text_on_focus">$INFO[ListItem.Icon]</texture>
-					<visible>Control.HasFocus($PARAM[id])</visible>
-				</control>
-				<control type="label">
-					<left>36</left>
-					<top>$PARAM[label_top]</top>
-					<width>288</width>
-					<height>44</height>
-					<font>list_title</font>
-					<aligny>center</aligny>
-					<textcolor>text_primary</textcolor>
-					<label>$INFO[ListItem.Label]</label>
-					<visible>!Control.HasFocus($PARAM[id])</visible>
-				</control>
-				<control type="label">
-					<left>36</left>
-					<top>$PARAM[label_top]</top>
-					<width>288</width>
-					<height>44</height>
-					<font>list_title</font>
-					<aligny>center</aligny>
-					<textcolor>text_on_focus</textcolor>
-					<label>$INFO[ListItem.Label]</label>
-					<visible>Control.HasFocus($PARAM[id])</visible>
+				<control type="group">
+					<left>$PARAM[card_left]</left>
+					<top>$PARAM[card_top]</top>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>menu_card_w</width>
+						<height>$PARAM[card_h]</height>
+						<texture border="24" colordiffuse="surface_control">fusion/rr24.png</texture>
+						<visible>!Control.HasFocus($PARAM[id])</visible>
+					</control>
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>menu_card_w</width>
+						<height>$PARAM[card_h]</height>
+						<texture border="24" colordiffuse="focus_fill">fusion/rr24.png</texture>
+						<visible>Control.HasFocus($PARAM[id])</visible>
+					</control>
+					<control type="image">
+						<left>$PARAM[icon_inset]</left>
+						<top>$PARAM[icon_inset]</top>
+						<width>$PARAM[icon_size]</width>
+						<height>$PARAM[icon_size]</height>
+						<texture colordiffuse="$PARAM[icon_color]">$INFO[ListItem.Icon]</texture>
+						<visible>!Control.HasFocus($PARAM[id])</visible>
+					</control>
+					<control type="image">
+						<left>$PARAM[icon_inset]</left>
+						<top>$PARAM[icon_inset]</top>
+						<width>$PARAM[icon_size]</width>
+						<height>$PARAM[icon_size]</height>
+						<texture colordiffuse="$PARAM[icon_focus_color]">$INFO[ListItem.Icon]</texture>
+						<visible>Control.HasFocus($PARAM[id])</visible>
+					</control>
+					<control type="label">
+						<left>36</left>
+						<top>$PARAM[label_top]</top>
+						<width>288</width>
+						<height>44</height>
+						<font>list_title</font>
+						<aligny>center</aligny>
+						<textcolor>text_primary</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+						<visible>!Control.HasFocus($PARAM[id])</visible>
+					</control>
+					<control type="label">
+						<left>36</left>
+						<top>$PARAM[label_top]</top>
+						<width>288</width>
+						<height>44</height>
+						<font>list_title</font>
+						<aligny>center</aligny>
+						<textcolor>text_on_focus</textcolor>
+						<label>$INFO[ListItem.Label]</label>
+						<visible>Control.HasFocus($PARAM[id])</visible>
+					</control>
 				</control>
 			</focusedlayout>
 		</definition>
 	</include>
+
+	<!-- A Rail of menu cards with the item's own (coloured) icon: Favourites' "Other" row. In a Rail each
+	     item carries its leading tile_gap and top tile_focus_pad, as the tiles do (card_left, card_top). -->
+	<include name="MenuCardTile">
+		<definition>
+			<include content="FusionMenuCardLayouts">
+				<param name="id" value="$PARAM[list_id]" />
+				<param name="icon_inset" value="28" />
+				<param name="icon_size" value="96" />
+				<param name="card_left" value="tile_gap" />
+				<param name="card_top" value="tile_focus_pad" />
+				<param name="icon_color" value="untinted" />
+				<param name="icon_focus_color" value="untinted" />
+			</include>
+		</definition>
+	</include>
+
+	<!-- Favourites rows: the next shown row below / above each row (empty rows hide), else stay / the top bar -->
+	<variable name="FusionFavDown7100">
+		<value condition="Integer.IsGreater(Window(home).Property(fusion_fav_tvshow),0)">7200</value>
+		<value condition="Integer.IsGreater(Window(home).Property(fusion_fav_episode),0)">7300</value>
+		<value condition="Integer.IsGreater(Window(home).Property(fusion_fav_other),0)">7400</value>
+		<value>7100</value>
+	</variable>
+	<variable name="FusionFavUp7100">
+		<value>9000</value>
+	</variable>
+	<variable name="FusionFavDown7200">
+		<value condition="Integer.IsGreater(Window(home).Property(fusion_fav_episode),0)">7300</value>
+		<value condition="Integer.IsGreater(Window(home).Property(fusion_fav_other),0)">7400</value>
+		<value>7200</value>
+	</variable>
+	<variable name="FusionFavUp7200">
+		<value condition="Integer.IsGreater(Window(home).Property(fusion_fav_movie),0)">7100</value>
+		<value>9000</value>
+	</variable>
+	<variable name="FusionFavDown7300">
+		<value condition="Integer.IsGreater(Window(home).Property(fusion_fav_other),0)">7400</value>
+		<value>7300</value>
+	</variable>
+	<variable name="FusionFavUp7300">
+		<value condition="Integer.IsGreater(Window(home).Property(fusion_fav_tvshow),0)">7200</value>
+		<value condition="Integer.IsGreater(Window(home).Property(fusion_fav_movie),0)">7100</value>
+		<value>9000</value>
+	</variable>
+	<variable name="FusionFavDown7400">
+		<value>7400</value>
+	</variable>
+	<variable name="FusionFavUp7400">
+		<value condition="Integer.IsGreater(Window(home).Property(fusion_fav_episode),0)">7300</value>
+		<value condition="Integer.IsGreater(Window(home).Property(fusion_fav_tvshow),0)">7200</value>
+		<value condition="Integer.IsGreater(Window(home).Property(fusion_fav_movie),0)">7100</value>
+		<value>9000</value>
+	</variable>
+	<!-- Favourites: counted (scripts/plugin.py) and none of any kind -->
+	<expression name="fusion_no_favourites">!String.IsEmpty(Window(home).Property(fusion_fav_reload)) + String.IsEqual(Window(home).Property(fusion_fav_movie),0) + String.IsEqual(Window(home).Property(fusion_fav_tvshow),0) + String.IsEqual(Window(home).Property(fusion_fav_episode),0) + String.IsEqual(Window(home).Property(fusion_fav_other),0)</expression>
 
 	<!-- Pill button on the library header line (Kodi's view / sort buttons). -->
 	<include name="HeaderChip">

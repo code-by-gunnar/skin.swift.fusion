@@ -105,6 +105,8 @@
 	<constant name="menu_item_h">260</constant>
 	<constant name="menu_card_h">220</constant>
 	<constant name="menu_label_top">140</constant>
+	<constant name="menu_rail_h">320</constant>
+	<constant name="favourites_stack_h">2400</constant><!-- all four Favourites rows: the stack slides, never scrolls --><!-- rail_tiles_top + menu_item_h: a Rail of menu cards -->
 	<constant name="settings_item_h">210</constant>
 	<constant name="settings_card_h">180</constant>
 	<constant name="settings_label_top">112</constant>
