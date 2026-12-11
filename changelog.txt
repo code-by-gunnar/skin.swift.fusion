@@ -1,50 +1,13 @@
 [B]1.0.0[/B]
-• First Swift Fusion release: a fork of Estuary restyled in a dark, poster-led design (Home rails, library views
-  incl. Media info 1-3, info page with ratings by source, watched icons, Favourites by kind, Fusion-style
-  More, Settings, Programs and Add-ons screens)
-
-[B]Estuary history[/B]
-[B]0.8.5[/B]
-• Updated language files from Transifex
-
-[B]0.8.3[/B]
-• Updated language files from Transifex
-
-[B]0.8.2[/B]
-• Updated language files from Transifex
-
-[B]0.8.1[/B]
-• Updated language files from Transifex
-
-[B]0.7.13[/B]
-• Updated language files from Transifex
-
-[B]0.7.12[/B]
-• Updated language files from Transifex
-
-[B]0.7.11[/B]
-• Updated language files from Transifex
-
-[B]0.7.10[/B]
-• Updated language files from Transifex
-
-[B]0.7.8[/B]
-• Updated language files from Transifex
-
-[B]0.7.7[/B]
-• Updated language files from Transifex
-
-[B]0.7.3[/B]
-• Updated language files from Transifex
-
-[B]0.7.1[/B]
-• Updated language files from Transifex
-
-[B]0.6.2[/B]
-• Updated language files from Transifex
-
-[B]0.6.1[/B]
-• Updated language files from Transifex
-
-﻿[B]0.0.1[/B]
-• Initial commit
+• First release of Swift Fusion
+• Home: Continue watching, Next up, recently added movies and episodes, unwatched movies
+• Next up never repeats an episode that is already in Continue watching
+• Library views: poster and landscape grids, episodes, list, Media info, poster list, info list, fanart list
+• Watched marks on every movie, show, season and episode: watched, in progress, unwatched
+• Episodes numbered the same way in every view
+• Info page: title logo, age rating, video and audio formats by name, IMDb, Rotten Tomatoes and TMDB ratings
+• Search while you type across movies, shows and episodes
+• Favourites sorted into movies, shows, episodes and other
+• More, Settings, Programs and Add-ons screens in the same card style
+• Keyboard, number pad and add-on dialogs resized to fit the skin
+• Built-in weather icons, and a choice of any installed weather icon pack
