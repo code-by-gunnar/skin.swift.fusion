@@ -73,3 +73,9 @@ def test_wordmark_layers_stack():
     bx0, _, bx1, _ = body.getchannel("A").getbbox()
     dx0, dy0, dx1, dy1 = dot.getchannel("A").getbbox()
     assert bx0 < dx0 < dx1 < bx1 and dy1 < body.height // 2
+
+
+def test_addon_icon():
+    # Kodi's skin picker icon: the wordmark on an opaque square
+    im = Image.open(ROOT / "resources" / "icon.png").convert("RGBA")
+    assert im.size == (512, 512) and im.getpixel((0, 0))[3] == 255
