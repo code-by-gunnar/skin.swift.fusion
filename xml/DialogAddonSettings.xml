@@ -118,21 +118,18 @@
 				<onright>3</onright>
 				<include content="DefaultDialogButton">
 					<param name="id" value="28" />
-					<param name="height" value="button_h" />
 					<param name="width" value="280" />
 					<param name="font" value="body" />
 					<param name="label" value="" />
 				</include>
 				<include content="DefaultDialogButton">
 					<param name="id" value="29" />
-					<param name="height" value="button_h" />
 					<param name="width" value="280" />
 					<param name="font" value="body" />
 					<param name="label" value="" />
 				</include>
 				<include content="DefaultDialogButton">
 					<param name="id" value="30" />
-					<param name="height" value="button_h" />
 					<param name="width" value="280" />
 					<param name="font" value="body" />
 					<param name="label" value="" />

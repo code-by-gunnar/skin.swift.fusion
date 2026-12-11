@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import pytest
 
 import lint
+from conftest import assert_menu_centred
 
 ROOT = Path(__file__).resolve().parent.parent
 BESPOKE = {
@@ -82,7 +83,104 @@ def test_context_menu_from_home_widget_stays_on_screen(kodi):
     kodi.press("ContextMenu")
     assert kodi.wait_for("Window.IsActive(contextmenu)", 5)
     time.sleep(0.8)
-    kodi.screenshot("05-contextmenu-home-widget")
+    assert_menu_centred(kodi.screenshot("05-contextmenu-home-widget"))
     kodi.press("Back")
     assert kodi.wait_for("!Window.IsActive(contextmenu)", 5)
     assert kodi.log_errors_since(mark) == []
+
+
+def _constant(name):
+    import xml.etree.ElementTree as ET
+    root = ET.parse(ROOT / "xml" / "Constants.xml").getroot()
+    return int(next(c.text for c in root.iter("constant") if c.get("name") == name))
+
+
+def test_media_source_buttons_fit_beside_the_path_box():
+    """Add/Edit source: Browse/Add/Remove stay beside the path box (no overlap with it or the name label
+    under it), and OK/Cancel have a gap. Fusion's buttons have no padding in their texture, unlike
+    Estuary's, so Estuary's 100-high buttons and -7 gaps overlapped here."""
+    import xml.etree.ElementTree as ET
+    root = ET.parse(ROOT / "xml" / "DialogMediaSource.xml").getroot()
+    box = next(i for i in root.iter("control") if i.get("type") == "image" and i.findtext("height") == "285")
+    box_right = int(box.findtext("left")) + int(box.findtext("width"))
+    box_bottom = int(box.findtext("top")) + int(box.findtext("height"))
+    column = next(g for g in root.iter("control") if g.get("id") == "9000")
+    buttons = column.findall("include")
+    assert len(buttons) == 3
+    height = 3 * _constant("button_h") + 2 * int(column.findtext("itemgap"))
+    assert int(column.findtext("left")) >= box_right + 12, "buttons touch the path box"
+    assert int(column.findtext("top")) + height <= box_bottom, "buttons run below the path box"
+    name_label = next(i for i in root.iter("control") if i.get("type") == "label" and i.findtext("label") == "$LOCALIZE[1022]")
+    assert int(name_label.findtext("top")) >= box_bottom, "name label overlaps the button column"
+    ok_cancel = next(g for g in root.iter("control") if g.get("id") == "9001")
+    assert int(ok_cancel.findtext("itemgap") or 0) >= 12, "OK and Cancel touch"
+
+
+def _menu_from_library(kodi, view):
+    """Open the context menu of the first movie in the movie library shown in `view`; returns the
+    folder's previous view name for _restore_view."""
+    for _ in range(3):  # a menu left open by an earlier failure
+        if not kodi.cond("System.HasActiveModalDialog"):
+            break
+        kodi.action("back")
+        time.sleep(0.4)
+    kodi.rpc("GUI.ActivateWindow", {"window": "home"})
+    assert kodi.wait_for("Window.IsActive(home)", 8)
+    kodi.rpc("GUI.ActivateWindow", {"window": "videos", "parameters": ["videodb://movies/titles/", "return"]})
+    assert kodi.wait_for("Window.IsActive(10025) + Container.Content(movies)", 10)
+    previous = kodi.info("Container.Viewmode")["Container.Viewmode"]
+    kodi.builtin(f"Container.SetViewMode({view})")
+    assert kodi.wait_for(f"Control.IsVisible({view})", 5), f"view {view} not available"
+    time.sleep(1)
+    kodi.builtin(f"SetFocus({view},0,absolute)")
+    assert kodi.wait_for(f"Control.HasFocus({view})", 3)
+    kodi.press("ContextMenu")
+    assert kodi.wait_for("Window.IsActive(contextmenu)", 5)
+    time.sleep(0.8)
+    return previous
+
+
+def _restore_view(kodi, name):
+    """Put the movie folder back on the view it had (tests depend on the default views)."""
+    kodi.press("Back")
+    assert kodi.wait_for("!Window.IsActive(contextmenu)", 5)
+    for view in (50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63):
+        kodi.builtin(f"Container.SetViewMode({view})")
+        time.sleep(0.4)
+        if kodi.info("Container.Viewmode")["Container.Viewmode"] == name:
+            return
+
+
+def test_context_menu_centred_from_a_side_list(kodi):
+    """Media info 2 keeps its list on the left; Kodi centres its context menu on the focused control,
+    the skin must still show the menu in the middle of the screen."""
+    previous = _menu_from_library(kodi, 60)
+    try:
+        assert_menu_centred(kodi.screenshot("05-contextmenu-media-info-2"))
+    finally:
+        _restore_view(kodi, previous)
+
+
+def test_long_context_menu_fits_and_scrolls(kodi):
+    """A menu longer than 10 entries keeps the 10-row panel clear of the screen edges and centred,
+    scrolls, and shows an arrow on each side that has more entries."""
+    for _ in range(3):
+        if not kodi.cond("System.HasActiveModalDialog"):
+            break
+        kodi.action("back")
+        time.sleep(0.4)
+    kodi.rpc("Addons.ExecuteAddon", {"addonid": kodi.HELPER, "params": {"dialog": "contextmenu", "count": "14"}})
+    assert kodi.wait_for("Window.IsActive(contextmenu)", 8)
+    time.sleep(0.8)
+    try:
+        top, bottom = assert_menu_centred(kodi.screenshot("05-contextmenu-long"))
+        assert top > 0.05 and bottom < 0.95, (top, bottom)
+        assert kodi.cond("Control.IsVisible(997)") and not kodi.cond("Control.IsVisible(998)"), "arrows at the top"
+        kodi.press(*["Down"] * 13, wait=0.2)
+        assert kodi.wait_for("Control.HasFocus(1014)", 3), kodi.focused()
+        time.sleep(0.6)
+        assert kodi.cond("Control.IsVisible(998)") and not kodi.cond("Control.IsVisible(997)"), "arrows at the end"
+        kodi.screenshot("05-contextmenu-long-end")
+    finally:
+        kodi.press("Back")
+        kodi.wait_for("!Window.IsActive(contextmenu)", 5)

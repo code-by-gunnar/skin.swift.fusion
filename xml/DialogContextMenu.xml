@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Kodi's context menu, always in the middle of the screen. Kodi itself centres this window on the control
+     that had focus and only keeps its background (999) on screen; it also sizes 999 to the buttons. So 999 is a
+     size reference that is never drawn: full width, and at least the screen's height for any number of buttons,
+     which pins the window at 0,0. The panel is sized from the number of buttons instead (ContextPanelShrink). -->
 <window>
 	<defaultcontrol>996</defaultcontrol>
 	<include>Animation_DialogPopupOpenClose</include>
@@ -8,30 +12,71 @@
 	</coordinates>
 	<controls>
 		<include>DialogBackdrop</include>
-		<control type="group">
-			<animation effect="slide" end="0,175" time="0" condition="Window.IsActive(home)">conditional</animation>
-			<control type="image" id="999">
-				<description>background image (resized by Kodi to fit the buttons)</description>
-				<left>0</left>
-				<top>0</top>
-				<width>520</width>
-				<height>1032</height>
-				<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
-			</control>
-			<control type="grouplist" id="996">
-				<description>grouplist for context buttons</description>
-				<left>12</left>
-				<top>12</top>
-				<width>496</width>
-				<height max="1008">auto</height>
-				<usecontrolcoords>true</usecontrolcoords>
-			</control>
+		<control type="image" id="999">
+			<description>size reference only (see top): Kodi sets its height to ctx_sizer_h - ctx_list_h + the buttons' height</description>
+			<left>0</left>
+			<top>0</top>
+			<width>1920</width>
+			<height>ctx_sizer_h</height>
+			<texture />
+		</control>
+		<control type="image">
+			<description>panel, upper half: the two halves of the 10-row panel overlap in the middle; each moves half a
+				row towards the other for every row the menu does not have, so together they are exactly as tall as the
+				buttons. Each half's inner rounded end lies under the other half.</description>
+			<left>ctx_left</left>
+			<top>ctx_panel_top</top>
+			<width>ctx_w</width>
+			<height>ctx_half_h</height>
+			<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
+			<include content="ContextPanelShrink">
+				<param name="end" value="0,ctx_shrink" />
+			</include>
+		</control>
+		<control type="image">
+			<description>panel, lower half</description>
+			<left>ctx_left</left>
+			<top>ctx_lower_top</top>
+			<width>ctx_w</width>
+			<height>ctx_half_h</height>
+			<texture border="26" colordiffuse="surface_group">fusion/rr26.png</texture>
+			<include content="ContextPanelShrink">
+				<param name="end" value="0,ctx_shrink_up" />
+			</include>
+		</control>
+		<control type="grouplist" id="996">
+			<description>Kodi's buttons, centred down the 10-row area; more than 10 scroll</description>
+			<left>ctx_list_left</left>
+			<top>ctx_list_top</top>
+			<width>ctx_list_w</width>
+			<height>ctx_list_h</height>
+			<align>center</align>
+			<usecontrolcoords>true</usecontrolcoords>
+		</control>
+		<control type="image" id="998">
+			<description>more entries above</description>
+			<left>ctx_arrow_left</left>
+			<top>ctx_arrow_up_top</top>
+			<width>icon_size</width>
+			<height>icon_size</height>
+			<texture colordiffuse="text_secondary">fusion/icons/chevron-down.png</texture>
+			<animation effect="rotate" end="180" center="auto" time="0" condition="true">Conditional</animation>
+			<visible>Container(996).HasPrevious</visible>
+		</control>
+		<control type="image" id="997">
+			<description>more entries below</description>
+			<left>ctx_arrow_left</left>
+			<top>ctx_arrow_down_top</top>
+			<width>icon_size</width>
+			<height>icon_size</height>
+			<texture colordiffuse="text_secondary">fusion/icons/chevron-down.png</texture>
+			<visible>Container(996).HasNext</visible>
 		</control>
 		<control type="button" id="1000">
 			<description>button template</description>
 			<left>0</left>
 			<top></top>
-			<width>496</width>
+			<width>ctx_list_w</width>
 			<height>row_h</height>
 			<font>list_title</font>
 			<align>left</align>

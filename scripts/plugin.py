@@ -8,6 +8,9 @@
               state, info page); anything else (add-ons, folders, windows) as itself, run on Select
               through ?action=favourite&n=<index>.
 
+  infopage    no items: loads the Info dialog's page state for &dbtype=&dbid= (info.load). The dialog's
+              hidden list asks for it, so it runs again whenever the dialog's item changes.
+
 RunScript(special://skin/scripts/plugin.py,count_favourites) sets Home's window properties
 fusion_fav_<kind> to each kind's count, so the Favourites screen shows only the rows that have items.
 
@@ -224,7 +227,10 @@ def main():
         if 0 <= index < len(listed) and favourite_command(listed[index]):
             xbmc.executebuiltin(favourite_command(listed[index]))
         return
-    if params.get("info") == "nextup":
+    if params.get("info") == "infopage":
+        import info  # scripts/info.py, beside this file
+        info.load(params.get("dbtype", ""), params.get("dbid", ""))
+    elif params.get("info") == "nextup":
         nextup(handle)
     elif params.get("info") == "favourites" and params.get("kind") in KINDS:
         favourites_of(handle, params["kind"], base)

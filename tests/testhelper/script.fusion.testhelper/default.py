@@ -30,7 +30,9 @@ elif kind == "progress":
 elif kind == "select":
     xbmcgui.Dialog().select("Fusion test", ["First option", "Second option", "Third option"])
 elif kind == "contextmenu":
-    xbmcgui.Dialog().contextmenu(["Play", "Mark as watched", "Information", "Remove"])
+    count = int(params.get("count", 0))  # count=N: a long menu of N numbered entries
+    entries = [f"Entry {i + 1}" for i in range(count)] if count else ["Play", "Mark as watched", "Information", "Remove"]
+    xbmcgui.Dialog().contextmenu(entries)
 elif kind == "multiselect":
     xbmcgui.Dialog().multiselect("Fusion test", ["First option", "Second option", "Third option"], preselect=[1])
 elif kind == "keyboard":

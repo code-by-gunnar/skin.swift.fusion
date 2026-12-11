@@ -13,11 +13,15 @@ def _control(text: str, tag_open: str) -> str:
 
 
 def test_settings_button_column_uses_button_h():
+    """Dialog buttons default to button_h (Includes_Buttons.xml); the settings columns keep that height."""
+    buttons = (XML / "Includes_Buttons.xml").read_text()
+    default = buttons[buttons.index('<include name="DefaultDialogButton">'):]
+    assert '<param name="height">button_h</param>' in default[:default.index("<definition>")]
     for name in ("DialogAddonSettings", "DialogSettings"):
         text = (XML / f"{name}.xml").read_text()
         col = text[text.index('<control type="grouplist" id="9000">'):text.index('id="60"')]
-        heights = re.findall(r'<param name="height" value="([^"]+)"', col)
-        assert heights == ["button_h"] * 3, name
+        assert col.count('content="DefaultDialogButton"') == 3, name
+        assert not re.findall(r'<param name="height" value="([^"]+)"', col), name
         assert "<itemgap>12</itemgap>" in col, name
 
 

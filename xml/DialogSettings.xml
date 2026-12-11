@@ -65,27 +65,27 @@
 				<include>DefaultSettingLabel</include>
 			</control>
 			<control type="grouplist" id="9000">
-				<left>1210</left>
-				<top>92</top>
+				<left>1222</left>
+				<top>80</top>
 				<orientation>vertical</orientation>
-				<width>300</width>
+				<width>288</width>
 				<height>280</height>
 				<itemgap>12</itemgap>
 				<onleft>5</onleft>
 				<onright>5</onright>
 				<include content="DefaultDialogButton">
 					<param name="id" value="28" />
-					<param name="height" value="button_h" />
+					<param name="width" value="288" />
 					<param name="label" value="" />
 				</include>
 				<include content="DefaultDialogButton">
 					<param name="id" value="29" />
-					<param name="height" value="button_h" />
+					<param name="width" value="288" />
 					<param name="label" value="" />
 				</include>
 				<include content="DefaultDialogButton">
 					<param name="id" value="30" />
-					<param name="height" value="button_h" />
+					<param name="width" value="288" />
 					<param name="label" value="" />
 				</include>
 			</control>

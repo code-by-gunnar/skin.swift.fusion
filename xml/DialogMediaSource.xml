@@ -83,23 +83,29 @@
 			<orientation>vertical</orientation>
 		</control>
 		<control type="grouplist" id="9000">
-			<left>880</left>
-			<top>147</top>
+			<description>Browse / Add / Remove: three button_h buttons 28 apart fill the path box's 285 height, 12 right of it</description>
+			<left>897</left>
+			<top>145</top>
+			<width>278</width>
+			<height>285</height>
 			<orientation>vertical</orientation>
+			<itemgap>28</itemgap>
 			<onleft>10</onleft>
 			<onright>10</onright>
 			<ondown>12</ondown>
-			<itemgap>12</itemgap>
 			<include content="DefaultDialogButton">
 				<param name="id" value="11" />
+				<param name="width" value="278" />
 				<param name="label" value="$LOCALIZE[1024]" />
 			</include>
 			<include content="DefaultDialogButton">
 				<param name="id" value="13" />
+				<param name="width" value="278" />
 				<param name="label" value="$LOCALIZE[15019]" />
 			</include>
 			<include content="DefaultDialogButton">
 				<param name="id" value="14" />
+				<param name="width" value="278" />
 				<param name="label" value="$LOCALIZE[1210]" />
 			</include>
 		</control>
@@ -133,6 +139,7 @@
 			<width>1200</width>
 			<align>center</align>
 			<orientation>horizontal</orientation>
+			<itemgap>12</itemgap>
 			<onup>12</onup>
 			<include content="DefaultDialogButton">
 				<param name="id" value="18" />

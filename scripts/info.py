@@ -6,7 +6,9 @@ context menu, so this fills the gaps through JSON-RPC (never the database direct
   load       window properties ResumeMinutes, MinutesLeft, Watched (1/0), Favourite (1/0), Tomatometer
              (Rotten Tomatoes critics %, when the item has one) and,
              for shows, seasons and episodes, ShowPath (the show's library folder: the seasons
-             rail opens into it, the episodes rail lists from it)
+             rail opens into it, the episodes rail lists from it). Run by the dialog's onload, and
+             through load() by its hidden list (plugin.py ?info=infopage) when Information chosen
+             inside the open dialog swaps the item without running onload again.
   watched    toggle watched (movie, episode, or every episode of a show / season)
   favourite  add to / remove from Kodi favourites
   menu       the on-screen "..." menu (a remote without a context-menu key reaches it)
@@ -124,6 +126,23 @@ class Item:
             rpc("VideoLibrary.SetEpisodeDetails", episodeid=ep["episodeid"], **state)
 
 
+# every property load() sets: all cleared first, so a new title never shows the previous one's state
+PAGE_PROPERTIES = ("ResumeMinutes", "MinutesLeft", "ShowPath", "Tomatometer", "Favourite", "Watched",
+                   "PlotExpanded")
+
+
+def load(dbtype, dbid):
+    """The page state for the dialog's item; nothing but cleared properties for anything unsupported."""
+    for name in PAGE_PROPERTIES:
+        WIN.clearProperty(name)
+    if dbtype not in SUPPORTED or not dbid.isdigit():
+        return
+    try:
+        publish(Item(dbtype, dbid))
+    except RpcError:
+        pass  # logged
+
+
 def publish(item):
     position = item.resume.get("position", 0)
     total = item.resume.get("total", 0) or item.runtime
@@ -191,11 +210,7 @@ def menu(item):
         entries.append((word(13511), "SendClick(12003,10)"))
     if cond("Control.IsEnabled(6)"):
         entries.append((word(184), "SendClick(12003,6)"))
-    # Kodi centres its context menu on the focused control: park focus on the invisible centre anchor
-    xbmc.executebuiltin("SetFocus(405)", True)
-    time.sleep(0.1)
     choice = xbmcgui.Dialog().contextmenu([label for label, _ in entries])
-    xbmc.executebuiltin("SetFocus(404)")
     if choice < 0:
         return
     action = entries[choice][1]
@@ -214,12 +229,15 @@ def open_season(season):
     xbmc.executebuiltin(f"ActivateWindow(Videos,{path}{season}/,return)")
 
 
-ACTIONS = {"load": publish, "watched": toggle_watched, "favourite": toggle_favourite, "menu": menu}
+ACTIONS = {"watched": toggle_watched, "favourite": toggle_favourite, "menu": menu}
 
 
 def main(argv):
     if len(argv) == 3 and argv[1] == "season" and argv[2].isdigit():
         open_season(argv[2])
+        return
+    if len(argv) == 4 and argv[1] == "load":
+        load(argv[2], argv[3])
         return
     if len(argv) < 4 or argv[1] not in ACTIONS or argv[2] not in SUPPORTED or not argv[3].isdigit():
         return

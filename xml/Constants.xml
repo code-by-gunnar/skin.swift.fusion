@@ -100,6 +100,23 @@
 	<constant name="badge_inset">12</constant><!-- the chip's distance from a tile's top and right edges -->
 	<!-- Menu cards (More, Settings: FusionMenuCardLayouts); Settings fits a row of four and two of up to
 	     four under two headings, so its cards are shorter -->
+	<!-- Context menu (DialogContextMenu): a panel in the middle of the screen, up to 10 rows, longer menus scroll -->
+	<constant name="ctx_w">520</constant>
+	<constant name="ctx_left">700</constant><!-- (1920 - ctx_w) / 2 -->
+	<constant name="ctx_panel_h">864</constant><!-- ctx_list_h + 2 x 12 padding -->
+	<constant name="ctx_panel_top">108</constant><!-- (1080 - ctx_panel_h) / 2 -->
+	<constant name="ctx_list_w">496</constant><!-- ctx_w - 2 x 12 padding -->
+	<constant name="ctx_list_left">712</constant><!-- ctx_left + 12 -->
+	<constant name="ctx_list_h">840</constant><!-- 10 x row_h -->
+	<constant name="ctx_list_top">120</constant><!-- ctx_panel_top + 12 -->
+	<constant name="ctx_half_h">458</constant><!-- ctx_panel_h / 2 + 26: each panel half's inner rounded end hides under the other half -->
+	<constant name="ctx_lower_top">514</constant><!-- ctx_panel_top + ctx_panel_h / 2 - 26 -->
+	<constant name="ctx_shrink">42</constant><!-- row_h / 2: each half of the panel moves in this far per missing row -->
+	<constant name="ctx_shrink_up">-42</constant><!-- -ctx_shrink -->
+	<constant name="ctx_sizer_h">1920</constant><!-- 1080 + ctx_list_h: see DialogContextMenu image 999 -->
+	<constant name="ctx_arrow_left">942</constant><!-- (1920 - icon_size) / 2 -->
+	<constant name="ctx_arrow_up_top">66</constant><!-- ctx_panel_top - icon_size - 6 -->
+	<constant name="ctx_arrow_down_top">978</constant><!-- ctx_panel_top + ctx_panel_h + 6 -->
 	<constant name="menu_item_w">400</constant><!-- card + 40 gap -->
 	<constant name="menu_card_w">360</constant>
 	<constant name="menu_item_h">260</constant>

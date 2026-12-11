@@ -115,3 +115,32 @@ class Restore:
             "lastplayed": b["lastplayed"], "resume": {"position": b["resume"]["position"], "total": b["resume"]["total"]}})
         after = self.kodi.rpc("VideoLibrary.GetMovieDetails", {"movieid": self.id, "properties": MOVIE_PROPS})["moviedetails"]
         assert after == b, (after, b)
+
+
+def _spans(values, colour, gap=40):
+    """Runs of `colour` along one pixel line; text inside the panel leaves gaps shorter than `gap`."""
+    xs = [i for i, v in enumerate(values) if v == colour]
+    assert xs, "context menu panel not found"
+    spans, start = [], xs[0]
+    for prev, x in zip(xs, xs[1:] + [None]):
+        if x is None or x - prev > gap:
+            spans.append((start, prev))
+            start = x
+    return max(spans, key=lambda sp: sp[1] - sp[0])
+
+
+def assert_menu_centred(shot):
+    """Kodi's context menu panel (surface_group, 131314: the only large area of that exact grey) sits in
+    the middle of the screen, across and down, wherever the control it was opened from is."""
+    from PIL import Image
+    img = Image.open(shot).convert("RGB")
+    w, h = img.size
+    panel = (0x13, 0x13, 0x14)
+    lo, hi = _spans(list(img.crop((0, h // 2, w, h // 2 + 1)).getdata()), panel)
+    x = (lo + hi) // 2
+    # down the panel the focused row's highlight interrupts the grey for a whole row (row_h of 1080)
+    top, bottom = _spans(list(img.crop((x, 0, x + 1, h)).getdata()), panel, gap=h * 90 // 1080)
+    across, down = (lo + hi) / 2 / w, (top + bottom) / 2 / h
+    assert abs(across - 0.5) < 0.04, f"panel centre at {across:.2f} of the width"
+    assert abs(down - 0.5) < 0.04, f"panel centre at {down:.2f} of the height"
+    return top / h, bottom / h

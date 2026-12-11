@@ -1,3 +1,11 @@
+[B]1.0.1[/B]
+• Info page: Information on a season in a show's Seasons row opens the full season page (backdrop, logo, buttons)
+• Info page: Information chosen inside the page shows the new title's own resume time, watched mark and ratings
+• Context menu: always in the middle of the screen, at most 10 rows; longer menus scroll, with arrows
+• Add and edit source: buttons fit beside the path list; OK and Cancel no longer touch
+• Set content and other settings dialogs: buttons no longer touch the settings panel
+• Dialog buttons are the same height as the rest of the skin
+
 [B]1.0.0[/B]
 • First release of Swift Fusion
 • Home: Continue watching, Next up, recently added movies and episodes, unwatched movies

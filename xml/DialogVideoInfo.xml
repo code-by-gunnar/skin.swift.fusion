@@ -14,6 +14,7 @@
 	<onload>ClearProperty(ShowPath,12003)</onload>
 	<onload>ClearProperty(PlotExpanded,12003)</onload>
 	<onload>ClearProperty(Tomatometer,12003)</onload>
+	<!-- page state on every open; list 406 reloads it when the item changes inside the open dialog -->
 	<onload>RunScript(special://skin/scripts/info.py,load,$INFO[ListItem.DBType],$INFO[ListItem.DBID])</onload>
 	<backgroundcolor>surface_base</backgroundcolor>
 	<controls>
@@ -24,6 +25,19 @@
 			<width>1920</width>
 			<height>1080</height>
 			<texture colordiffuse="surface_base">colors/white.png</texture>
+		</control>
+		<control type="list" id="406">
+			<description>page state for an item swapped in while the dialog is open: Information chosen inside it
+				replaces the item without running onload again. The skin plugin runs scripts/info.py load and lists
+				nothing; Kodi refetches the list whenever the item changes (a reopened item keeps the same path, so
+				onload loads that case). A hidden container would not load, so it is a 1px list nothing navigates to.</description>
+			<left>0</left>
+			<top>0</top>
+			<width>1</width>
+			<height>1</height>
+			<itemlayout width="1" height="1" />
+			<focusedlayout width="1" height="1" />
+			<content>plugin://skin.swift.fusion/?info=infopage&amp;dbtype=$INFO[ListItem.DBType]&amp;dbid=$INFO[ListItem.DBID]</content>
 		</control>
 		<control type="group">
 			<description>hero: fanart anchored top-right (hero_art_w x hero_art_h), fading left and down into surface_base; fades out while the rails below have focus</description>
@@ -365,15 +379,6 @@
 				<width>1920</width>
 				<height>edge_top</height>
 			</control>
-		</control>
-		<control type="button" id="405">
-			<description>invisible focus anchor at the screen centre: Kodi opens a context menu centred on the focused control, info.py moves focus here first (the menu must not open at the ⋯ button)</description>
-			<left>959</left>
-			<top>539</top>
-			<width>2</width>
-			<height>2</height>
-			<texturefocus />
-			<texturenofocus />
 		</control>
 		<control type="group">
 			<description>Kodi's own buttons, clicked by the primary button (8 play from the beginning, 9 resume -

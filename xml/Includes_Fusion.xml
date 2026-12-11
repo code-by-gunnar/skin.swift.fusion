@@ -1757,6 +1757,23 @@
 		</definition>
 	</include>
 
+	<!-- Context menu panel: one slide of $PARAM[end] for every button the menu does not have, from the 2nd to the
+	     10th (Kodi numbers its buttons 1001 up). The panel's two halves sliding towards each other end up exactly
+	     the buttons' height. -->
+	<include name="ContextPanelShrink">
+		<definition>
+			<animation effect="slide" end="$PARAM[end]" time="0" condition="!Control.IsVisible(1002)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[end]" time="0" condition="!Control.IsVisible(1003)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[end]" time="0" condition="!Control.IsVisible(1004)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[end]" time="0" condition="!Control.IsVisible(1005)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[end]" time="0" condition="!Control.IsVisible(1006)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[end]" time="0" condition="!Control.IsVisible(1007)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[end]" time="0" condition="!Control.IsVisible(1008)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[end]" time="0" condition="!Control.IsVisible(1009)">Conditional</animation>
+			<animation effect="slide" end="$PARAM[end]" time="0" condition="!Control.IsVisible(1010)">Conditional</animation>
+		</definition>
+	</include>
+
 	<!-- ============ Info dialog (DialogVideoInfo) ============ -->
 
 	<!-- Coloured badge (resolution, HDR, codecs): a disabled auto-width button, so the fill hugs the text. -->
@@ -1940,7 +1957,9 @@
 		</definition>
 	</include>
 	<variable name="FusionInfoRailPath">
-		<value condition="String.IsEqual(ListItem.DBType,tvshow)">plugin://script.embuary.helper/?info=getseasons&amp;dbid=$INFO[ListItem.DBID]&amp;reload=$INFO[Window(home).Property(EmbuaryWidgetUpdate)]</value>
+		<!-- the show's library folder, not a plugin list: Kodi reloads a season's Info from the library by
+		     its path, and a plugin path leaves that page without its id, art and buttons -->
+		<value condition="String.IsEqual(ListItem.DBType,tvshow)">videodb://tvshows/titles/$INFO[ListItem.DBID]/?reload=$INFO[Window(home).Property(EmbuaryWidgetUpdate)]</value>
 		<!-- the show folder from scripts/info.py: plugin episodes (Home rails) carry no TvShowDBID -->
 		<value condition="$EXP[fusion_info_episode_rail] + !String.IsEmpty(Window(12003).Property(ShowPath))">$INFO[Window(12003).Property(ShowPath)]$INFO[ListItem.Season]/?reload=$INFO[Window(home).Property(EmbuaryWidgetUpdate)]</value>
 		<value condition="String.IsEqual(ListItem.DBType,movie)">plugin://script.embuary.helper/?info=getsimilar&amp;dbid=$INFO[ListItem.DBID]&amp;type=movie</value>
