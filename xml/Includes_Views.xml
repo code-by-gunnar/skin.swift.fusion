@@ -137,7 +137,7 @@
 				<width>row_imdb_w</width>
 				<height>row_imdb_h</height>
 				<aspectratio>keep</aspectratio>
-				<texture colordiffuse="$PARAM[secondary]">fusion/ratings/imdb.png</texture>
+				<texture colordiffuse="$PARAM[secondary]">fusion/ratings/imdb_row.png</texture>
 				<visible>!String.IsEmpty(ListItem.Rating(imdb))</visible>
 			</control>
 			<control type="label">

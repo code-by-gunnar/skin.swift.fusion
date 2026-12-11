@@ -106,12 +106,13 @@ def test_settings_tile_icons_all_lucide():
 
 
 def test_rating_marks():
-    # 128 px high one-colour masks (tinted grey in XML): IMDb and TMDB badges with the name cut out,
-    # tomato (fresh) and splat (rotten)
-    for name in ("imdb", "tmdb", "rt_fresh", "rt_rotten"):
+    # one-colour masks (tinted grey in XML) cut from tools/assets/rating_logos.png, saved at twice their shown
+    # height: IMDb with its letters cut out, the tomato, TMDB; the rotten splat drawn
+    heights = {"imdb": 60, "imdb_row": 40, "tmdb": 40, "rt_fresh": 60, "rt_rotten": 60}
+    for name, height in heights.items():
         im = Image.open(FUSION / "ratings" / f"{name}.png").convert("RGBA")
-        assert im.height == 128, name
-        assert im.getpixel((0, 0))[3] == 0  # rounded / round: transparent corner
+        assert im.height == height, name
+        assert im.getpixel((0, 0))[3] < 40, name  # rounded / round: transparent corner
         assert {px[:3] for px in im.getdata() if px[3]} == {(255, 255, 255)}, name  # white: a mask
     badge = Image.open(FUSION / "ratings" / "imdb.png").convert("RGBA")
-    assert badge.getpixel((12, 64))[3] == 255 and badge.getpixel((badge.width // 2, 64))[3] < 255  # letters cut out
+    assert badge.getpixel((6, 30))[3] > 240 and min(badge.getpixel((x, 30))[3] for x in range(20, 60)) < 60  # letters cut out

@@ -187,56 +187,43 @@ def default_icon(name: str) -> Image.Image:
     return canvas
 
 
-# Rating marks (media/fusion/ratings): where a score comes from, as one-colour masks tinted in XML (grey
-# beside the score, like the rest of the details line). Name badges with the letters cut out and a drawn
-# tomato / splat: not the sites' logo artwork. 128 px high, shown at chip or row height.
-RATING_H = 128
+# Rating marks (media/fusion/ratings): where a score comes from, as one-colour masks tinted in XML. Cut from
+# the owner's greyscale logo sheet (tools/assets/rating_logos.png: IMDb, tomato, TMDB side by side) and saved
+# at twice the size they are shown, so Kodi shrinks them only 2x and they stay sharp. Rotten Tomatoes'
+# rotten splat is not on the sheet: drawn here.
+RATING_SHEET = Path(__file__).resolve().parent / "assets" / "rating_logos.png"
+RATING_COLUMNS = {"imdb": (60, 760), "tomato": (830, 1320), "tmdb": (1370, 2130)}  # x ranges on the sheet
 
 
-def mask(big: Image.Image, w: int, h: int) -> Image.Image:
-    """A supersampled L image as a white mask w x h."""
-    im = Image.new("RGBA", (w, h), (255, 255, 255, 0))
-    im.putalpha(big.resize((w, h), Image.LANCZOS))
-    return im
+def sheet_mark(name: str, height: int) -> Image.Image:
+    """One logo off the sheet as a white mask `height` px high. IMDb's grey box is the mark and its dark
+    letters are cut out of it; the tomato and TMDB are solid shapes."""
+    sheet = Image.open(RATING_SHEET).convert("RGBA")
+    x0, x1 = RATING_COLUMNS[name]
+    logo = sheet.crop((x0, 0, x1, sheet.height))
+    logo = logo.crop(logo.getchannel("A").point(lambda a: 255 if a > 128 else 0).getbbox())
+    alpha = logo.getchannel("A")
+    if name == "imdb":  # letters (dark, ~35) out, box (grey, ~150) in, a ramp between for clean edges
+        box = logo.convert("L").point(lambda v: max(0, min(255, round((v - 60) * 255 / 70))))
+        alpha = ImageChops.multiply(alpha, box)
+    width = round(logo.width * height / logo.height)
+    mark = Image.new("RGBA", (width, height), (255, 255, 255, 0))
+    mark.putalpha(alpha.resize((width, height), Image.LANCZOS))
+    return mark
 
 
-def name_badge(text: str) -> Image.Image:
-    font = ImageFont.truetype(str(ROOT / "fonts" / "Inter-Bold.ttf"), round(RATING_H * 0.62) * SS)
-    left, top, right, bottom = font.getbbox(text)
-    pad = RATING_H * 0.2 * SS
-    w, h = round(right - left + 2 * pad), RATING_H * SS
-    big = Image.new("L", (w, h), 0)
-    draw = ImageDraw.Draw(big)
-    draw.rounded_rectangle((0, 0, w - 1, h - 1), radius=h * 0.2, fill=255)
-    draw.text(((w - (right - left)) / 2 - left, (h - (bottom - top)) / 2 - top), text, font=font, fill=0)
-    return mask(big, round(w / SS), RATING_H)
-
-
-def tomato(fresh: bool) -> Image.Image:
-    """Fresh: a tomato with a star of leaves set off by a thin gap. Rotten: a splat."""
-    n = RATING_H * SS
+def rotten_splat(height: int) -> Image.Image:
+    n = height * SS
     big = Image.new("L", (n, n), 0)
-    draw = ImageDraw.Draw(big)
-    c = n / 2
-    if fresh:
-        def star(scale):
-            points = []
-            for i in range(10):  # five leaves around the stem
-                r = n * (0.3 if i % 2 == 0 else 0.1) * scale
-                a = math.pi * i / 5 - math.pi / 2
-                points.append((c + r * math.cos(a), n * 0.24 + r * 0.55 * math.sin(a)))
-            return points
-        draw.ellipse((n * 0.06, n * 0.2, n * 0.94, n * 0.96), fill=255)
-        draw.polygon(star(1.3), fill=0)
-        draw.polygon(star(1.0), fill=255)
-    else:
-        blob = []
-        for i in range(24):  # a round body with alternating bumps
-            r = n * (0.44 if i % 2 == 0 else 0.34) * (0.92 if i % 6 == 3 else 1)
-            a = 2 * math.pi * i / 24
-            blob.append((c + r * math.cos(a), c + r * math.sin(a)))
-        draw.polygon(blob, fill=255)
-    return mask(big, RATING_H, RATING_H)
+    blob = []
+    for i in range(24):  # a round body with alternating bumps
+        r = n * (0.46 if i % 2 == 0 else 0.36) * (0.92 if i % 6 == 3 else 1)
+        a = 2 * math.pi * i / 24
+        blob.append((n / 2 + r * math.cos(a), n / 2 + r * math.sin(a)))
+    ImageDraw.Draw(big).polygon(blob, fill=255)
+    mark = Image.new("RGBA", (height, height), (255, 255, 255, 0))
+    mark.putalpha(big.resize((height, height), Image.LANCZOS))
+    return mark
 
 
 def wordmark(scale: int = 2) -> tuple[Image.Image, Image.Image]:
@@ -328,10 +315,12 @@ def build() -> dict[Path, bytes]:
         tile = Image.new("RGBA", (256, 256), (255, 255, 255, 0))
         tile.alpha_composite(icon(glyph, 128), (64, 64))
         files[ROOT / "media" / "icons" / "settings" / f"{name}.png"] = tile
-    files[OUT / "ratings" / "imdb.png"] = name_badge("IMDb")
-    files[OUT / "ratings" / "tmdb.png"] = name_badge("TMDB")
-    files[OUT / "ratings" / "rt_fresh.png"] = tomato(True)
-    files[OUT / "ratings" / "rt_rotten.png"] = tomato(False)
+    # shown 30 px high on the info page (IMDb, tomato, splat), TMDB's bare wordmark 20; IMDb 20 in list rows
+    files[OUT / "ratings" / "imdb.png"] = sheet_mark("imdb", 60)
+    files[OUT / "ratings" / "imdb_row.png"] = sheet_mark("imdb", 40)
+    files[OUT / "ratings" / "tmdb.png"] = sheet_mark("tmdb", 40)
+    files[OUT / "ratings" / "rt_fresh.png"] = sheet_mark("tomato", 60)
+    files[OUT / "ratings" / "rt_rotten.png"] = rotten_splat(60)
     for name in DEFAULTS:
         files[ROOT / "media" / f"Default{name}.png"] = default_icon(name)
     for code, name in WEATHER.items():
