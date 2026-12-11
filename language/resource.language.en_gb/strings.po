@@ -923,12 +923,6 @@ msgid "System"
 msgstr ""
 
 #: /xml/Home.xml
-#. Skin wordmark in the top bar
-msgctxt "#32000"
-msgid "Fusion"
-msgstr ""
-
-#: /xml/Home.xml
 #. Home rail: in-progress movies and episodes
 msgctxt "#32001"
 msgid "Continue watching"

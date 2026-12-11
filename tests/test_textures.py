@@ -63,3 +63,13 @@ def test_weather_icons_cover_every_kodi_code():
 def test_badge_pill_is_badge_high():
     # the unwatched-count pill stretches sideways only, so its height must equal badge_size (36)
     assert Image.open(FUSION / "badge_pill.png").size == (72, 36)
+
+
+def test_wordmark_layers_stack():
+    # the top bar draws both at the same rect: same size, so the dot cannot drift off the i
+    body = Image.open(FUSION / "wordmark.png").convert("RGBA")
+    dot = Image.open(FUSION / "wordmark_dot.png").convert("RGBA")
+    assert body.size == dot.size and body.height == 2 * 68  # 2x topbar_h
+    bx0, _, bx1, _ = body.getchannel("A").getbbox()
+    dx0, dy0, dx1, dy1 = dot.getchannel("A").getbbox()
+    assert bx0 < dx0 < dx1 < bx1 and dy1 < body.height // 2

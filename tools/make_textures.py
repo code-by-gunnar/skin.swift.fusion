@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate media/fusion/*.png: white/alpha masks (tinted in XML via colordiffuse), 64px Lucide icons and
-the built-in weather icon pack (128px Lucide weather glyphs, one per Kodi weather code).
+the top-bar wordmark and the built-in weather icon pack (128px Lucide weather glyphs, one per Kodi weather code).
 
 Deterministic. `--check` exits 1 if regenerating would change any file instead of writing.
 Needs Pillow and resvg-py (see .venv).
@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 import resvg_py
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "media" / "fusion"
@@ -113,6 +113,32 @@ def icon(name: str, size: int = 64) -> Image.Image:
     return Image.open(io.BytesIO(bytes(data))).convert("RGBA")
 
 
+def wordmark() -> tuple[Image.Image, Image.Image]:
+    """Top-bar wordmark "fusion" as two same-size white masks, stacked in XML: the word with a dotless i
+    (tinted text_primary) and the i's dot alone (tinted accent). Drawn at 2x: 88 px Inter Bold (the section
+    font is 44) in a canvas 2 x topbar_h high, ink centred vertically. The dot is a circle bigger than Inter's
+    own tittle, centred on the stem with a small gap, so it rises just above the f."""
+    size, h, d, gap = 88, 136, 18, 5  # dot diameter and gap above the stem, in 2x px
+    font = ImageFont.truetype(str(ROOT / "fonts" / "Inter-Bold.ttf"), size * SS)
+    stem = font.getbbox("\u0131")  # dotless i
+    dot_box = (font.getlength("fus") + (stem[0] + stem[2] - d * SS) / 2, stem[1] - (gap + d) * SS)
+    word = "fus\u0131on"
+    left, top, right, bottom = font.getbbox(word)
+    top = min(top, dot_box[1])
+    w = (right - left) // SS + 4
+    ox, oy = 2 * SS - left, (h * SS - (bottom - top)) // 2 - top
+    body, dot = Image.new("L", (w * SS, h * SS), 0), Image.new("L", (w * SS, h * SS), 0)
+    ImageDraw.Draw(body).text((ox, oy), word, font=font, fill=255)
+    x, y = ox + dot_box[0], oy + dot_box[1]
+    ImageDraw.Draw(dot).ellipse((x, y, x + d * SS, y + d * SS), fill=255)
+
+    def mask(big: Image.Image) -> Image.Image:
+        im = Image.new("RGBA", (w, h), (255, 255, 255, 0))
+        im.putalpha(big.resize((w, h), Image.LANCZOS))
+        return im
+    return mask(body), mask(dot)
+
+
 def build() -> dict[Path, bytes]:
     files: dict[Path, Image.Image] = {}
     for r in (14, 16, 24, 26):
@@ -131,6 +157,7 @@ def build() -> dict[Path, bytes]:
     files[OUT / "pill.png"] = rounded(112, 56, 28)
     files[OUT / "badge_pill.png"] = rounded(72, 36, 18)  # unwatched-count badge: exactly badge_size high, stretched sideways only (border="18,0,18,0")
     files[OUT / "circle.png"] = rounded(128, 128, 64)
+    files[OUT / "wordmark.png"], files[OUT / "wordmark_dot.png"] = wordmark()
     # keyboard/numeric keys: Estuary's roundbutton-fo geometry (80 px circle centred in 120), so the
     # focus circle of a key in a tight grid (negative itemgap) does not overlap its neighbours
     inset = Image.new("RGBA", (120, 120), (255, 255, 255, 0))

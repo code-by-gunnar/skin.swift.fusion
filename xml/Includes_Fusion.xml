@@ -485,13 +485,18 @@
 					<itemgap>8</itemgap>
 					<onright>9020</onright>
 					<ondown>$PARAM[ondown]</ondown>
-					<control type="label">
+					<!-- wordmark: "fusıon" and its i-dot, two same-size masks from tools/make_textures.py -->
+					<control type="group">
 						<width>220</width>
 						<height>topbar_h</height>
-						<font>section</font>
-						<aligny>center</aligny>
-						<textcolor>text_primary</textcolor>
-						<label>$LOCALIZE[32000]</label>
+						<control type="image">
+							<aspectratio align="left">keep</aspectratio>
+							<texture colordiffuse="text_primary">fusion/wordmark.png</texture>
+						</control>
+						<control type="image">
+							<aspectratio align="left">keep</aspectratio>
+							<texture colordiffuse="accent">fusion/wordmark_dot.png</texture>
+						</control>
 					</control>
 					<include content="TopBarTab">
 						<param name="id" value="9010" />
