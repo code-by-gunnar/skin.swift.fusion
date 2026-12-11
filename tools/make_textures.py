@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 import resvg_py
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "media" / "fusion"
@@ -54,6 +54,22 @@ def rounded(w: int, h: int, r: float) -> Image.Image:
     im = Image.new("RGBA", (w, h), (255, 255, 255, 0))
     im.putalpha(alpha)
     return im
+
+
+def inverse(im: Image.Image) -> Image.Image:
+    """White where `im` is transparent: the outside of a rounded shape."""
+    out = Image.new("RGBA", im.size, (255, 255, 255, 0))
+    out.putalpha(im.getchannel("A").point(lambda a: 255 - a))
+    return out
+
+
+def outline(w: int, h: int, r: float, width: int, inner_r: float) -> Image.Image:
+    """A rounded ring: rounded(w, h, r) minus rounded(w - 2 width, h - 2 width, inner_r) inset by width."""
+    ring = rounded(w, h, r)
+    hole = Image.new("L", (w, h), 0)
+    hole.paste(rounded(w - 2 * width, h - 2 * width, inner_r).getchannel("A"), (width, width))
+    ring.putalpha(ImageChops.subtract(ring.getchannel("A"), hole))
+    return ring
 
 
 def ramp(w: int, h: int, vertical: bool) -> Image.Image:
@@ -129,6 +145,12 @@ def build() -> dict[Path, bytes]:
     files[OUT / "mask_tile24.png"] = rounded(208, 312, 24)  # poster tile
     files[OUT / "mask_tile24_wide.png"] = rounded(448, 252, 24)  # landscape tile
     files[OUT / "mask_tile24_banner.png"] = rounded(860, 159, 24)  # banner tile (library view 55)
+    # Media info 3 banner rows (mi2_list_w x mi3_banner_h, radius 16). Kodi crops `scale` art by drawing it
+    # oversized and clipping, which also stretches a diffuse mask, so the corners are an overlay instead:
+    # page-coloured outside the radius (tint surface_base). The focus ring is an outline 6px wide whose
+    # inner edge is that same radius-16 curve.
+    files[OUT / "banner_corners.png"] = inverse(rounded(600, 111, 16))
+    files[OUT / "banner_ring.png"] = outline(612, 123, 22, 6, 16)
     # 256 across the ramp, not 8: Kodi filters the stretched texture against its transparent edge, so
     # half a texel at each end fades out (8 px wide -> the last 120 px of a 1920 scrim showed through)
     files[OUT / "gradient_bottom.png"] = ramp(256, 512, vertical=True)

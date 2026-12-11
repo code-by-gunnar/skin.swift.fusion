@@ -435,8 +435,10 @@
 
 	<!-- Top-bar tab: pill button. White fill when focused; surface_focus pill when it is the current
 	     section (selected) and not focused. A library tab (library_path) opens its node in the Videos
-	     window; when Videos is already open (the other library tab) Kodi ignores ActivateWindow, so the
-	     tab uses ReplaceWindow, which switches the folder and keeps Back going to Home. -->
+	     window with "return" (Back at the node goes Home). When Videos is already open (the other library
+	     tab) Kodi ignores ActivateWindow, and switching its folder in place (ReplaceWindow, Container.Update)
+	     leaves Kodi's remembered start folder stale: reopening that node from Home later would resume the
+	     other one. So the tab swaps the Videos window for Home and opens the node afresh. -->
 	<include name="TopBarTab">
 		<param name="is_library">false</param>
 		<param name="library_path"></param>
@@ -459,8 +461,9 @@
 				<alttexturenofocus border="28" colordiffuse="surface_focus">fusion/pill.png</alttexturenofocus>
 				<usealttexture>$PARAM[selected]</usealttexture>
 				<onclick condition="!$PARAM[is_library]">$PARAM[onclick]</onclick>
-				<onclick condition="$PARAM[is_library] + !Window.IsActive(videos)">ActivateWindow(Videos,$PARAM[library_path],return)</onclick>
-				<onclick condition="$PARAM[is_library] + Window.IsActive(videos)">ReplaceWindow(Videos,$PARAM[library_path],return)</onclick>
+				<!-- Kodi checks each condition just before its action: leave Videos first, then always open -->
+				<onclick condition="$PARAM[is_library] + Window.IsActive(videos)">ReplaceWindow(home)</onclick>
+				<onclick condition="$PARAM[is_library]">ActivateWindow(Videos,$PARAM[library_path],return)</onclick>
 			</control>
 		</definition>
 	</include>

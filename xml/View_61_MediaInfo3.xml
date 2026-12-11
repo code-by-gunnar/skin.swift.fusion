@@ -52,16 +52,12 @@
 	</include>
 
 	<!-- One banner (or the title card when there is none) with its status badge; a focus ring on the focused one. -->
+	<!-- One banner row: the banner, else landscape art or fanart cropped to the strip (FusionBannerArt),
+	     else the title card. Corners: Kodi crops `scale` art by drawing it oversized, which would stretch
+	     a diffuse mask, so a page-coloured overlay (banner_corners) rounds them to radius 16 instead; the
+	     focus ring (banner_ring) is a 6px outline whose inner edge is the same curve. -->
 	<include name="FusionBannerRow">
 		<definition>
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>mi3_ring_w</width>
-				<height>mi3_ring_h</height>
-				<texture border="20" colordiffuse="focus_fill">fusion/rr26.png</texture>
-				<visible>$PARAM[focused]</visible>
-			</control>
 			<control type="group">
 				<left>6</left>
 				<top>6</top>
@@ -69,6 +65,14 @@
 				<height>mi3_banner_h</height>
 				<control type="image">
 					<texture border="16" colordiffuse="surface_control">fusion/rr16.png</texture>
+				</control>
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>48</width>
+					<height>48</height>
+					<texture colordiffuse="text_secondary">fusion/icons/arrow-left.png</texture>
+					<visible>ListItem.IsParentFolder</visible>
 				</control>
 				<control type="label">
 					<left>24</left>
@@ -82,21 +86,25 @@
 				<control type="image">
 					<aspectratio>scale</aspectratio>
 					<fadetime>120</fadetime>
-					<texture diffuse="fusion/mask_tile24_banner.png" background="true">$VAR[FusionBannerArt]</texture>
+					<texture background="true">$VAR[FusionBannerArt]</texture>
 					<visible>!ListItem.IsParentFolder</visible>
 				</control>
 				<control type="image">
-					<centerleft>50%</centerleft>
-					<centertop>50%</centertop>
-					<width>48</width>
-					<height>48</height>
-					<texture colordiffuse="text_secondary">fusion/icons/arrow-left.png</texture>
-					<visible>ListItem.IsParentFolder</visible>
+					<texture colordiffuse="surface_base">fusion/banner_corners.png</texture>
 				</control>
 				<include content="FusionStatusBadge">
 					<param name="right" value="badge_inset" />
 					<param name="top" value="badge_inset" />
 				</include>
+			</control>
+			<!-- on top: hollow, and above the corner overlay -->
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>mi3_ring_w</width>
+				<height>mi3_ring_h</height>
+				<texture colordiffuse="focus_fill">fusion/banner_ring.png</texture>
+				<visible>$PARAM[focused]</visible>
 			</control>
 		</definition>
 	</include>

@@ -311,7 +311,9 @@ def test_topbar_weather_group(kodi):
 
 def test_library_tabs_switch_inside_videos(kodi):
     """Movies <-> TV shows from the top bar while the Videos window is open: Kodi ignores
-    ActivateWindow for the open window, so the tab must still switch (ReplaceWindow); Back goes Home."""
+    ActivateWindow for the open window, so the tab must still switch; Back goes Home. Then each node
+    reopened from Home lands on itself: a switch done in place would leave Kodi's remembered start
+    folder stale, and reopening it would resume the other node."""
     _home(kodi)
     kodi.builtin("ActivateWindow(Videos,videodb://tvshows/titles/,return)")
     assert kodi.wait_for("String.StartsWith(Container.FolderPath,videodb://tvshows/titles)", 8)
@@ -322,3 +324,10 @@ def test_library_tabs_switch_inside_videos(kodi):
         assert kodi.wait_for(f"String.StartsWith(Container.FolderPath,{path})", 8), f"tab {tab} did not switch"
     kodi.press("Back")
     assert kodi.wait_for("Window.IsActive(home)", 8)
+    for tab, path in ((9011, "videodb://movies/titles"), (9012, "videodb://tvshows/titles")):
+        kodi.builtin(f"SetFocus({tab})")
+        assert kodi.wait_for(f"Control.HasFocus({tab})", 3)
+        kodi.press("Select")
+        assert kodi.wait_for(f"String.StartsWith(Container.FolderPath,{path})", 8), f"tab {tab} from Home"
+        kodi.press("Back")
+        assert kodi.wait_for("Window.IsActive(home)", 8)
