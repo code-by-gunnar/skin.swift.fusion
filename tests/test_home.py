@@ -116,9 +116,21 @@ def test_lower_rails_and_tab_focus(kodi, library):
     kodi.screenshot("06-home-tab-focus")
 
 
+def _skip_if_owner_history_fills_rails(kodi):
+    """Continue watching and Next up can only be empty if the owner's own watch history leaves them empty
+    once the test seed is cleared; tests never change that history, so they skip instead."""
+    own = []
+    for url in ("plugin://script.embuary.helper/?info=getinprogress", "plugin://skin.swift.fusion/?info=nextup"):
+        own += kodi.rpc("Files.GetDirectory", {"directory": url, "media": "video"}).get("files") or []
+    if own:
+        pytest.skip("the owner's own watch history fills Continue watching / Next up: " +
+                    ", ".join(sorted({f["label"] for f in own})))
+
+
 def test_empty_rails_hidden(kodi, library):
     library.clear()
     try:
+        _skip_if_owner_history_fills_rails(kodi)
         _home(kodi)
         # an empty rail: header hidden, list disabled (draws nothing, cannot take focus)
         assert kodi.wait_for("!Control.IsVisible(5101) + !Control.IsVisible(5201)", RAIL_LOAD)
@@ -244,6 +256,7 @@ def test_navigation_seeded(kodi, library):
 def test_navigation_empty(kodi, library):
     library.clear()
     try:
+        _skip_if_owner_history_fills_rails(kodi)
         _home(kodi)
         assert kodi.wait_for("!Control.IsVisible(5101) + !Control.IsVisible(5201) + Control.IsVisible(5301)", RAIL_LOAD)
         time.sleep(1)
