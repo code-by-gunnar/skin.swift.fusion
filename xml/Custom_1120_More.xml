@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- More: a grid of cards reaching every Kodi section the top bar does not (Music, Add-ons, Pictures,
+<!-- More: a grid of cards reaching every Kodi section the top bar does not (Music, Add-ons, Programs, Pictures,
      Live TV, Favourites, Weather, video Files). Live TV without a PVR add-on opens the PVR client
      list, as Estuary's Home does. Id 1120: 1100-1110 are Estuary custom windows. -->
 <window id="1120">
@@ -40,6 +40,11 @@
 						<label>$LOCALIZE[24001]</label>
 						<icon>fusion/icons/puzzle.png</icon>
 						<onclick>ActivateWindow(AddonBrowser,root,return)</onclick>
+					</item>
+					<item>
+						<label>$LOCALIZE[0]</label>
+						<icon>fusion/icons/app-window.png</icon>
+						<onclick>ActivateWindow(Programs,addons://sources/executable/,return)</onclick>
 					</item>
 					<item>
 						<label>$LOCALIZE[1]</label>

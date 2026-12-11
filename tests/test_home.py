@@ -28,11 +28,12 @@ TABS = [
 MORE_ITEMS = [
     pytest.param(0, 10502, None, id="music"),
     pytest.param(1, 10040, ADDONS_ROOT, id="addons"),
-    pytest.param(2, 10002, None, id="pictures"),
-    pytest.param(3, "tv", None, id="tv"),
-    pytest.param(4, 10060, None, id="favourites"),
-    pytest.param(5, 12600, None, id="weather"),
-    pytest.param(6, 10025, "sources://video/", id="files"),
+    pytest.param(2, 10001, "addons://sources/executable", id="programs"),
+    pytest.param(3, 10002, None, id="pictures"),
+    pytest.param(4, "tv", None, id="tv"),
+    pytest.param(5, 10060, None, id="favourites"),
+    pytest.param(6, 12600, None, id="weather"),
+    pytest.param(7, 10025, "sources://video/", id="files"),
 ]
 
 

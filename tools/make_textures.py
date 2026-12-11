@@ -25,7 +25,7 @@ ICONS = ["play", "pause", "rotate-ccw", "rotate-cw", "skip-forward", "skip-back"
          "chevron-down", "headphones", "puzzle", "image", "tv", "cloud-sun", "folder", "arrow-left",
          # player OSD
          "square", "rewind", "fast-forward", "info", "house", "list-video", "calendar-days", "circle-dot", "text",
-         "glasses",
+         "glasses", "app-window",
          # watched state: watched, unwatched (partly watched is `partial`, drawn in build())
          "check", "eye-off"]
 # Kodi's default icons (media/Default<Name>.png: folders, "..", genres, sources, add-on types...), loaded by
