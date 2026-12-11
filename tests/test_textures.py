@@ -1,3 +1,4 @@
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -6,7 +7,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from make_textures import DEFAULT_CARDS, DEFAULT_SMALL, DEFAULTS, ICONS  # noqa: E402
+from make_textures import DEFAULT_CARDS, DEFAULT_SMALL, DEFAULTS, ICONS, SETTINGS_ICONS  # noqa: E402
 FUSION = ROOT / "media" / "fusion"
 
 
@@ -95,3 +96,10 @@ def test_default_icons_all_lucide():
         assert im.size == size, name
     # ".." matches the back arrow the tiles and rows draw
     assert DEFAULTS["FolderBack"] == "arrow-left"
+
+
+def test_settings_tile_icons_all_lucide():
+    # every icon the Settings window names is generated, and every generated one is named there
+    named = set(re.findall(r"icons/settings/(\w+)\.png", (ROOT / "xml" / "Settings.xml").read_text()))
+    shipped = {p.stem for p in (ROOT / "media" / "icons" / "settings").glob("*.png")}
+    assert named <= set(SETTINGS_ICONS) == shipped

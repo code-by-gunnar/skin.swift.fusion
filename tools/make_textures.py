@@ -66,6 +66,11 @@ DEFAULTS = {
     "Tags": "tags", "User": "circle-user", "VCD": "disc", "Video": "film", "VideoCover": "film",
     "VideoDeleted": "trash-2", "VideoPlaylists": "list-video", "VideoVersions": "copy", "Year": "calendar-days",
 }
+# The Settings window's tiles (media/icons/settings/<name>.png, set in Settings.xml): Lucide in place of Estuary's
+SETTINGS_ICONS = {"filemanager": "folder", "addons": "puzzle", "sysinfo": "info", "eventlog": "scroll-text",
+                  "player": "monitor-play", "media": "library", "livetv": "tv", "network": "server",
+                  "games": "gamepad-2", "interface": "pencil-ruler", "profiles": "users", "system": "settings",
+                  "libreelec": "cpu", "skin": "paintbrush"}
 # Placeholder cards (an item without art in a poster, square or banner slot): the glyph on surface_control
 DEFAULT_CARDS = {"ActorSolid": (256, 392), "FolderBackPoster": (256, 392), "Video": (256, 392),
                  "VideoCover": (256, 392), "Audio": (256, 256), "FolderSquare": (256, 256),
@@ -265,6 +270,11 @@ def build() -> dict[Path, bytes]:
     # partly watched: Lucide's contrast glyph (a circle and a half disc) with the half disc filled, a pie
     contrast = (LUCIDE / "contrast.svg").read_text()
     files[OUT / "icons" / "partial.png"] = icon("contrast", svg=contrast.replace('<path d=', '<path fill="currentColor" d=', 1))
+    for name, glyph in SETTINGS_ICONS.items():
+        # Lucide fills its box more than Estuary's glyphs did: 128 px centred reads at the same weight
+        tile = Image.new("RGBA", (256, 256), (255, 255, 255, 0))
+        tile.alpha_composite(icon(glyph, 128), (64, 64))
+        files[ROOT / "media" / "icons" / "settings" / f"{name}.png"] = tile
     for name in DEFAULTS:
         files[ROOT / "media" / f"Default{name}.png"] = default_icon(name)
     for code, name in WEATHER.items():
