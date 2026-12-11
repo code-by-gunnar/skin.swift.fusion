@@ -98,6 +98,18 @@
 	<constant name="status_chip">44</constant>
 	<constant name="status_text_left">40</constant>
 	<constant name="badge_inset">12</constant><!-- the chip's distance from a tile's top and right edges -->
+	<!-- Keyboard (DialogKeyboard): OK, Cancel, layout, IP address, symbols beside the keys -->
+	<constant name="kb_button_w">300</constant>
+	<constant name="kb_button_h">72</constant>
+	<!-- Number pad (DialogNumeric): key circles x 50-330, y 260-640 (80 px circles, pitch 100); Backspace
+	     and Done beside them, each as tall as two key rows -->
+	<constant name="numpad_w">700</constant>
+	<constant name="numpad_side_left">370</constant><!-- last key circle (330) + 40 -->
+	<constant name="numpad_side_w">290</constant><!-- numpad_w - numpad_side_left - 40 -->
+	<constant name="numpad_side_top">260</constant><!-- the first key circle's top -->
+	<constant name="numpad_button_h">179</constant><!-- (380 - numpad_side_gap) / 2 -->
+	<constant name="numpad_side_gap">22</constant>
+	<constant name="numpad_side_h">380</constant><!-- key circles' rows 1-4: 260-640 -->
 	<!-- Media info (view 58): list x edge_page-980, panel x 1020-1840; panel art 16:9 from library_list_top -->
 	<constant name="mi_list_w">900</constant>
 	<constant name="mi_row_h">72</constant>

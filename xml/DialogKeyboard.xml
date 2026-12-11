@@ -10,12 +10,13 @@
 			<width>100%</width>
 			<visible>!Window.IsVisible(numericinput)</visible>
 			<include>Animation_DialogPopupVisible</include>
+			<!-- full-screen backdrop: the title and the field sit on the page colour, not over Home -->
 			<control type="image">
 				<left>0</left>
 				<bottom>0</bottom>
 				<width>100%</width>
-				<height>300%</height>
-				<texture flipy="true">frame/osdfade.png</texture>
+				<height>1080</height>
+				<texture colordiffuse="surface_base">colors/white.png</texture>
 			</control>
 			<control type="image">
 				<left>0</left>
@@ -34,13 +35,6 @@
 				<align>center</align>
 				<aligny>center</aligny>
 				<shadowcolor>black</shadowcolor>
-			</control>
-			<control type="image">
-				<centerleft>50%</centerleft>
-				<top>184</top>
-				<width>1542</width>
-				<height>100</height>
-				<texture colordiffuse="dialog_tint">colors/white.png</texture>
 			</control>
 			<control type="image">
 				<centerleft>50%</centerleft>
@@ -547,7 +541,7 @@
 			</control>
 			<control type="grouplist" id="95200">
 				<bottom>0</bottom>
-				<height>460</height>
+				<height>440</height>
 				<centerleft>88%</centerleft>
 				<itemgap>dialogbuttons_itemgap</itemgap>
 				<onup condition="!Integer.IsGreater(Container(9010).NumItems,0)">95200</onup>
@@ -555,30 +549,35 @@
 				<ondown>95200</ondown>
 				<onleft>78500</onleft>
 				<onright>140</onright>
-				<width>350</width>
+				<width>kb_button_w</width>
 				<orientation>vertical</orientation>
 				<include content="DefaultDialogButton">
 					<param name="id" value="300" />
 					<param name="label" value="$LOCALIZE[12321]" />
-					<param name="width" value="350" />
+					<param name="width" value="kb_button_w" />
+					<param name="height" value="kb_button_h" />
 				</include>
 				<include content="DefaultDialogButton">
 					<param name="id" value="301" />
 					<param name="label" value="$LOCALIZE[222]" />
-					<param name="width" value="350" />
+					<param name="width" value="kb_button_w" />
+					<param name="height" value="kb_button_h" />
 				</include>
 				<include content="DefaultDialogButton">
 					<param name="id" value="310" />
-					<param name="width" value="350" />
+					<param name="width" value="kb_button_w" />
+					<param name="height" value="kb_button_h" />
 				</include>
 				<include content="DefaultDialogButton">
 					<param name="id" value="309" />
-					<param name="width" value="350" />
+					<param name="width" value="kb_button_w" />
+					<param name="height" value="kb_button_h" />
 				</include>
 				<include content="DefaultDialogButton">
 					<param name="id" value="307" />
 					<param name="label" value="$LOCALIZE[1006]" />
-					<param name="width" value="350" />
+					<param name="width" value="kb_button_w" />
+					<param name="height" value="kb_button_h" />
 				</include>
 			</control>
 			<control type="panel" id="9010">

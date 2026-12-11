@@ -91,3 +91,34 @@ def test_weather_summary_card_focus(kodi):
     kodi.screenshot("p2-weather-focus")
     kodi.builtin("ActivateWindow(home)")
     assert kodi.log_errors_since(mark) == []
+
+
+def _constants():
+    text = (XML / "Constants.xml").read_text() + (XML / "Includes.xml").read_text()
+    return {k: int(v) for k, v in re.findall(r'<constant name="(\w+)">(-?\d+)</constant>', text)}
+
+
+def test_number_pad_buttons_fit_beside_the_keys():
+    """Backspace and Done sit right of the key circles (x 50-330, y 260-640), inside the panel, with
+    upright text: they used to be rotated 223 px tiles overlapping the keys and the panel's bottom."""
+    c = _constants()
+    text = (XML / "DialogNumeric.xml").read_text()
+    assert "<angle>" not in text
+    assert c["numpad_side_left"] >= 330 + 20
+    assert c["numpad_side_left"] + c["numpad_side_w"] <= c["numpad_w"] - 20
+    assert 2 * c["numpad_button_h"] + c["numpad_side_gap"] == c["numpad_side_h"]
+    assert c["numpad_side_top"] + c["numpad_side_h"] <= 660 - 20  # the panel is 660 high
+    assert text.count("<height>numpad_button_h</height>") == 2
+
+
+def test_keyboard_side_buttons_fit_their_column():
+    """OK, Cancel, layout, IP address and symbols: five dialog buttons that fit the column's height."""
+    c = _constants()
+    text = (XML / "DialogKeyboard.xml").read_text()
+    column = text[text.index('<control type="grouplist" id="95200">'):]
+    column = column[:column.index('<control type="panel" id="9010">')]
+    assert column.count('<param name="height" value="kb_button_h" />') == 5
+    gap = c["dialogbuttons_itemgap"]
+    height = int(re.search(r"<height>(\d+)</height>", column).group(1))
+    assert 5 * c["kb_button_h"] + 4 * gap <= height
+    assert "frame/osdfade.png" not in text  # a solid backdrop: the title and field never sit over Home

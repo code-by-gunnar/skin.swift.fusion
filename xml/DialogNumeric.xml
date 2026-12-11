@@ -8,50 +8,52 @@
 			<centertop>50%</centertop>
 			<height>660</height>
 			<centerleft>50%</centerleft>
-			<width>545</width>
+			<width>numpad_w</width>
 			<include content="DialogBackgroundCommons">
-				<param name="width" value="545" />
+				<param name="width" value="numpad_w" />
 				<param name="height" value="660" />
 				<param name="header_label" value="$LOCALIZE[31161]" />
 				<param name="header_id" value="" />
 			</include>
 			<control type="image">
-				<left>44</left>
-				<top>181</top>
-				<width>457</width>
-				<height>60</height>
-				<texture colordiffuse="32FFFFFF" border="2">colors/white.png</texture>
+				<left>40</left>
+				<top>170</top>
+				<right>40</right>
+				<height>80</height>
+				<texture border="16" colordiffuse="surface_control">fusion/rr16.png</texture>
 			</control>
 			<control type="label" id="4">
 				<description>Edit Text</description>
-				<left>34</left>
+				<left>40</left>
 				<top>170</top>
-				<width>477</width>
+				<right>40</right>
 				<height>80</height>
 				<font>font37</font>
 				<align>center</align>
 				<aligny>center</aligny>
 			</control>
 			<control type="textbox" id="1">
-				<left>20</left>
+				<left>40</left>
 				<top>80</top>
-				<width>505</width>
+				<right>40</right>
 				<height>90</height>
 				<textcolor>button_focus</textcolor>
 				<align>center</align>
 				<aligny>center</aligny>
 			</control>
+			<!-- Backspace and Done beside the keys, each as tall as two key rows -->
 			<control type="grouplist">
-				<left>350</left>
-				<top>240</top>
-				<height>1000</height>
+				<left>numpad_side_left</left>
+				<top>numpad_side_top</top>
+				<width>numpad_side_w</width>
+				<height>numpad_side_h</height>
 				<orientation>vertical</orientation>
-				<itemgap>-20</itemgap>
+				<itemgap>numpad_side_gap</itemgap>
 				<control type="button" id="23">
 					<description>Backspace button</description>
-					<width>170</width>
-					<height>223</height>
-					<font>font12</font>
+					<width>numpad_side_w</width>
+					<height>numpad_button_h</height>
+					<font>font25_title</font>
 					<align>center</align>
 					<aligny>center</aligny>
 					<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
@@ -59,21 +61,19 @@
 					<label>$LOCALIZE[20181]</label>
 					<onleft>13</onleft>
 					<onright>11</onright>
-					<angle>270</angle>
 				</control>
 				<control type="button" id="21">
 					<description>Done button</description>
 					<onleft>19</onleft>
 					<onright>17</onright>
-					<width>170</width>
-					<height>223</height>
-					<font>font12</font>
+					<width>numpad_side_w</width>
+					<height>numpad_button_h</height>
+					<font>font25_title</font>
 					<align>center</align>
 					<aligny>center</aligny>
 					<texturefocus border="16" colordiffuse="focus_fill">fusion/rr16.png</texturefocus>
 					<texturenofocus border="16" colordiffuse="surface_control">fusion/rr16.png</texturenofocus>
 					<label>$LOCALIZE[20177]</label>
-					<angle>270</angle>
 				</control>
 			</control>
 			<control type="grouplist" id="4000">
