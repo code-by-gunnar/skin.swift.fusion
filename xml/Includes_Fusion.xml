@@ -438,7 +438,8 @@
 	     window with "return" (Back at the node goes Home). When Videos is already open (the other library
 	     tab) Kodi ignores ActivateWindow, and switching its folder in place (ReplaceWindow, Container.Update)
 	     leaves Kodi's remembered start folder stale: reopening that node from Home later would resume the
-	     other one. So the tab swaps the Videos window for Home and opens the node afresh. -->
+	     other one. So the tab swaps the Videos window for Home and opens the node afresh. Inside its own
+	     node (a season of TV shows) the same would resume that folder, so there it goes to the top in place. -->
 	<include name="TopBarTab">
 		<param name="is_library">false</param>
 		<param name="library_path"></param>
@@ -461,9 +462,11 @@
 				<alttexturenofocus border="28" colordiffuse="surface_focus">fusion/pill.png</alttexturenofocus>
 				<usealttexture>$PARAM[selected]</usealttexture>
 				<onclick condition="!$PARAM[is_library]">$PARAM[onclick]</onclick>
-				<!-- Kodi checks each condition just before its action: leave Videos first, then always open -->
-				<onclick condition="$PARAM[is_library] + Window.IsActive(videos)">ReplaceWindow(home)</onclick>
-				<onclick condition="$PARAM[is_library]">ActivateWindow(Videos,$PARAM[library_path],return)</onclick>
+				<!-- Kodi checks each condition just before its action. Inside the tab's own node: go to its top
+				     in place (the start folder stays right). Inside the other node: leave Videos, then open afresh. -->
+				<onclick condition="$PARAM[is_library] + [Window.IsActive(videos) + String.StartsWith(Container.FolderPath,$PARAM[library_path])]">Container.Update($PARAM[library_path],replace)</onclick>
+				<onclick condition="$PARAM[is_library] + Window.IsActive(videos) + ![Window.IsActive(videos) + String.StartsWith(Container.FolderPath,$PARAM[library_path])]">ReplaceWindow(home)</onclick>
+				<onclick condition="$PARAM[is_library] + ![Window.IsActive(videos) + String.StartsWith(Container.FolderPath,$PARAM[library_path])]">ActivateWindow(Videos,$PARAM[library_path],return)</onclick>
 			</control>
 		</definition>
 	</include>

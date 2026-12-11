@@ -350,6 +350,27 @@ def test_library_tabs_switch_inside_videos(kodi):
         assert kodi.wait_for("Window.IsActive(home)", 8)
 
 
+def test_library_tab_inside_its_own_node_goes_to_the_top(kodi):
+    """Deep inside TV shows (a season's episodes), the TV shows tab goes back to all TV shows; it used to
+    flash Home and reopen the same season (Kodi resumes a node opened with "return" at its start folder).
+    Back from there goes Home."""
+    _home(kodi)
+    shows = "videodb://tvshows/titles/"
+    show = kodi.rpc("VideoLibrary.GetTVShows", {"limits": {"start": 0, "end": 1}})["tvshows"][0]["tvshowid"]
+    kodi.builtin(f"ActivateWindow(Videos,{shows},return)")
+    assert kodi.wait_for("Container.Content(tvshows)", 8)
+    kodi.builtin(f"Container.Update({shows}{show}/1/)")
+    assert kodi.wait_for("Container.Content(episodes)", 8)
+    kodi.builtin("SetFocus(9012)")
+    assert kodi.wait_for("Control.HasFocus(9012)", 3)
+    kodi.press("Select")
+    assert kodi.wait_for(f"Container.Content(tvshows) + String.IsEqual(Container.FolderPath,{shows})", 8), \
+        kodi.info("Container.FolderPath")
+    assert kodi.window() == 10025
+    kodi.press("Back")
+    assert kodi.wait_for("Window.IsActive(home)", 8)
+
+
 def test_settings_window_fusion_cards(kodi):
     """Settings is styled like More: Fusion top bar, two card panels (System 6000, Settings 6001) sharing
     FusionMenuCardLayouts; Down keeps the column, Up from the top row reaches the top bar."""
