@@ -697,9 +697,8 @@
 
 	<!-- Watched state, Eminence style: a check (watched), a half-filled circle (partly watched: a show or
 	     season with some episodes watched, a movie or episode with a resume point) or a crossed-out eye
-	     (unwatched). Rows draw it in front of the title (FusionStatusIcon); tiles mark only watched and
-	     partly watched shows and seasons, on a dark chip in the top-right corner (FusionStatusChip); a
-	     movie or episode in progress already has its progress bar. -->
+	     (unwatched). Rows draw it in front of the title (FusionStatusIcon); tiles on a dark chip in the
+	     top-right corner (FusionStatusChip). -->
 	<expression name="fusion_item_is_show">String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season)</expression>
 	<expression name="fusion_item_has_status">!ListItem.IsParentFolder + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,episode) | $EXP[fusion_item_is_show]]</expression>
 	<expression name="fusion_item_partial">$EXP[fusion_item_has_status] + [[$EXP[fusion_item_is_show] + Integer.IsGreater(ListItem.Property(WatchedEpisodes),0) + Integer.IsGreater(ListItem.Property(UnWatchedEpisodes),0)] | [!$EXP[fusion_item_is_show] + ListItem.IsResumable]]</expression>
@@ -755,6 +754,10 @@
 			</control>
 		</definition>
 	</include>
+	<!-- Library views (Videos window) mark every item, as the rows do; elsewhere (Home rails, the Info
+	     dialog's rails) only watched items and partly watched shows: a Recently added rail is mostly
+	     unwatched, and Continue watching / Next up items are unwatched by definition. -->
+	<expression name="fusion_chip_shown">$EXP[fusion_item_has_status] + [Window.IsActive(videos) | $EXP[fusion_item_watched] | [$EXP[fusion_item_partial] + $EXP[fusion_item_is_show]]]</expression>
 	<include name="FusionStatusChip">
 		<param name="right">badge_inset</param>
 		<param name="top">badge_inset</param>
@@ -764,7 +767,7 @@
 				<top>$PARAM[top]</top>
 				<width>status_chip</width>
 				<height>status_chip</height>
-				<visible>$EXP[fusion_item_watched] | [$EXP[fusion_item_partial] + $EXP[fusion_item_is_show]]</visible>
+				<visible>$EXP[fusion_chip_shown]</visible>
 				<control type="image">
 					<width>status_chip</width>
 					<height>status_chip</height>
@@ -776,6 +779,15 @@
 					<width>status_icon</width>
 					<height>status_icon</height>
 					<texture colordiffuse="accent">$VAR[FusionStatusTexture]</texture>
+					<visible>$EXP[fusion_item_watched] | $EXP[fusion_item_partial]</visible>
+				</control>
+				<control type="image">
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>status_icon</width>
+					<height>status_icon</height>
+					<texture colordiffuse="text_secondary">fusion/icons/eye-off.png</texture>
+					<visible>!$EXP[fusion_item_watched] + !$EXP[fusion_item_partial]</visible>
 				</control>
 			</control>
 		</definition>

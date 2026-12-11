@@ -257,6 +257,9 @@ def test_watched_state_in_front_of_titles():
     assert "<include>FusionStatusChip</include>" in card
     chip = _block(fusion, '<include name="FusionStatusChip">')
     assert "$EXP[fusion_item_watched]" in chip and "$EXP[fusion_item_partial]" in chip
+    assert "fusion/icons/eye-off.png" in chip  # unwatched is marked on library tiles too
+    shown = re.search(r'<expression name="fusion_chip_shown">([^<]*)<', fusion).group(1)
+    assert "Window.IsActive(videos)" in shown  # every state in the library; Home stays as it was
     icon = _block(fusion, '<include name="FusionStatusIcon">')
     assert "fusion/icons/eye-off.png" in icon
     every = "".join(p.read_text() for p in XML.glob("*.xml"))
