@@ -143,6 +143,12 @@ def test_addon_windows_fusion_style_keep_kodis_controls():
         assert f'<param name="id" value="{kodi_id}" />' in addons
     for kodi_id in ("9", "5"):
         assert f'<control type="button" id="{kodi_id}">' in addons
+    # the four add-on buttons have a row of their own under the title (9050), so a long title, item count
+    # and "Last updated" date never run into them; sort and view stay on the title row (9051)
+    actions = addons.split('<control type="grouplist" id="9050">')[1].split("</control>\n\t\t\t</control>")[0]
+    assert "<top>addon_actions_top</top>" in actions
+    assert all(f'value="{i}"' in actions or f'id="{i}"' in actions for i in ("7", "8", "9", "5"))
+    assert 'value="3"' not in actions and 'value="2"' not in actions
     programs = (XML / "MyPrograms.xml").read_text()
     assert "Addon.OpenSettings($INFO[Container.PluginName])" in programs
     assert "addons://more/executable/" in programs

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Add-ons (More > Add-ons): Kodi's add-on browser as cards or rows, in Fusion style. Kodi's own controls
-     of Estuary's side menu (hide foreign / incompatible 7, 8; check for updates 9; settings 5) sit in the
-     header with sort and view; the last repository update shows by the item count. -->
+<!-- Add-ons (More > Add-ons): Kodi's add-on browser as cards or rows, in Fusion style. Sort and view sit
+     on the title row as in the library; Kodi's own controls of Estuary's side menu (hide foreign /
+     incompatible 7, 8; check for updates 9; settings 5) get a row of their own under the title (9050,
+     next to the views), and the views start a row lower. The last repository update shows by the item
+     count. -->
 <window>
 	<defaultcontrol always="true">520</defaultcontrol>
 	<backgroundcolor>surface_base</backgroundcolor>
@@ -13,22 +15,43 @@
 			<control type="group">
 				<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
 				<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
-				<include>View_520_Cards</include>
-				<include>View_50_RowList</include>
+				<control type="group">
+					<top>chips_row_h</top>
+					<bottom>0</bottom>
+					<include>View_520_Cards</include>
+					<include>View_50_RowList</include>
+				</control>
 				<include content="FusionWindowTitle">
 					<param name="title" value="$VAR[FusionAddonsTitle]" />
 					<param name="count" value="$INFO[Container.NumItems,, $LOCALIZE[32010]]$INFO[Window(AddonBrowser).Property(Updated), · $LOCALIZE[31069] ]" />
 				</include>
-				<!-- Kodi's sort (3) and view (2) buttons, then what Estuary's side menu offered here -->
-				<control type="grouplist" id="9050">
+				<!-- Kodi's sort (3) and view (2) buttons on the title row -->
+				<control type="grouplist" id="9051">
 					<right>edge_page</right>
 					<top>rails_top</top>
-					<width>1100</width>
+					<width>700</width>
 					<height>chip_h</height>
 					<orientation>horizontal</orientation>
 					<align>right</align>
 					<itemgap>16</itemgap>
 					<onup>9000</onup>
+					<ondown>9050</ondown>
+					<include content="HeaderChip">
+						<param name="id" value="3" />
+					</include>
+					<include content="HeaderChip">
+						<param name="id" value="2" />
+					</include>
+				</control>
+				<!-- what Estuary's side menu offered here, a row under the title -->
+				<control type="grouplist" id="9050">
+					<left>edge_page</left>
+					<top>addon_actions_top</top>
+					<width>1760</width>
+					<height>chip_h</height>
+					<orientation>horizontal</orientation>
+					<itemgap>16</itemgap>
+					<onup>9051</onup>
 					<ondown>520</ondown>
 					<include content="HeaderToggleChip">
 						<param name="id" value="7" />
@@ -52,12 +75,6 @@
 							<param name="label" value="$LOCALIZE[10004]" />
 						</include>
 					</control>
-					<include content="HeaderChip">
-						<param name="id" value="3" />
-					</include>
-					<include content="HeaderChip">
-						<param name="id" value="2" />
-					</include>
 				</control>
 			</control>
 			<include content="FusionTopBar">

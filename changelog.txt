@@ -1,3 +1,7 @@
+[B]1.0.5[/B]
+• Movies and TV shows tabs: switching between them no longer shows Home for a moment
+• Add-ons: the hide, update and settings buttons have their own row under the title, so they no longer run over the item count and "Last updated" date or off the screen; Sort and View stay top right
+
 [B]1.0.4[/B]
 • The focused poster, landscape tile, banner or cast portrait gets a thin teal edge with a soft glow, the same in every view and on Home
 • Media info 3: the thick white ring around the focused banner is replaced by the same teal glow

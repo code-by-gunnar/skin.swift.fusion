@@ -145,7 +145,7 @@
 	<!-- Header toggle chip (Add-ons: hide foreign / incompatible): check at the left, then the label -->
 	<constant name="chip_toggle_check_x">20</constant>
 	<constant name="chip_toggle_text_x">56</constant>
-	<constant name="chip_toggle_w">280</constant>
+	<constant name="chip_toggle_w">340</constant><!-- room for "Hide incompatible" -->
 	<!-- Keyboard (DialogKeyboard): OK, Cancel, layout, IP address, symbols beside the keys -->
 	<constant name="kb_button_w">300</constant>
 	<constant name="kb_button_h">72</constant>
@@ -227,6 +227,7 @@
 	<constant name="subtitle_h">56</constant><!-- 12 gap + 44 line: episode code / season name under the title -->
 	<constant name="meta_h">52</constant><!-- 12 gap + 40 line -->
 	<constant name="chips_row_h">76</constant><!-- 20 gap + chip_h -->
+	<constant name="addon_actions_top">244</constant><!-- rails_top + chips_row_h: Add-ons' own buttons, a row under the title -->
 	<constant name="chip_pad">20</constant>
 	<constant name="buttons_row_h">120</constant><!-- spacing above buttons 44 + button_h -->
 	<constant name="glow_pad">16</constant><!-- the focus glow's reach outside a tile (GLOW_PAD in tools/make_textures.py) -->
