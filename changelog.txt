@@ -1,3 +1,6 @@
+[B]1.0.3[/B]
+• Installing an update no longer leaves a long grey screen: the skin's images ship packed in one file, as Kodi's own skins do
+
 [B]1.0.2[/B]
 • Player settings (video and music): one rounded panel with the title, sized to the rows it shows
 • Sliders in the player's audio, video and subtitle settings: full-size knob centred on the track, visible on the focused row

@@ -32,7 +32,9 @@ media-first design. Every Kodi function stays where a remote can reach it.
 
 ## Install
 
-1. Build the zip: `tools/build.sh` (writes `dist/skin.swift.fusion-<version>.zip` from the last commit).
+1. Build the zip: `tools/build.sh` (writes `dist/skin.swift.fusion-<version>.zip` from the last commit, with
+   `media/` packed into `Textures.xbt`). Once, first: `tools/make_texturepacker.sh` builds Kodi's TexturePacker
+   (needs Homebrew `cmake pkgconf lzo libpng giflib jpeg-turbo`).
 2. In Kodi: Settings → System → Add-ons → enable **Unknown sources**.
 3. Add-ons → **Install from zip file** → pick the zip. Kodi installs the one dependency,
    `script.embuary.helper`, from the official Kodi repository.

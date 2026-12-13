@@ -5,3 +5,4 @@ __pycache__/
 .superpowers/
 xml/Custom_1199_LogProbe.xml
 tests/fixtures/state.json
+.cache/

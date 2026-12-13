@@ -30,7 +30,8 @@ state); development and tests run against Kodi 21 on a Mac.
 | `tools/make_textures.py` | draws every generated texture (Lucide glyphs in `tools/lucide/`, rating sheet in `tools/assets/`) |
 | `tools/lint.py` | static lint; strict rules for the files listed in `tools/bespoke.txt` |
 | `tools/kodi.py` | JSON-RPC harness for the live Kodi (raw TCP 9090) |
-| `tools/build.sh` | `dist/skin.swift.fusion-<version>.zip` from the last commit (git archive) |
+| `tools/build.sh` | `dist/skin.swift.fusion-<version>.zip` from the last commit (git archive), `media/` packed into `media/Textures.xbt` |
+| `tools/make_texturepacker.sh` | builds Kodi 21's TexturePacker into `.cache/` (run once before `tools/build.sh`) |
 | `tests/` | pytest suite (static checks and live Kodi tests), `windows.txt` for inherited windows |
 | `resources/` | add-on icon and screenshots (also used by README.md) |
 
@@ -81,3 +82,12 @@ views 50-57 and fails with "visible views []" otherwise.
 
 Bump `version` in `addon.xml`, add a `changelog.txt` entry, commit, run `tools/build.sh`, install the zip on
 the Shield (Add-ons → Install from zip file). `tests/test_build.py` checks the zip's contents.
+
+Every version that goes to `main` is also published on GitHub, in the same step as the push (owner's
+approval covers both): build the zip from the release commit on `main`, tag it `v<version>`, push the tag,
+and `gh release create v<version> dist/skin.swift.fusion-<version>.zip --title "Swift Fusion <version>"`
+with that version's `changelog.txt` lines as notes and the install steps of the 1.0.0 release. Check
+`gh release list` against the `changelog.txt` versions afterwards; none may be missing.
+The zip ships `media/` packed (`Textures.xbt`): updating the skin in use, Kodi unloads it until every file is
+written, so hundreds of loose images meant a long grey screen on the Shield. Never reach skin images by a file
+path (`special://skin/media/...`); use paths relative to `media/`, which Kodi resolves from the XBT.

@@ -16,9 +16,13 @@ def test_build_zip():
     assert all(n.startswith("skin.swift.fusion/") for n in names)  # one folder, as Kodi expects
     inside = {n.removeprefix("skin.swift.fusion/") for n in names}
     for needed in ("addon.xml", "scripts/info.py", "scripts/search.py", "scripts/plugin.py", "fonts/OFL.txt",
-                   "xml/Home.xml", "media/fusion/ratings/imdb.png", "resources/icon.png", "LICENSE.txt",
+                   "xml/Home.xml", "media/Textures.xbt", "resources/icon.png", "LICENSE.txt",
                    "LICENSE-lucide.txt"):
         assert needed in inside, needed
+    # media/ is packed: Kodi unloads the skin in use while an update writes its files (a long grey screen on
+    # the Shield with ~800 loose images)
+    assert [n for n in inside if n.startswith("media/") and n != "media/"] == ["media/Textures.xbt"]
+    assert len([n for n in names if not n.endswith("/")]) < 400
     for excluded in ("tests/", "tools/", "docs/", "screenshots/", ".superpowers/", "dist/", "requirements-dev.txt",
                      "xml/Custom_1199_LogProbe.xml", ".gitignore"):
         assert not any(n == excluded or n.startswith(excluded) for n in inside), excluded

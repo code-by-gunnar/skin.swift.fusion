@@ -116,9 +116,8 @@ def test_media_source_buttons_fit_beside_the_path_box():
     assert int(ok_cancel.findtext("itemgap") or 0) >= 12, "OK and Cancel touch"
 
 
-def _menu_from_library(kodi, view):
-    """Open the context menu of the first movie in the movie library shown in `view`; returns the
-    folder's previous view name for _restore_view."""
+def _open_movies(kodi):
+    """Open the movie library from Home; returns the folder's view name for _restore_view."""
     for _ in range(3):  # a menu left open by an earlier failure
         if not kodi.cond("System.HasActiveModalDialog"):
             break
@@ -127,8 +126,12 @@ def _menu_from_library(kodi, view):
     kodi.rpc("GUI.ActivateWindow", {"window": "home"})
     assert kodi.wait_for("Window.IsActive(home)", 8)
     kodi.rpc("GUI.ActivateWindow", {"window": "videos", "parameters": ["videodb://movies/titles/", "return"]})
-    assert kodi.wait_for("Window.IsActive(10025) + Container.Content(movies)", 10)
-    previous = kodi.info("Container.Viewmode")["Container.Viewmode"]
+    assert kodi.wait_for("Window.IsActive(10025) + Container.Content(movies)", 20)
+    return kodi.info("Container.Viewmode")["Container.Viewmode"]
+
+
+def _menu_in_view(kodi, view):
+    """Show the open movie folder in `view` and open the first movie's context menu."""
     kodi.builtin(f"Container.SetViewMode({view})")
     assert kodi.wait_for(f"Control.IsVisible({view})", 5), f"view {view} not available"
     time.sleep(1)
@@ -137,13 +140,14 @@ def _menu_from_library(kodi, view):
     kodi.press("ContextMenu")
     assert kodi.wait_for("Window.IsActive(contextmenu)", 5)
     time.sleep(0.8)
-    return previous
 
 
 def _restore_view(kodi, name):
-    """Put the movie folder back on the view it had (tests depend on the default views)."""
-    kodi.press("Back")
-    assert kodi.wait_for("!Window.IsActive(contextmenu)", 5)
+    """Put the movie folder back on the view it had, also after a failure (the library tests expect the
+    default views, and Kodi keeps the view per folder)."""
+    if kodi.cond("Window.IsActive(contextmenu)"):
+        kodi.press("Back")
+        assert kodi.wait_for("!Window.IsActive(contextmenu)", 5)
     for view in (50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63):
         kodi.builtin(f"Container.SetViewMode({view})")
         time.sleep(0.4)
@@ -154,8 +158,9 @@ def _restore_view(kodi, name):
 def test_context_menu_centred_from_a_side_list(kodi):
     """Media info 2 keeps its list on the left; Kodi centres its context menu on the focused control,
     the skin must still show the menu in the middle of the screen."""
-    previous = _menu_from_library(kodi, 60)
+    previous = _open_movies(kodi)
     try:
+        _menu_in_view(kodi, 60)
         assert_menu_centred(kodi.screenshot("05-contextmenu-media-info-2"))
     finally:
         _restore_view(kodi, previous)
