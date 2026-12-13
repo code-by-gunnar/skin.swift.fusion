@@ -1,3 +1,11 @@
+[B]1.0.4[/B]
+• The focused poster, landscape tile, banner or cast portrait gets a thin teal edge with a soft glow, the same in every view and on Home
+• Media info 3: the thick white ring around the focused banner is replaced by the same teal glow
+• Posters and other artwork keep their rounded corners whatever the image's shape, so no picture shows past the focus edge
+• Scrolling fast: a tile stays a plain card while its artwork loads; the grey title shows only on items with no artwork
+• Top bar: the weather and power icons are the same soft grey as the clock and the menu
+• Library: the View button goes through the views in alphabetical order (Media info, Media info 2, Media info 3...), starting from Poster grid
+
 [B]1.0.3[/B]
 • Installing an update no longer leaves a long grey screen: the skin's images ship packed in one file, as Kodi's own skins do
 

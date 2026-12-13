@@ -34,6 +34,20 @@ def test_toggle_and_pill_and_circle():
     assert pill.getpixel((0, 0))[3] == 0 and pill.getpixel((pill.width // 2, pill.height // 2))[3] == 255
 
 
+def test_focus_glow_frames_the_art():
+    """Each focus glow is GLOW_PAD (= glow_pad in Constants.xml) bigger than its art each side: clear in the
+    middle (the art shows), a solid edge just inside the art's outline, a halo outside fading to nothing."""
+    pad = int(re.search(r'name="glow_pad">(\d+)<', (ROOT / "xml" / "Constants.xml").read_text()).group(1))
+    for name, art in (("focus_glow24", 52), ("focus_glow16", 36), ("focus_glow_circle", 208)):
+        im = Image.open(FUSION / f"{name}.png")
+        assert im.size == (art + 2 * pad, art + 2 * pad), name
+        mid = im.width // 2
+        alpha = [im.getpixel((mid, y))[3] for y in range(im.height // 2)]
+        assert alpha[0] == 0 and alpha[-1] == 0, name  # clear at the canvas edge and over the art
+        assert alpha[pad] == 255, name  # the edge
+        assert 0 < alpha[pad - 3] < 255, name  # the halo
+
+
 def test_masks_and_gradients():
     assert Image.open(FUSION / "mask_tile24.png").convert("RGBA").getpixel((0, 0))[3] == 0
     b = Image.open(FUSION / "gradient_bottom.png").convert("RGBA")

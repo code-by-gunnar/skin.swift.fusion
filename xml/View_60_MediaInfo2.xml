@@ -11,6 +11,7 @@
 				<param name="width" value="mi2_poster_w" />
 				<param name="height" value="mi2_art_h" />
 				<param name="art" value="$VAR[FusionPosterArt]" />
+				<param name="has_art" value="$EXP[FusionHasPosterArt]" />
 				<param name="mask" value="fusion/mask_tile24.png" />
 			</include>
 			<include content="FusionViewArt">
@@ -19,6 +20,7 @@
 				<param name="width" value="mi2_land_w" />
 				<param name="height" value="mi2_art_h" />
 				<param name="art" value="$VAR[FusionLandscapeArt]" />
+				<param name="has_art" value="$EXP[FusionHasLandscapeArt]" />
 				<param name="mask" value="fusion/mask_tile24_wide.png" />
 			</include>
 			<include content="FusionViewDetails">

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.swift.fusion" version="1.0.3" name="Swift Fusion" provider-name="Gunnar">
+<addon id="skin.swift.fusion" version="1.0.4" name="Swift Fusion" provider-name="Gunnar">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 		<import addon="xbmc.python" version="3.0.1"/>

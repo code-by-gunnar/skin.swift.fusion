@@ -12,6 +12,7 @@
 				<param name="width" value="mi_panel_w" />
 				<param name="height" value="mi_art_h" />
 				<param name="art" value="$VAR[FusionLandscapeArt]" />
+				<param name="has_art" value="$EXP[FusionHasLandscapeArt]" />
 			</include>
 			<include content="FusionViewDetails">
 				<param name="left" value="mi_panel_left" />

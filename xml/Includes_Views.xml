@@ -226,7 +226,8 @@
 		<value>$INFO[ListItem.Year]$INFO[ListItem.Duration(mins), · , $LOCALIZE[32012]]$INFO[ListItem.MPAA, · ]$INFO[ListItem.Director, · ]</value>
 	</variable>
 
-	<!-- Art with a title card behind it (shown when the item has no art of that kind). -->
+	<!-- Art with a title card behind it (shown only when the item has no art of that kind: has_art, the
+	     $EXP matching `art`, so never while the art is still loading). -->
 	<include name="FusionViewArt">
 		<param name="mask">fusion/mask_tile24_wide.png</param>
 		<definition>
@@ -247,9 +248,10 @@
 					<font>list_title</font>
 					<textcolor>text_tertiary</textcolor>
 					<label>$VAR[FusionItemTitle]</label>
+					<visible>![$PARAM[has_art]]</visible>
 				</control>
 				<control type="image">
-					<aspectratio>scale</aspectratio>
+					<aspectratio scalediffuse="false">scale</aspectratio><!-- the mask keeps the panel's size: see TileCard -->
 					<fadetime>160</fadetime>
 					<texture diffuse="$PARAM[mask]" background="true">$PARAM[art]</texture>
 				</control>

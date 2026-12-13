@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Media info 3 (movies and shows): a list of banners x edge_page-680 (the list is 6px wider each side for the focus ring); the Media info 2 panel on the right. -->
+	<!-- Media info 3 (movies and shows): a list of banners x edge_page-680 (the list is glow_pad wider each side for the focus glow); the Media info 2 panel on the right. -->
 	<include name="View_61_MediaInfo3">
 		<control type="group">
 			<visible>Control.IsVisible(61)</visible>
@@ -11,6 +11,7 @@
 				<param name="width" value="mi2_poster_w" />
 				<param name="height" value="mi2_art_h" />
 				<param name="art" value="$VAR[FusionPosterArt]" />
+				<param name="has_art" value="$EXP[FusionHasPosterArt]" />
 				<param name="mask" value="fusion/mask_tile24.png" />
 			</include>
 			<include content="FusionViewArt">
@@ -19,6 +20,7 @@
 				<param name="width" value="mi2_land_w" />
 				<param name="height" value="mi2_art_h" />
 				<param name="art" value="$VAR[FusionLandscapeArt]" />
+				<param name="has_art" value="$EXP[FusionHasLandscapeArt]" />
 				<param name="mask" value="fusion/mask_tile24_wide.png" />
 			</include>
 			<include content="FusionViewDetails">
@@ -30,20 +32,20 @@
 		</control>
 		<control type="list" id="61">
 			<left>mi3_list_left</left>
-			<top>library_list_top</top>
-			<width>mi3_ring_w</width>
+			<top>mi3_list_top</top>
+			<width>mi3_list_w</width>
 			<bottom>40</bottom>
 			<viewtype label="$LOCALIZE[32056]">bigwrap</viewtype>
 			<scrolltime tween="cubic" easing="out">200</scrolltime>
 			<preloaditems>2</preloaditems>
 			<onup>9050</onup>
 			<visible>Container.Content(movies) | Container.Content(tvshows)</visible>
-			<itemlayout width="mi3_ring_w" height="mi3_row_h">
+			<itemlayout width="mi3_list_w" height="mi3_row_h">
 				<include content="FusionBannerRow">
 					<param name="focused" value="false" />
 				</include>
 			</itemlayout>
-			<focusedlayout width="mi3_ring_w" height="mi3_row_h">
+			<focusedlayout width="mi3_list_w" height="mi3_row_h">
 				<include content="FusionBannerRow">
 					<param name="focused" value="Control.HasFocus(61)" />
 				</include>
@@ -51,16 +53,15 @@
 		</control>
 	</include>
 
-	<!-- One banner (or the title card when there is none) with its status badge; a focus ring on the focused one. -->
 	<!-- One banner row: the banner, else landscape art or fanart cropped to the strip (FusionBannerArt),
 	     else the title card. Corners: Kodi crops `scale` art by drawing it oversized, which would stretch
 	     a diffuse mask, so a page-coloured overlay (banner_corners) rounds them to radius 16 instead; the
-	     focus ring (banner_ring) is a 6px outline whose inner edge is the same curve. -->
+	     focused banner gets the focus glow (radius 16) over that overlay. -->
 	<include name="FusionBannerRow">
 		<definition>
 			<control type="group">
-				<left>6</left>
-				<top>6</top>
+				<left>glow_pad</left>
+				<top>glow_pad</top>
 				<width>mi2_list_w</width>
 				<height>mi3_banner_h</height>
 				<control type="image">
@@ -81,7 +82,7 @@
 					<font>list_title</font>
 					<textcolor>text_secondary</textcolor>
 					<label>$INFO[ListItem.Label]</label>
-					<visible>!ListItem.IsParentFolder</visible>
+					<visible>!ListItem.IsParentFolder + ![$EXP[FusionHasBannerArt]]</visible>
 				</control>
 				<control type="image">
 					<aspectratio>scale</aspectratio>
@@ -93,15 +94,11 @@
 					<texture colordiffuse="surface_base">fusion/banner_corners.png</texture>
 				</control>
 				<include>FusionStatusChip</include>
-			</control>
-			<!-- on top: hollow, and above the corner overlay -->
-			<control type="image">
-				<left>0</left>
-				<top>0</top>
-				<width>mi3_ring_w</width>
-				<height>mi3_ring_h</height>
-				<texture colordiffuse="focus_fill">fusion/banner_ring.png</texture>
-				<visible>$PARAM[focused]</visible>
+				<include content="FocusGlow">
+					<param name="texture" value="fusion/focus_glow16.png" />
+					<param name="border" value="32" />
+					<param name="visible" value="$PARAM[focused]" />
+				</include>
 			</control>
 		</definition>
 	</include>

@@ -195,10 +195,10 @@
 	<constant name="mi2_details_top">722</constant><!-- library_list_top + mi2_art_h + 24 -->
 	<constant name="mi2_plot_h">144</constant>
 	<constant name="mi3_banner_h">111</constant><!-- mi2_list_w x 140 / 758 -->
-	<constant name="mi3_ring_w">612</constant><!-- banner + 6 each side; also the list width, so the ring is not clipped -->
-	<constant name="mi3_list_left">74</constant><!-- edge_page - 6: banners stay at edge_page -->
-	<constant name="mi3_ring_h">123</constant>
-	<constant name="mi3_row_h">135</constant><!-- ring + 12 gap -->
+	<constant name="mi3_list_w">632</constant><!-- mi2_list_w + 2 x glow_pad: the list is wider than the banners, so their focus glow is not clipped -->
+	<constant name="mi3_list_left">64</constant><!-- edge_page - glow_pad: banners stay at edge_page -->
+	<constant name="mi3_list_top">232</constant><!-- library_list_top - glow_pad: the first banner level with the art on the right -->
+	<constant name="mi3_row_h">135</constant><!-- glow_pad + banner + 8: banners 24 apart, so a glow never reaches the next one -->
 	<!-- Info list (62): 16:9 art x edge_page-720 and details 760-1840 on top, the list from il_list_top -->
 	<constant name="il_art_w">640</constant>
 	<constant name="il_art_h">360</constant>
@@ -229,6 +229,8 @@
 	<constant name="chips_row_h">76</constant><!-- 20 gap + chip_h -->
 	<constant name="chip_pad">20</constant>
 	<constant name="buttons_row_h">120</constant><!-- spacing above buttons 44 + button_h -->
+	<constant name="glow_pad">16</constant><!-- the focus glow's reach outside a tile (GLOW_PAD in tools/make_textures.py) -->
+	<constant name="glow_outset">-16</constant><!-- -glow_pad: the glow image's edges around the art -->
 	<constant name="focus_ring">6</constant><!-- PrimaryButton's accent ring outside the button -->
 	<constant name="focus_ring_outset">-6</constant><!-- -focus_ring: the ring's edges around the button -->
 	<constant name="row_ring_left">74</constant><!-- edge_page - focus_ring -->

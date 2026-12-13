@@ -76,7 +76,7 @@ def _labels(kodi, view):
 
 def test_views_registered_and_lint():
     nav = (XML / "MyVideoNav.xml").read_text()
-    assert "<views>51,53,52,50,54,55,56,57,58,59,60,61,62,63</views>" in nav
+    assert "<views>51,53,59,56,57,55,54,63,62,52,50,58,60,61</views>" in nav
     for view, name in NEW_FILES.items():
         assert f"<include>{Path(name).stem}</include>" in nav
     listed = {l.strip() for l in (ROOT / "tools" / "bespoke.txt").read_text().splitlines()}
@@ -179,6 +179,28 @@ def test_banner_list_and_missing_art(kodi):
                 kodi.rpc("VideoLibrary.SetTVShowDetails", {"tvshowid": sid, "art": art})
         assert {sid: _show_art(kodi, sid) for sid in ids} == before
     assert kodi.log_errors_since(mark) == []
+
+
+@pytest.mark.parametrize("path,content", [(MOVIES, "movies"), (SHOWS, "tvshows")])
+def test_view_button_goes_in_alphabetical_order(kodi, path, content):
+    """From the default Poster grid, the View button steps through the views by name and comes back."""
+    _open(kodi, path, content)
+    start = _current(kodi)
+    _set_view(kodi, 51)
+    names = []
+    try:
+        for _ in range(len(ALL_VIEWS)):
+            names.append(kodi.info("Container.ViewMode")["Container.ViewMode"])
+            kodi.builtin("Container.NextViewMode")
+            time.sleep(0.4)
+            if kodi.cond("Control.IsVisible(51)"):
+                break
+    finally:
+        _set_view(kodi, start)
+    by_name = sorted(names)
+    first = by_name.index("Poster grid")
+    assert names == by_name[first:] + by_name[:first], names
+    assert "Media info 2" in names and len(names) >= 9
 
 
 def test_seasons_view(kodi):

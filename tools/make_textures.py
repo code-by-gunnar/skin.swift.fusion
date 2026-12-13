@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 import resvg_py
-from PIL import Image, ImageChops, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "media" / "fusion"
@@ -22,6 +22,10 @@ SS = 4  # supersampling factor
 TRACK_W, TRACK_H, KNOB = 84, 50, 40  # toggle geometry (toggle_track, toggle_on/off; KNOB also sizes slider_knob)
 SLIDER_TRACK = 12  # slider_track.png: thickness of the track inside its KNOB-high canvas
 SLIDER_RING = 3  # slider_knob.png: dark ring round the white knob
+GLOW_PAD = 16  # focus_glow*.png: room round the art for the glow; = glow_pad in xml/Constants.xml
+GLOW_EDGE = 3  # focus_glow*.png: the solid edge, inside the art's outline
+GLOW_BLUR = 6  # focus_glow*.png: Gaussian radius of the halo
+GLOW_ALPHA = 230  # focus_glow*.png: halo strength next to the art (0-255)
 ICONS = ["play", "pause", "rotate-ccw", "rotate-cw", "skip-forward", "skip-back", "subtitles", "audio-lines",
          "list", "settings", "bookmark", "film", "circle-check", "ellipsis", "search", "power", "star",
          "chevron-down", "headphones", "puzzle", "image", "tv", "cloud-sun", "folder", "arrow-left",
@@ -126,6 +130,22 @@ def outline(w: int, h: int, r: float, width: int, inner_r: float) -> Image.Image
     hole.paste(rounded(w - 2 * width, h - 2 * width, inner_r).getchannel("A"), (width, width))
     ring.putalpha(ImageChops.subtract(ring.getchannel("A"), hole))
     return ring
+
+
+def focus_glow(w: int, h: int, r: float) -> Image.Image:
+    """Focus mark for art w x h with corner radius r, on a canvas GLOW_PAD bigger each side: a GLOW_EDGE edge
+    just inside the art's outline and a soft halo outside it, nothing over the rest of the art. White:
+    tint it with colordiffuse. Small canvases are 9-slice textures: border = GLOW_PAD + r."""
+    cw, ch = w + 2 * GLOW_PAD, h + 2 * GLOW_PAD
+    shape = Image.new("L", (cw, ch), 0)
+    shape.paste(rounded(w, h, r).getchannel("A"), (GLOW_PAD, GLOW_PAD))
+    halo = shape.filter(ImageFilter.GaussianBlur(GLOW_BLUR)).point(lambda a: a * GLOW_ALPHA // 255)
+    halo = ImageChops.subtract(halo, shape)
+    edge = Image.new("L", (cw, ch), 0)
+    edge.paste(outline(w, h, r, GLOW_EDGE, r - GLOW_EDGE).getchannel("A"), (GLOW_PAD, GLOW_PAD))
+    im = Image.new("RGBA", (cw, ch), (255, 255, 255, 0))
+    im.putalpha(ImageChops.lighter(halo, edge))
+    return im
 
 
 def ramp(w: int, h: int, vertical: bool) -> Image.Image:
@@ -315,10 +335,13 @@ def build() -> dict[Path, bytes]:
     files[OUT / "mask_tile24_banner.png"] = rounded(860, 159, 24)  # banner tile (library view 55)
     # Media info 3 banner rows (mi2_list_w x mi3_banner_h, radius 16). Kodi crops `scale` art by drawing it
     # oversized and clipping, which also stretches a diffuse mask, so the corners are an overlay instead:
-    # page-coloured outside the radius (tint surface_base). The focus ring is an outline 6px wide whose
-    # inner edge is that same radius-16 curve.
+    # page-coloured outside the radius (tint surface_base).
     files[OUT / "banner_corners.png"] = inverse(rounded(600, 111, 16))
-    files[OUT / "banner_ring.png"] = outline(612, 123, 22, 6, 16)
+    # focus glow round a focused tile (tint accent): 9-slice for the radius-24 tiles (border 40) and the
+    # radius-16 Media info 3 banners (border 32), whole for the round cast portraits (poster_w)
+    files[OUT / "focus_glow24.png"] = focus_glow(52, 52, 24)
+    files[OUT / "focus_glow16.png"] = focus_glow(36, 36, 16)
+    files[OUT / "focus_glow_circle.png"] = focus_glow(208, 208, 104)
     # 256 across the ramp, not 8: Kodi filters the stretched texture against its transparent edge, so
     # half a texel at each end fades out (8 px wide -> the last 120 px of a 1920 scrim showed through)
     files[OUT / "gradient_bottom.png"] = ramp(256, 512, vertical=True)

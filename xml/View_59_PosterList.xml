@@ -11,6 +11,7 @@
 				<param name="width" value="pl_poster_w" />
 				<param name="height" value="pl_poster_h" />
 				<param name="art" value="$VAR[FusionPosterArt]" />
+				<param name="has_art" value="$EXP[FusionHasPosterArt]" />
 				<param name="mask" value="fusion/mask_tile24.png" />
 			</include>
 		</control>

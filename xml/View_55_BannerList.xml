@@ -22,6 +22,7 @@
 				<param name="h" value="banner_h" />
 				<param name="label_w" value="banner_label_w" />
 				<param name="art" value="$VAR[FusionBannerArt]" />
+				<param name="has_art" value="$EXP[FusionHasBannerArt]" />
 				<param name="mask" value="fusion/mask_tile24_banner.png" />
 				<param name="zoom" value="103" />
 				<param name="center" value="430,80" />

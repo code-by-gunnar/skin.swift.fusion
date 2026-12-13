@@ -11,6 +11,7 @@
 				<param name="width" value="il_art_w" />
 				<param name="height" value="il_art_h" />
 				<param name="art" value="$VAR[FusionLandscapeArt]" />
+				<param name="has_art" value="$EXP[FusionHasLandscapeArt]" />
 				<param name="mask" value="fusion/mask_tile24_wide.png" />
 			</include>
 			<include content="FusionViewDetails">

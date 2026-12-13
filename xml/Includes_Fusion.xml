@@ -663,12 +663,20 @@
 					<orientation>horizontal</orientation>
 					<align>right</align>
 					<itemgap>16</itemgap>
+					<!-- the built-in icons are white glyphs: tinted text_secondary like the clock; a chosen pack keeps its colours -->
+					<control type="image">
+						<width>weather_icon</width>
+						<height>topbar_h</height>
+						<aspectratio>keep</aspectratio>
+						<texture colordiffuse="text_secondary">$VAR[FusionWeatherIconCurrent]</texture>
+						<visible>Weather.IsFetched + !String.IsEmpty(Weather.Temperature) + String.IsEmpty(Skin.String(WeatherIcons.path))</visible>
+					</control>
 					<control type="image">
 						<width>weather_icon</width>
 						<height>topbar_h</height>
 						<aspectratio>keep</aspectratio>
 						<texture>$VAR[FusionWeatherIconCurrent]</texture>
-						<visible>Weather.IsFetched + !String.IsEmpty(Weather.Temperature)</visible>
+						<visible>Weather.IsFetched + !String.IsEmpty(Weather.Temperature) + !String.IsEmpty(Skin.String(WeatherIcons.path))</visible>
 					</control>
 					<control type="label">
 						<width min="0" max="120">auto</width>
@@ -705,7 +713,7 @@
 					<top>78</top>
 					<width>32</width>
 					<height>32</height>
-					<texture colordiffuse="text_primary">fusion/icons/power.png</texture>
+					<texture colordiffuse="text_secondary">fusion/icons/power.png</texture>
 					<visible>!Control.HasFocus(9020)</visible>
 				</control>
 				<control type="image">
@@ -782,6 +790,10 @@
 		<value condition="String.IsEqual(ListItem.DBType,season) + !String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
 		<value condition="String.IsEmpty(ListItem.DBType)">$INFO[ListItem.Art(thumb)]</value>
 	</variable>
+	<!-- Fusion*Art is not empty: keep each in step with its variable. A tile shows its title only when this
+	     is false, never while the art is still loading (Kodi conditions cannot read a $VAR). -->
+	<expression name="FusionHasPosterArt">!String.IsEmpty(ListItem.Art(poster)) | [[String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)] + !String.IsEmpty(ListItem.Art(tvshow.poster))] | [String.IsEmpty(ListItem.DBType) + !String.IsEmpty(ListItem.Art(thumb))]</expression>
+	<expression name="FusionHasLandscapeArt">[String.IsEqual(ListItem.DBType,episode) + [!String.IsEmpty(ListItem.Art(thumb)) | !String.IsEmpty(ListItem.Art(tvshow.landscape)) | !String.IsEmpty(ListItem.Art(tvshow.fanart))]] | [!String.IsEqual(ListItem.DBType,episode) + [!String.IsEmpty(ListItem.Art(landscape)) | !String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(thumb))]]</expression>
 
 	<!-- ============ Library (MyVideoNav) ============ -->
 
@@ -1050,12 +1062,14 @@
 		<value condition="String.IsEqual(ListItem.DBType,set) + String.IsEmpty(ListItem.Art(fanart))">$INFO[Container(5710).ListItemAbsolute(0).Art(fanart)]</value>
 		<value>$VAR[FusionInfoBackdrop]</value>
 	</variable>
+	<expression name="FusionHasViewBackdrop">!String.IsEmpty(ListItem.Art(fanart)) | !String.IsEmpty(ListItem.Art(tvshow.fanart)) | [String.IsEqual(ListItem.DBType,set) + !String.IsEmpty(Container(5710).ListItemAbsolute(0).Art(fanart))]</expression>
 	<!-- Banner tiles: the banner, else the landscape art or fanart (cropped to the strip), else the title card -->
 	<variable name="FusionBannerArt">
 		<value condition="!String.IsEmpty(ListItem.Art(banner))">$INFO[ListItem.Art(banner)]</value>
 		<value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
 		<value>$INFO[ListItem.Art(fanart)]</value>
 	</variable>
+	<expression name="FusionHasBannerArt">!String.IsEmpty(ListItem.Art(banner)) | !String.IsEmpty(ListItem.Art(landscape)) | !String.IsEmpty(ListItem.Art(fanart))</expression>
 
 	<!-- Fanart anchored top-right (hero_art_w x hero_art_h), fading left and down into surface_base
 	     (Info page, Seasons and Sets views). -->
@@ -1143,6 +1157,7 @@
 						<param name="h" value="landscape_h" />
 						<param name="label_w" value="landscape_label_w" />
 						<param name="art" value="$VAR[FusionLandscapeArt]" />
+						<param name="has_art" value="$EXP[FusionHasLandscapeArt]" />
 						<param name="mask" value="fusion/mask_tile24_wide.png" />
 						<param name="status" value="false" />
 					</include>
@@ -1286,6 +1301,7 @@
 					<param name="h" value="set_strip_h" />
 					<param name="label_w" value="set_strip_label_w" />
 					<param name="art" value="$VAR[FusionPosterArt]" />
+					<param name="has_art" value="$EXP[FusionHasPosterArt]" />
 					<param name="mask" value="fusion/mask_tile24.png" />
 				</include>
 			</itemlayout>
@@ -1295,6 +1311,7 @@
 					<param name="h" value="set_strip_h" />
 					<param name="label_w" value="set_strip_label_w" />
 					<param name="art" value="$VAR[FusionPosterArt]" />
+					<param name="has_art" value="$EXP[FusionHasPosterArt]" />
 					<param name="mask" value="fusion/mask_tile24.png" />
 				</include>
 			</focusedlayout>
@@ -1600,10 +1617,12 @@
 		<value condition="Control.HasFocus(5500)">$INFO[Container(5500).ListItem.Art(fanart)]</value>
 	</variable>
 
-	<!-- Picture part of a tile: surface_control card with the title (shows when art is missing or
-	     still loading), the masked artwork on top, and the progress bar inside the bottom edge. -->
+	<!-- Picture part of a tile: surface_control card with the title (only when the item has no art:
+	     has_art, the $EXP matching `art`), the masked artwork on top, and the progress bar inside the bottom edge. When
+	     `focused`, the accent focus glow: a thin edge on the art and a soft halo glow_pad outside it. -->
 	<include name="TileCard">
 		<param name="status">true</param>
+		<param name="focused">false</param>
 		<definition>
 			<control type="group">
 				<width>$PARAM[w]</width>
@@ -1626,7 +1645,7 @@
 					<aligny>center</aligny>
 					<textcolor>text_tertiary</textcolor>
 					<label>$VAR[FusionTileTitle]</label>
-					<visible>!ListItem.IsParentFolder</visible>
+					<visible>!ListItem.IsParentFolder + ![$PARAM[has_art]]</visible>
 				</control>
 				<!-- Kodi's ".." item: a back arrow on the empty card -->
 				<control type="image">
@@ -1642,7 +1661,9 @@
 					<top>0</top>
 					<width>$PARAM[w]</width>
 					<height>$PARAM[h]</height>
-					<aspectratio>scale</aspectratio>
+					<!-- scalediffuse false: Kodi crops `scale` art by drawing it oversized; the mask must keep
+					     the tile's size, or its corners stretch past the focus edge on art that is not the tile's shape -->
+					<aspectratio scalediffuse="false">scale</aspectratio>
 					<fadetime>120</fadetime>
 					<texture diffuse="$PARAM[mask]" background="true">$PARAM[art]</texture>
 				</control>
@@ -1655,6 +1676,26 @@
 					<visible>$PARAM[status]</visible>
 					<include>FusionStatusChip</include>
 				</control>
+				<include content="FocusGlow">
+					<param name="texture" value="fusion/focus_glow24.png" />
+					<param name="border" value="40" />
+					<param name="visible" value="$PARAM[focused]" />
+				</include>
+			</control>
+		</definition>
+	</include>
+
+	<!-- The focus glow round the art of its parent group: tint accent, glow_pad outside each edge.
+	     `border` is the texture's 9-slice border, glow_pad + the art's corner radius. -->
+	<include name="FocusGlow">
+		<definition>
+			<control type="image">
+				<left>glow_outset</left>
+				<top>glow_outset</top>
+				<right>glow_outset</right>
+				<bottom>glow_outset</bottom>
+				<texture border="$PARAM[border]" colordiffuse="accent">$PARAM[texture]</texture>
+				<visible>$PARAM[visible]</visible>
 			</control>
 		</definition>
 	</include>
@@ -1703,7 +1744,9 @@
 						<param name="h" value="$PARAM[h]" />
 						<param name="label_w" value="$PARAM[label_w]" />
 						<param name="art" value="$PARAM[art]" />
+						<param name="has_art" value="$PARAM[has_art]" />
 						<param name="mask" value="$PARAM[mask]" />
+						<param name="focused" value="$PARAM[focused]" />
 					</include>
 				</control>
 				<include content="TileCaption">
@@ -1730,6 +1773,7 @@
 					<param name="h" value="$PARAM[h]" />
 					<param name="label_w" value="$PARAM[label_w]" />
 					<param name="art" value="$PARAM[art]" />
+					<param name="has_art" value="$PARAM[has_art]" />
 					<param name="mask" value="$PARAM[mask]" />
 					<param name="zoom" value="$PARAM[zoom]" />
 					<param name="center" value="$PARAM[center]" />
@@ -1746,6 +1790,7 @@
 					<param name="h" value="$PARAM[h]" />
 					<param name="label_w" value="$PARAM[label_w]" />
 					<param name="art" value="$PARAM[art]" />
+					<param name="has_art" value="$PARAM[has_art]" />
 					<param name="mask" value="$PARAM[mask]" />
 					<param name="zoom" value="$PARAM[zoom]" />
 					<param name="center" value="$PARAM[center]" />
@@ -1780,6 +1825,7 @@
 				<param name="h" value="$PARAM[h]" />
 				<param name="label_w" value="$PARAM[label_w]" />
 				<param name="art" value="$VAR[FusionLandscapeArt]" />
+				<param name="has_art" value="$EXP[FusionHasLandscapeArt]" />
 				<param name="mask" value="fusion/mask_tile24_wide.png" />
 				<param name="zoom" value="106" />
 				<param name="center" value="$PARAM[center]" />
@@ -1805,6 +1851,7 @@
 				<param name="h" value="poster_h" />
 				<param name="label_w" value="poster_label_w" />
 				<param name="art" value="$VAR[FusionPosterArt]" />
+				<param name="has_art" value="$EXP[FusionHasPosterArt]" />
 				<param name="mask" value="fusion/mask_tile24.png" />
 				<param name="zoom" value="110" />
 				<param name="center" value="104,156" />
@@ -1991,6 +2038,14 @@
 						<aspectratio scalediffuse="false">scale</aspectratio>
 						<fadetime>120</fadetime>
 						<texture diffuse="fusion/circle.png" background="true">$INFO[ListItem.Art(thumb)]</texture>
+					</control>
+					<control type="image">
+						<left>glow_outset</left>
+						<top>glow_outset</top>
+						<width>240</width><!-- poster_w + 2 x glow_pad: focus_glow_circle is drawn whole -->
+						<height>240</height>
+						<texture colordiffuse="accent">fusion/focus_glow_circle.png</texture>
+						<visible>$PARAM[focused]</visible>
 					</control>
 				</control>
 				<include content="TileCaption">

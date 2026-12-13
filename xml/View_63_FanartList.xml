@@ -11,6 +11,7 @@
 				<param name="width" value="fl_art_w" />
 				<param name="height" value="fl_art_h" />
 				<param name="art" value="$VAR[FusionViewBackdrop]" />
+				<param name="has_art" value="$EXP[FusionHasViewBackdrop]" />
 				<param name="mask" value="fusion/mask_tile24_wide.png" />
 			</include>
 			<control type="image">

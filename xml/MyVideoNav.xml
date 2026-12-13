@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Swiftly library for every video node (library, files, genres, playlists, add-ons): top bar,
-     title + item count, view/sort buttons, and one of the views. The first visible view in
-     <views> is the default for a content type: posters for movies/shows/seasons/sets, the episode
-     list for episodes, the list for everything else. Each view is offered only where it renders:
+     title + item count, view/sort buttons, and one of the views. The View button steps through the
+     visible views in <views> order, and the first visible one is the default for a content type
+     (no view has Kodi's "list" type): posters for movies/shows/seasons/sets, the episode list for
+     episodes, the list for everything else. So <views> is alphabetical by name, started at Poster grid
+     (51) and wrapping round, with one exception: Episodes (53, episodes only) sits before Poster list
+     (59), or episodes would open on Poster list. Each view is offered only where it renders:
      54 Big list (movies, shows), 55 Banners (shows), 56 Seasons, 57 Sets (sets, a set's movies). -->
 <window>
 	<defaultcontrol always="true">50</defaultcontrol>
 	<backgroundcolor>surface_base</backgroundcolor>
-	<views>51,53,52,50,54,55,56,57,58,59,60,61,62,63</views>
+	<views>51,53,59,56,57,55,54,63,62,52,50,58,60,61</views>
 	<menucontrol>9000</menucontrol>
 	<onunload>ClearProperty(fusion_folder,home)</onunload>
 	<controls>
