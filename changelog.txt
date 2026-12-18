@@ -1,3 +1,11 @@
+[B]1.0.6[/B]
+• Movies and TV shows: an Update library button next to Sort and View; it reads Stop scanning while a scan runs
+• Library scans and other background progress show as a slim card at the bottom centre with a teal progress bar, in place of the spinner and text in the top right; it stays hidden while a video plays
+• Yes/no and OK messages use a shorter box; only progress dialogs keep the taller one with the bar
+• Programs: the Add-on settings and Get more buttons can be reached with the remote again (focus got stuck on them)
+• DTS audio tagged "dca" in the library shows as DTS
+• New screenshots
+
 [B]1.0.5[/B]
 • Movies and TV shows tabs: switching between them no longer shows Home for a moment
 • Add-ons: the hide, update and settings buttons have their own row under the title, so they no longer run over the item count and "Last updated" date or off the screen; Sort and View stay top right

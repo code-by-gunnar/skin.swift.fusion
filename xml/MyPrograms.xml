@@ -29,11 +29,13 @@
 					<onup>9000</onup>
 					<ondown>520</ondown>
 					<include content="HeaderActionChip">
+						<param name="id" value="9061" />
 						<param name="label" value="$LOCALIZE[10140]" />
 						<param name="onclick" value="Addon.OpenSettings($INFO[Container.PluginName])" />
 						<param name="visible" value="!String.IsEmpty(Container.PluginName)" />
 					</include>
 					<include content="HeaderActionChip">
+						<param name="id" value="9062" />
 						<param name="label" value="$LOCALIZE[21452]" />
 						<param name="onclick" value="ActivateWindow(addonbrowser,addons://more/executable/,return)" />
 						<param name="visible" value="Container.Content(addons)" />

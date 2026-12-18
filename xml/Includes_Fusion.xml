@@ -1561,22 +1561,15 @@
 			<texturenofocus border="28" colordiffuse="surface_control">fusion/pill.png</texturenofocus>
 		</definition>
 	</include>
-	<!-- A header chip that runs an action (Programs: add-on settings, get more) -->
+	<!-- A header chip that runs an action (Programs: add-on settings, get more; video library: update).
+	     It needs an id: Kodi moves focus only to controls that have one. -->
 	<include name="HeaderActionChip">
 		<param name="visible">true</param>
 		<definition>
-			<control type="button">
-				<width>auto</width>
-				<height>chip_h</height>
-				<label>$PARAM[label]</label>
-				<font>caption</font>
-				<textoffsetx>tab_pad</textoffsetx>
-				<align>center</align>
-				<aligny>center</aligny>
-				<textcolor>text_secondary</textcolor>
-				<focusedcolor>text_on_focus</focusedcolor>
-				<texturefocus border="28" colordiffuse="focus_fill">fusion/pill.png</texturefocus>
-				<texturenofocus border="28" colordiffuse="surface_control">fusion/pill.png</texturenofocus>
+			<control type="button" id="$PARAM[id]">
+				<include content="HeaderChipLook">
+					<param name="label" value="$PARAM[label]" />
+				</include>
 				<onclick>$PARAM[onclick]</onclick>
 				<visible>$PARAM[visible]</visible>
 			</control>
@@ -1589,23 +1582,22 @@
 		<value>$INFO[Container.FolderName]</value>
 	</variable>
 
+	<!-- A header chip Kodi fills in itself (view 2, sort 3, ...) -->
 	<include name="HeaderChip">
 		<definition>
 			<control type="button" id="$PARAM[id]">
-				<width>auto</width>
-				<height>chip_h</height>
-				<label />
-				<font>caption</font>
-				<textoffsetx>tab_pad</textoffsetx>
-				<align>center</align>
-				<aligny>center</aligny>
-				<textcolor>text_secondary</textcolor>
-				<focusedcolor>text_on_focus</focusedcolor>
-				<texturefocus border="28" colordiffuse="focus_fill">fusion/pill.png</texturefocus>
-				<texturenofocus border="28" colordiffuse="surface_control">fusion/pill.png</texturenofocus>
+				<include content="HeaderChipLook">
+					<param name="label" value="" />
+				</include>
 			</control>
 		</definition>
 	</include>
+	<!-- Video library header: Update library, or Stop scanning while a scan runs (Kodi's UpdateLibrary
+	     stops a running scan). Library nodes only, not files, add-ons or playlists. -->
+	<variable name="FusionUpdateLibraryLabel">
+		<value condition="Library.IsScanningVideo">$LOCALIZE[13353]</value>
+		<value>$LOCALIZE[653]</value>
+	</variable>
 
 	<!-- Fanart of the focused Home tile (optional backdrop, Skin.HasSetting(home_backdrop)). -->
 	<variable name="HomeBackdropArt">
@@ -2196,7 +2188,7 @@
 		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_ma) | String.StartsWith(ListItem.AudioCodec,dts-hd ma) | String.StartsWith(ListItem.AudioCodec,dtshd ma)">DTS-HD MA</value>
 		<value condition="String.IsEqual(ListItem.AudioCodec,dtshd_hra) | String.StartsWith(ListItem.AudioCodec,dts-hd hra) | String.StartsWith(ListItem.AudioCodec,dts-hd hr)">DTS-HD HRA</value>
 		<value condition="String.StartsWith(ListItem.AudioCodec,dts-es) | String.StartsWith(ListItem.AudioCodec,dts_es)">DTS-ES</value>
-		<value condition="String.StartsWith(ListItem.AudioCodec,dts)">DTS</value>
+		<value condition="String.StartsWith(ListItem.AudioCodec,dts) | String.IsEqual(ListItem.AudioCodec,dca)">DTS</value>
 		<value condition="String.StartsWith(ListItem.AudioCodec,aac) | String.StartsWith(ListItem.AudioCodec,he_aac) | String.StartsWith(ListItem.AudioCodec,he-aac)">AAC</value>
 		<value condition="String.IsEqual(ListItem.AudioCodec,mp3) | String.IsEqual(ListItem.AudioCodec,mp3float)">MP3</value>
 		<value condition="String.IsEqual(ListItem.AudioCodec,mp2)">MP2</value>

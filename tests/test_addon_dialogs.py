@@ -152,3 +152,21 @@ def test_addon_windows_fusion_style_keep_kodis_controls():
     programs = (XML / "MyPrograms.xml").read_text()
     assert "Addon.OpenSettings($INFO[Container.PluginName])" in programs
     assert "addons://more/executable/" in programs
+
+
+def test_programs_header_chips_take_focus(kodi):
+    """Every chip in the Programs header has an id: Kodi cannot move focus to a control without one, and
+    focus got stuck on "Get more..." (id 0) with Sort and View out of reach."""
+    kodi.rpc("GUI.ActivateWindow", {"window": "programs", "parameters": ["addons://sources/executable/", "return"]})
+    assert kodi.wait_for("Window.IsActive(programs) + !Container.IsUpdating", 10)
+    time.sleep(1)
+    kodi.builtin("SetFocus(9062)")
+    assert kodi.wait_for("Control.HasFocus(9062)", 3)
+    seen = [kodi.focused()]
+    for key in ("Right",) * 3 + ("Left",) * 5:
+        kodi.press(key)
+        seen.append(kodi.focused())
+    ids = [s[0] for s in seen]
+    assert 0 not in ids and {2, 3, 9062} <= set(ids), seen
+    kodi.rpc("GUI.ActivateWindow", {"window": "home"})
+    assert kodi.wait_for("Window.IsActive(home)", 8)

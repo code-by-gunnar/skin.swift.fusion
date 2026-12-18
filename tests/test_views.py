@@ -333,6 +333,7 @@ def test_codec_names_cover_the_library(kodi):
     assert _codec_name("FusionAudioCodec", "eac3_ddp_atmos") == "Dolby Digital+ Atmos"
     assert _codec_name("FusionAudioCodec", "truehd atmos") == "Dolby TrueHD Atmos"
     assert _codec_name("FusionAudioCodec", "dts-hd ma") == "DTS-HD MA"
+    assert _codec_name("FusionAudioCodec", "dca") == "DTS"  # ffmpeg's name for DTS core
     assert _codec_name("FusionAudioCodec", "he_aac") == "AAC"
     assert _codec_name("FusionVideoCodec", "x264") == "H.264"
 

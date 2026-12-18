@@ -21,6 +21,15 @@
 	<constant name="info_button_gap">12</constant>
 	<constant name="info_button_text_y">80</constant>
 	<constant name="row_h">84</constant>
+	<!-- DialogConfirm (yes/no, OK, progress): three lines of text, then the buttons; the progress bar row
+	     (confirm_bar_row) only when Kodi shows the bar, so a question or message gets the shorter panel -->
+	<constant name="confirm_text_h">120</constant>
+	<constant name="confirm_bar_row">40</constant>
+	<constant name="confirm_h">356</constant><!-- 96 text top + confirm_text_h + 24 + button_h + 40 -->
+	<constant name="confirm_bar_h">396</constant><!-- confirm_h + confirm_bar_row -->
+	<!-- DialogExtendedProgressBar: the scan / background-progress toast at the bottom centre -->
+	<constant name="scan_toast_w">960</constant>
+	<constant name="scan_toast_h">132</constant>
 	<constant name="osd_menu_w">700</constant>
 	<constant name="osd_menu_inner_w">696</constant><!-- osd_menu_w - 2 x 2 hairline -->
 	<constant name="osd_menu_list_w">676</constant><!-- osd_menu_w - 2 x 12 padding -->

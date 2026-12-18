@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Yes/no, OK and progress dialogs (Kodi shares this window). Title, up to three lines of text (longer text
+     scrolls) and the buttons. Kodi shows the progress bar (20) only for a progress dialog: then the panel
+     grows by confirm_bar_row and the buttons move under the bar; a question or message keeps the short panel.
+     Both stay centred on screen: the group is confirm_bar_h tall and slides down half a row without the bar. -->
 <window>
 	<include>Animation_DialogPopupOpenClose</include>
 	<depth>DepthDialog+</depth>
@@ -7,25 +11,36 @@
 			<centertop>50%</centertop>
 			<centerleft>50%</centerleft>
 			<width>1000</width>
-			<height>460</height>
-			<include content="DialogPanel">
-				<param name="width" value="1000" />
-				<param name="height" value="460" />
-			</include>
+			<height>confirm_bar_h</height>
+			<animation effect="slide" end="0,20" time="0" condition="!Control.IsVisible(20)">Conditional</animation>
+			<control type="group">
+				<visible>Control.IsVisible(20)</visible>
+				<include content="DialogPanel">
+					<param name="width" value="1000" />
+					<param name="height" value="confirm_bar_h" />
+				</include>
+			</control>
+			<control type="group">
+				<visible>!Control.IsVisible(20)</visible>
+				<include content="DialogPanel">
+					<param name="width" value="1000" />
+					<param name="height" value="confirm_h" />
+				</include>
+			</control>
 			<control type="label" id="1">
 				<left>48</left>
 				<top>28</top>
 				<right>48</right>
-				<height>64</height>
+				<height>60</height>
 				<font>list_title</font>
 				<aligny>center</aligny>
 				<textcolor>text_primary</textcolor>
 			</control>
 			<control type="textbox" id="9">
 				<left>48</left>
-				<top>104</top>
+				<top>96</top>
 				<right>48</right>
-				<height>170</height>
+				<height>confirm_text_h</height>
 				<font>body</font>
 				<textcolor>text_secondary</textcolor>
 				<label></label>
@@ -33,7 +48,7 @@
 			</control>
 			<control type="progress" id="20">
 				<left>48</left>
-				<top>294</top>
+				<top>246</top>
 				<right>48</right>
 				<height>bar_h</height>
 				<texturebg border="2" colordiffuse="ring_track">fusion/bar.png</texturebg>
@@ -44,10 +59,11 @@
 				<orientation>horizontal</orientation>
 				<left>48</left>
 				<right>48</right>
-				<top>344</top>
+				<top>280</top>
 				<height>button_h</height>
 				<itemgap>16</itemgap>
 				<align>right</align>
+				<animation effect="slide" end="0,-40" time="0" condition="!Control.IsVisible(20)">Conditional</animation>
 				<include content="SecondaryButton">
 					<param name="id" value="11" />
 					<param name="label" value="" />

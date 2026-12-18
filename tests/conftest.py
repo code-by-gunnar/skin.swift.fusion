@@ -58,8 +58,16 @@ class LibraryState:
         self.watched = self._episodes(NEXT_UP_SHOW, 2)
         self.resumed = [self._episodes(s, 1)[0] for s in RESUME_SHOWS]
         self.movies = [m["movieid"] for m in movies]
-        before = {"Movie": {m: self._get("Movie", m) for m in self.movies},
-                  "Episode": {e: self._get("Episode", e) for e in self.resumed + self.watched}}
+        # any other item in progress would also sit in Continue watching: set aside for the session too
+        # (the newest movies change whenever the library is updated)
+        inprogress = {"field": "inprogress", "operator": "true", "value": ""}
+        self.other_movies = [m["movieid"] for m in self.k.rpc("VideoLibrary.GetMovies", {"filter": inprogress})
+                             .get("movies", []) if m["movieid"] not in self.movies]
+        self.other_episodes = [e["episodeid"] for e in self.k.rpc("VideoLibrary.GetEpisodes", {"filter": inprogress})
+                               .get("episodes", []) if e["episodeid"] not in self.resumed + self.watched]
+        before = {"Movie": {m: self._get("Movie", m) for m in self.movies + self.other_movies},
+                  "Episode": {e: self._get("Episode", e)
+                              for e in self.resumed + self.watched + self.other_episodes}}
         STATE.write_text(json.dumps(before, indent=2))
         self.seed()
 
@@ -76,9 +84,9 @@ class LibraryState:
     def clear(self):
         """No watch state on the seeded items (empty Continue watching / Next up)."""
         clear = {"playcount": 0, "resume": {"position": 0, "total": 0}, "lastplayed": ""}
-        for mid in self.movies:
+        for mid in self.movies + self.other_movies:
             self._set("Movie", mid, clear)
-        for eid in self.resumed + self.watched:
+        for eid in self.resumed + self.watched + self.other_episodes:
             self._set("Episode", eid, clear)
 
     def put_back(self):

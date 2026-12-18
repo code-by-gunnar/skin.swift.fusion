@@ -28,6 +28,7 @@ DIALOGS = [
     ("progress", "Window.IsActive(progressdialog)", ("dialog", "progress"), None),
     ("notification", "Window.IsActive(notification)", ("builtin", "Notification(Fusion test,Notification body text,4000)"), None),
     ("busy", "Window.IsActive(busydialognocancel)", ("builtin", "ActivateWindow(busydialognocancel)"), None),
+    ("progressbg", "Window.IsVisible(extendedprogressdialog)", ("dialog", "progressbg"), None),
 ]
 
 
@@ -66,7 +67,9 @@ def test_dialog_opens_renders_and_closes(kodi, name, active, how, focus_id):
         assert kodi.cond("Control.IsVisible(10)") and kodi.cond("Control.IsVisible(11)")
     if name == "progress":
         assert kodi.cond("Control.IsVisible(20)")
-    if name in ("notification", "busy"):
+    if name == "progressbg":
+        kodi.builtin("SetProperty(fusion_test_stop,1,home)")
+    elif name in ("notification", "busy"):
         kodi.builtin("Dialog.Close(all,true)")
     else:
         kodi.press("Back")
@@ -209,3 +212,20 @@ def test_short_context_menu_panel_fits_its_entries(kodi, count):
     finally:
         kodi.press("Back")
         kodi.wait_for("!Window.IsActive(contextmenu)", 5)
+
+
+def test_confirm_dialog_is_short_without_a_progress_bar():
+    """Yes/no and OK get the short panel; the progress dialog's panel is one bar row taller. The sizes
+    add up from the layout: text top + three lines + gap + buttons + bottom padding."""
+    import xml.etree.ElementTree as ET
+    root = ET.parse(ROOT / "xml" / "DialogConfirm.xml").getroot()
+    text = next(c for c in root.iter("control") if c.get("id") == "9")
+    buttons = next(c for c in root.iter("control") if c.get("id") == "9000")
+    bar = next(c for c in root.iter("control") if c.get("id") == "20")
+    text_bottom = int(text.findtext("top")) + _constant("confirm_text_h")
+    assert int(bar.findtext("top")) > text_bottom
+    assert int(buttons.findtext("top")) > int(bar.findtext("top"))
+    full = int(buttons.findtext("top")) + _constant("button_h") + 40
+    assert full == _constant("confirm_bar_h")
+    assert _constant("confirm_bar_h") - _constant("confirm_h") == _constant("confirm_bar_row")
+    assert _constant("confirm_h") < 400, "a question should not get the old 460-high panel"

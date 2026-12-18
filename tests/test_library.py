@@ -364,3 +364,32 @@ def test_library_navigation(kodi, path, content):
     assert kodi.assert_focus_visible("down to view") == view
     kodi.press("Back")  # opened with "return": Back leaves the library for where we came from
     assert kodi.wait_for("Window.IsActive(home)", 8)
+
+
+def _header_chips(kodi):
+    """Walk the header row (9050) to the right from Sort; returns the (id, label) of each chip met."""
+    kodi.builtin("SetFocus(3)")
+    assert kodi.wait_for("Control.HasFocus(3)", 3)
+    seen = [kodi.focused()]
+    for _ in range(3):  # one press past the last chip: focus stays put
+        kodi.press("Right", wait=0.8)
+        if kodi.focused() not in seen:
+            seen.append(kodi.focused())
+    return seen
+
+
+@pytest.mark.parametrize("path", [MOVIES, SHOWS])
+def test_update_library_chip(kodi, path):
+    """Update library is the last header chip (Up from the list lands on Sort, never on a scan),
+    focus reaches it, and it shows Kodi's own label. Not clicked: a scan would change the library."""
+    _open(kodi, path)
+    chips = _header_chips(kodi)
+    assert [c[0] for c in chips] == [3, 2, 9060], chips
+    assert kodi.cond("String.IsEqual(Control.GetLabel(9060),$LOCALIZE[653])")
+
+
+def test_update_library_chip_only_in_the_library(kodi):
+    kodi.rpc("GUI.ActivateWindow", {"window": "videos", "parameters": ["sources://video/", "return"]})
+    assert kodi.wait_for("Window.IsActive(videos) + !Container.IsUpdating", 10)
+    time.sleep(0.5)
+    assert not kodi.cond("Control.IsVisible(9060)")

@@ -27,6 +27,17 @@ elif kind == "progress":
             break
         xbmc.sleep(100)
     d.close()
+elif kind == "progressbg":
+    # background progress (DialogExtendedProgressBar), like a library scan
+    d = xbmcgui.DialogProgressBG()
+    d.create("Scanning movies using The Movie Database Python", "Breeder")
+    d.update(42)
+    for _ in range(100):  # stay open ~10s or until the test closes it
+        if xbmcgui.Window(10000).getProperty("fusion_test_stop"):
+            break
+        xbmc.sleep(100)
+    xbmcgui.Window(10000).clearProperty("fusion_test_stop")
+    d.close()
 elif kind == "select":
     xbmcgui.Dialog().select("Fusion test", ["First option", "Second option", "Third option"])
 elif kind == "contextmenu":

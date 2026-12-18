@@ -8,10 +8,10 @@ media-first design. Every Kodi function stays where a remote can reach it.
 
 | | |
 |---|---|
-| ![Home](resources/screenshot-01.jpg) **Home**: Continue watching, Next up and recently added rows | ![Movies](resources/screenshot-02.jpg) **Movies**: poster grid with watched marks |
-| ![Info page](resources/screenshot-03.jpg) **Info page**: logo, ratings by source, resume, more like this | ![Media info](resources/screenshot-04.jpg) **Media info**: list with the focused title's art and details |
+| ![Home](resources/screenshot-01.jpg) **Home**: Continue watching, Next up and recently added rows | ![Movies](resources/screenshot-02.jpg) **Movies**: poster grid with watched marks, teal focus glow and Update library |
+| ![Info page](resources/screenshot-03.jpg) **Info page**: logo, ratings by source, play and quick actions, more like this | ![Media info](resources/screenshot-04.jpg) **Media info**: list with the focused title's art and details |
 | ![Episodes](resources/screenshot-05.jpg) **Episodes**: numbered episodes with stills and plot | ![Search](resources/screenshot-06.jpg) **Search**: results while you type |
-| ![More](resources/screenshot-07.jpg) **More**: every other Kodi section | ![Settings](resources/screenshot-08.jpg) **Settings**: system pages and settings sections |
+| ![More](resources/screenshot-07.jpg) **More**: every other Kodi section | ![Media info 3](resources/screenshot-08.jpg) **Media info 3**: TV show banners with poster, fanart and details |
 
 ## Features
 

@@ -31,3 +31,4 @@ Custom_1122_Favourites.xml
 View_520_Cards.xml
 MyPrograms.xml
 AddonBrowser.xml
+DialogExtendedProgressBar.xml

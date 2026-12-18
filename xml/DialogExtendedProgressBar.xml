@@ -1,75 +1,88 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Background progress (library scans, add-on updates, DialogProgressBG): a slim toast at the bottom centre,
+     styled like the notification toast. Kodi fills 30 (heading), 31 (current item) and 32 (progress).
+     Hidden over the player, where it would sit on the controls and subtitles. -->
 <window>
 	<zorder>3</zorder>
-	<animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
-	<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
 	<controls>
 		<control type="group">
 			<depth>DepthBars</depth>
-			<right>20</right>
-			<width>80</width>
-			<top>0</top>
-			<animation effect="slide" end="0,-90" time="300" tween="sine" easing="inout" condition="$EXP[infodialog_active]">conditional</animation>
-			<animation effect="slide" end="0,-80" time="150" condition="Window.IsVisible(FullscreenVideo) | Window.IsVisible(FullscreenGame)">conditional</animation>
+			<centerleft>50%</centerleft>
+			<width>scan_toast_w</width>
+			<bottom>edge_top</bottom>
+			<height>scan_toast_h</height>
+			<visible>!Window.IsVisible(FullscreenVideo) + !Window.IsVisible(FullscreenGame)</visible>
+			<animation effect="fade" start="0" end="100" time="300" tween="sine" easing="out">WindowOpen</animation>
+			<animation effect="slide" start="0,40" end="0,0" time="400" tween="cubic" easing="out" condition="!Skin.HasSetting(no_slide_animations)">WindowOpen</animation>
+			<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
+			<animation effect="fade" time="200">VisibleChange</animation>
 			<control type="image">
-				<left>20</left>
-				<top>10</top>
-				<width>60</width>
-				<height>60</height>
-				<texture>dialogs/extendedprogress/loading-back.png</texture>
+				<left>0</left>
+				<top>0</top>
+				<right>0</right>
+				<bottom>0</bottom>
+				<texture border="26" colordiffuse="border_hairline">fusion/rr26.png</texture>
 			</control>
-			<control type="group">
-				<visible>!Window.IsActive(volumebar)</visible>
-				<animation effect="fade" time="200">VisibleChange</animation>
-				<control type="image">
-					<left>20</left>
-					<top>10</top>
-					<width>60</width>
-					<height>60</height>
-					<texture>$INFO[Control.GetLabel(32),dialogs/volume/progress/p,.png]</texture>
-					<animation effect="fade" end="50" time="0" condition="true">Conditional</animation>
-				</control>
-				<control type="image">
-					<left>20</left>
-					<top>10</top>
-					<width>60</width>
-					<height>60</height>
-					<texture>dialogs/extendedprogress/loading.png</texture>
-					<animation effect="rotate" center="auto" start="360" end="0" time="1500" loop="true" condition="true">Conditional</animation>
-				</control>
+			<control type="image">
+				<left>2</left>
+				<top>2</top>
+				<right>2</right>
+				<bottom>2</bottom>
+				<texture border="26" colordiffuse="surface_raised">fusion/rr26.png</texture>
+			</control>
+			<control type="image">
+				<description>spinner</description>
+				<left>28</left>
+				<top>26</top>
+				<width>40</width>
+				<height>40</height>
+				<aspectratio>keep</aspectratio>
+				<texture colordiffuse="focus_fill">spinner.png</texture>
+				<animation effect="rotate" end="-360" center="auto" time="1200" loop="true" reversible="false" condition="true">Conditional</animation>
 			</control>
 			<control type="grouplist">
-				<left>-800</left>
-				<top>7</top>
-				<width>800</width>
-				<height>120</height>
-				<align>right</align>
+				<left>88</left>
+				<top>20</top>
+				<right>28</right>
+				<height>40</height>
 				<orientation>horizontal</orientation>
+				<itemgap>12</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
 				<control type="label" id="30">
-					<width min="0" max="680">auto</width>
-					<height>120</height>
-					<font>font12</font>
+					<description>heading</description>
+					<width min="0" max="740">auto</width>
+					<height>40</height>
+					<font>body</font>
+					<aligny>center</aligny>
+					<textcolor>text_primary</textcolor>
 				</control>
 				<control type="label">
+					<description>percent</description>
 					<width min="0" max="120">auto</width>
-					<height>120</height>
-					<font>font12</font>
-					<label>$INFO[Control.GetLabel(32),: ,%]</label>
+					<height>40</height>
+					<font>caption</font>
+					<aligny>center</aligny>
+					<textcolor>text_tertiary</textcolor>
+					<label>$INFO[Control.GetLabel(32),,%]</label>
 				</control>
 			</control>
 			<control type="label" id="31">
-				<description>Title label</description>
-				<left>-750</left>
-				<top>33</top>
-				<width>750</width>
-				<height>120</height>
-				<font>font12</font>
-				<textcolor>80FFFFFF</textcolor>
-				<align>right</align>
+				<description>current item</description>
+				<left>88</left>
+				<top>60</top>
+				<right>28</right>
+				<height>32</height>
+				<font>caption</font>
+				<aligny>center</aligny>
+				<textcolor>text_secondary</textcolor>
 			</control>
 			<control type="progress" id="32">
-				<left>3000</left>
-				<height>15</height>
+				<left>28</left>
+				<right>28</right>
+				<top>104</top>
+				<height>bar_h</height>
+				<texturebg border="2" colordiffuse="ring_track">fusion/bar.png</texturebg>
+				<midtexture border="2" colordiffuse="accent">fusion/bar.png</midtexture>
 			</control>
 		</control>
 	</controls>
