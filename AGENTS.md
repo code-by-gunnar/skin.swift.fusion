@@ -32,6 +32,7 @@ state); development and tests run against Kodi 21 on a Mac.
 | `tools/kodi.py` | JSON-RPC harness for the live Kodi (raw TCP 9090) |
 | `tools/build.sh` | `dist/skin.swift.fusion-<version>.zip` from the last commit (git archive), `media/` packed into `media/Textures.xbt` |
 | `tools/make_texturepacker.sh` | builds Kodi 21's TexturePacker into `.cache/` (run once before `tools/build.sh`) |
+| `tools/make_repo.py` | builds the update site (branch `gh-pages`) from the release zip; `tools/repository/` is the add-on users install once |
 | `tests/` | pytest suite (static checks and live Kodi tests), `windows.txt` for inherited windows |
 | `resources/` | add-on icon and screenshots (also used by README.md) |
 
@@ -88,6 +89,23 @@ approval covers both): build the zip from the release commit on `main`, tag it `
 and `gh release create v<version> dist/skin.swift.fusion-<version>.zip --title "Swift Fusion <version>"`
 with that version's `changelog.txt` lines as notes and the install steps of the 1.0.0 release. Check
 `gh release list` against the `changelog.txt` versions afterwards; none may be missing.
+
+Then put the version on the update site, or nobody gets it automatically (Kodi reads GitHub Pages, branch
+`gh-pages`, folder `omega/`). Use the exact zip of the GitHub release, and only after the owner has tried it on
+the Shield: everyone who installed from the repository gets it within a day.
+
+```sh
+git fetch origin gh-pages
+[ -d .cache/gh-pages ] || git worktree add .cache/gh-pages gh-pages
+git -C .cache/gh-pages pull --ff-only
+gh release download v<version> -D .cache/release --clobber
+tools/make_repo.py .cache/gh-pages --skin-zip .cache/release/skin.swift.fusion-<version>.zip
+git -C .cache/gh-pages add -A && git -C .cache/gh-pages commit -m "Swift Fusion <version>" && git -C .cache/gh-pages push
+```
+
+Never install or update the skin through the Mac's own Kodi: its `addons/skin.swift.fusion` is a link to this
+repo, so Kodi would write over the source. Try updates in a second Kodi with its own `HOME` and JSON-RPC port.
+
 The zip ships `media/` packed (`Textures.xbt`): updating the skin in use, Kodi unloads it until every file is
 written, so hundreds of loose images meant a long grey screen on the Shield. Never reach skin images by a file
 path (`special://skin/media/...`); use paths relative to `media/`, which Kodi resolves from the XBT.

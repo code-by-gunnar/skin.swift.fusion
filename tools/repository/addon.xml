@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The add-on users install once: it tells Kodi where Swift Fusion's updates are (tools/make_repo.py builds
+     that site). Bump the version when anything here changes: Kodi updates this add-on from the same site. -->
+<addon id="repository.swiftfusion" version="1.0.0" name="Swift Fusion repository" provider-name="Gunnar">
+	<requires>
+		<import addon="xbmc.addon" version="12.0.0"/>
+	</requires>
+	<extension point="xbmc.addon.repository">
+		<dir>
+			<info>https://code-by-gunnar.github.io/skin.swift.fusion/omega/addons.xml</info>
+			<checksum verify="sha256">https://code-by-gunnar.github.io/skin.swift.fusion/omega/addons.xml.sha256</checksum>
+			<datadir>https://code-by-gunnar.github.io/skin.swift.fusion/omega</datadir>
+			<artdir>https://code-by-gunnar.github.io/skin.swift.fusion/omega</artdir>
+			<hashes>sha256</hashes>
+		</dir>
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<license>GPL-2.0-only</license>
+		<source>https://github.com/code-by-gunnar/skin.swift.fusion</source>
+		<summary lang="en_GB">Installs the Swift Fusion skin and keeps it up to date.</summary>
+		<description lang="en_GB">Add-on repository for Swift Fusion, a calm, poster-led skin for Kodi 21 (Omega). Install the skin from here once, and Kodi brings in new versions by itself.</description>
+		<assets>
+			<icon>icon.png</icon>
+		</assets>
+	</extension>
+</addon>

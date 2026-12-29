@@ -33,14 +33,27 @@ media-first design. Every Kodi function stays where a remote can reach it.
 
 ## Install
 
-1. Build the zip: `tools/build.sh` (writes `dist/skin.swift.fusion-<version>.zip` from the last commit, with
-   `media/` packed into `Textures.xbt`). Once, first: `tools/make_texturepacker.sh` builds Kodi's TexturePacker
-   (needs Homebrew `cmake pkgconf lzo libpng giflib jpeg-turbo`).
-2. In Kodi: Settings → System → Add-ons → enable **Unknown sources**.
-3. Add-ons → **Install from zip file** → pick the zip. Kodi installs the one dependency,
-   `script.embuary.helper`, from the official Kodi repository.
+With automatic updates (recommended):
+
+1. In Kodi: Settings → System → Add-ons → enable **Unknown sources**.
+2. Download the repository zip from <https://code-by-gunnar.github.io/skin.swift.fusion/> and install it:
+   Add-ons → **Install from zip file**. Or add that address as a source in Kodi's file manager and pick the zip
+   there.
+3. Add-ons → **Install from repository** → Swift Fusion repository → Look and feel → Skin → **Swift Fusion** →
+   Install. Kodi installs the one dependency, `script.embuary.helper`, from the official Kodi repository.
 4. Settings → Interface → Skin → **Swift Fusion**.
 5. On first start the skin offers its recommended setting once: Select on a library item opens its details.
+
+Kodi checks for new versions about once a day and installs them by itself (Settings → System → Add-ons →
+Updates). Already installed the skin from a zip? Do steps 2 and 3 once: Kodi only updates an add-on from the
+repository it was installed from. Settings are kept.
+
+Without updates: install a `skin.swift.fusion-<version>.zip` from the
+[releases](https://github.com/code-by-gunnar/skin.swift.fusion/releases) with Install from zip file.
+
+To build the zip yourself: `tools/build.sh` (writes `dist/skin.swift.fusion-<version>.zip` from the last commit,
+with `media/` packed into `Textures.xbt`). Once, first: `tools/make_texturepacker.sh` builds Kodi's TexturePacker
+(needs Homebrew `cmake pkgconf lzo libpng giflib jpeg-turbo`).
 
 Requires Kodi 21 (Omega). Made for 1080p and 4K TVs (NVIDIA Shield in daily use).
 
