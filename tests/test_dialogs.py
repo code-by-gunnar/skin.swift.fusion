@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import pytest
 
 import lint
-from conftest import assert_menu_centred
+from conftest import assert_menu_centred, panel_span
 
 ROOT = Path(__file__).resolve().parent.parent
 BESPOKE = {
@@ -62,7 +62,14 @@ def test_dialog_opens_renders_and_closes(kodi, name, active, how, focus_id):
     if focus_id is not None:
         # context menu buttons are cloned from template 1000 into list 996, so accept the 996 group itself
         assert kodi.cond(f"ControlGroup(996).HasFocus") if name == "contextmenu" else kodi.cond(f"Control.HasFocus({focus_id})")
-    kodi.screenshot(f"05-dialog-{name}")
+    shot = kodi.screenshot(f"05-dialog-{name}")
+    if name in ("yesno", "ok", "progress"):
+        # the drawn panel, measured in its left margin: as tall as its layout (a fill that ran on to the
+        # progress dialog's height left a gap under the buttons) and centred
+        height = _constant("confirm_bar_h" if name == "progress" else "confirm_h")
+        top, bottom = panel_span(shot, 0.25)
+        assert abs((bottom - top) - height / 1080) < 0.01, (name, top, bottom)
+        assert abs((top + bottom) / 2 - 0.5) < 0.01, (name, top, bottom)
     if name == "yesno":
         assert kodi.cond("Control.IsVisible(10)") and kodi.cond("Control.IsVisible(11)")
     if name == "progress":
@@ -215,17 +222,23 @@ def test_short_context_menu_panel_fits_its_entries(kodi, count):
 
 
 def test_confirm_dialog_is_short_without_a_progress_bar():
-    """Yes/no and OK get the short panel; the progress dialog's panel is one bar row taller. The sizes
-    add up from the layout: text top + three lines + gap + buttons + bottom padding."""
+    """Yes/no and OK get the short panel with three lines; the progress dialog's panel holds five, because
+    Trakt's sync sends three lines and a long show title wraps (three lines cut the last one in half).
+    The sizes add up from the layout, and the slides follow from the two panel heights."""
     import xml.etree.ElementTree as ET
     root = ET.parse(ROOT / "xml" / "DialogConfirm.xml").getroot()
     text = next(c for c in root.iter("control") if c.get("id") == "9")
     buttons = next(c for c in root.iter("control") if c.get("id") == "9000")
     bar = next(c for c in root.iter("control") if c.get("id") == "20")
-    text_bottom = int(text.findtext("top")) + _constant("confirm_text_h")
-    assert int(bar.findtext("top")) > text_bottom
-    assert int(buttons.findtext("top")) > int(bar.findtext("top"))
-    full = int(buttons.findtext("top")) + _constant("button_h") + 40
-    assert full == _constant("confirm_bar_h")
-    assert _constant("confirm_bar_h") - _constant("confirm_h") == _constant("confirm_bar_row")
+    top, line, descender = int(text.findtext("top")), _constant("plot_line_h"), _constant("plot_descender")
+    assert _constant("confirm_text_h") == 3 * line + descender
+    assert _constant("confirm_bar_text_h") == 5 * line + descender
+    assert bar.findtext("top") == "confirm_bar_top" and buttons.findtext("top") == "confirm_bar_buttons_top"
+    assert _constant("confirm_bar_top") == top + _constant("confirm_bar_text_h") + 24
+    assert _constant("confirm_bar_h") == _constant("confirm_bar_buttons_top") + _constant("button_h") + 40
+    assert _constant("confirm_h") == top + _constant("confirm_text_h") + 24 + _constant("button_h") + 40
+    difference = _constant("confirm_bar_h") - _constant("confirm_h")
+    assert buttons.find("animation").get("end") == f"0,-{difference}"
+    group = root.find("controls/control")
+    assert group.find("animation").get("end") == f"0,{difference // 2}"
     assert _constant("confirm_h") < 400, "a question should not get the old 460-high panel"

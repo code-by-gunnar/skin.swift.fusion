@@ -20,7 +20,8 @@ elif kind == "ok":
     xbmcgui.Dialog().ok("Fusion test", "OK dialog")
 elif kind == "progress":
     d = xbmcgui.DialogProgress()
-    d.create("Fusion test", "Working...")
+    # lines=N: a message of N lines, as Trakt's sync shows (heading, title, count)
+    d.create("Fusion test", "\n".join(f"Line {i + 1}: gypq" for i in range(int(params.get("lines", 0)))) or "Working...")
     d.update(40)
     for _ in range(100):  # stay open ~10s or until closed by the test
         if d.iscanceled():

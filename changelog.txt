@@ -1,3 +1,8 @@
+[B]1.0.7[/B]
+• Home: a spotlight above the rows shows the selected title over its backdrop, with year or episode, length and plot; it follows every row, movies and TV shows alike, one row on screen at a time
+• Progress messages (such as Trakt's sync) have room for five lines, so the last line is no longer cut off
+• Yes/no and OK messages: no more empty space under the buttons
+
 [B]1.0.6[/B]
 • Movies and TV shows: an Update library button next to Sort and View; it reads Stop scanning while a scan runs
 • Library scans and other background progress show as a slim card at the bottom centre with a teal progress bar, in place of the spinner and text in the top right; it stays hidden while a video plays

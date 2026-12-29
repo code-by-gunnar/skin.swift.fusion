@@ -116,6 +116,30 @@ def test_lower_rails_and_tab_focus(kodi, library):
     kodi.screenshot("06-home-tab-focus")
 
 
+def _spotlight(kodi):
+    """The rails whose details the spotlight shows (always exactly one)."""
+    return [r for r in RAILS if kodi.cond(f"Control.IsVisible({r}1)")]
+
+
+def test_spotlight_follows_the_focused_rail(kodi, library):
+    """The spotlight shows the selected title of every rail, movies and TV alike, with its fanart; from
+    the top bar it shows the first rail. It takes no focus: Down and Up still go rail to rail."""
+    mark = kodi.log_mark()
+    _home(kodi)
+    assert kodi.wait_for(" + ".join(f"Integer.IsGreater(Container({r}).NumItems,0)" for r in RAILS), RAIL_LOAD)
+    kodi.builtin("SetFocus(9010)")
+    assert kodi.wait_for("Control.HasFocus(9010)", 3)
+    assert _spotlight(kodi) == [5100]
+    for rail in RAILS:
+        kodi.press("Down")
+        assert kodi.wait_for(f"Control.HasFocus({rail})", 3)
+        assert _spotlight(kodi) == [rail]
+        item = f"Container({rail}).ListItem"
+        art = kodi.info(f"{item}.Art(tvshow.fanart)", f"{item}.Art(fanart)")
+        assert any(art.values()), f"no fanart on {rail}"
+    assert kodi.log_errors_since(mark) == []
+
+
 def _skip_if_owner_history_fills_rails(kodi):
     """Continue watching and Next up can only be empty if the owner's own watch history leaves them empty
     once the test seed is cleared; tests never change that history, so they skip instead."""

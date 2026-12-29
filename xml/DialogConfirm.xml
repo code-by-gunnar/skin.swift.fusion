@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Yes/no, OK and progress dialogs (Kodi shares this window). Title, up to three lines of text (longer text
-     scrolls) and the buttons. Kodi shows the progress bar (20) only for a progress dialog: then the panel
-     grows by confirm_bar_row and the buttons move under the bar; a question or message keeps the short panel.
-     Both stay centred on screen: the group is confirm_bar_h tall and slides down half a row without the bar. -->
+<!-- Yes/no, OK and progress dialogs (Kodi shares this window). Kodi shows the progress bar (20) only for a
+     progress dialog: that gets the tall panel with five lines of text; a question or message gets the short
+     one with three. Longer text scrolls. Both stay centred on screen: the group is confirm_bar_h tall and
+     slides down half the difference without the bar. -->
 <window>
 	<include>Animation_DialogPopupOpenClose</include>
 	<depth>DepthDialog+</depth>
@@ -12,8 +12,10 @@
 			<centerleft>50%</centerleft>
 			<width>1000</width>
 			<height>confirm_bar_h</height>
-			<animation effect="slide" end="0,20" time="0" condition="!Control.IsVisible(20)">Conditional</animation>
+			<animation effect="slide" end="0,51" time="0" condition="!Control.IsVisible(20)">Conditional</animation>
 			<control type="group">
+				<width>1000</width>
+				<height>confirm_bar_h</height>
 				<visible>Control.IsVisible(20)</visible>
 				<include content="DialogPanel">
 					<param name="width" value="1000" />
@@ -21,6 +23,8 @@
 				</include>
 			</control>
 			<control type="group">
+				<width>1000</width>
+				<height>confirm_h</height>
 				<visible>!Control.IsVisible(20)</visible>
 				<include content="DialogPanel">
 					<param name="width" value="1000" />
@@ -44,11 +48,24 @@
 				<font>body</font>
 				<textcolor>text_secondary</textcolor>
 				<label></label>
+				<visible>!Control.IsVisible(20)</visible>
+				<autoscroll time="3000" delay="4000" repeat="5000">true</autoscroll>
+			</control>
+			<!-- a control has one height: the progress dialog's taller text box shows what Kodi writes to 9 -->
+			<control type="textbox">
+				<left>48</left>
+				<top>96</top>
+				<right>48</right>
+				<height>confirm_bar_text_h</height>
+				<font>body</font>
+				<textcolor>text_secondary</textcolor>
+				<label>$INFO[Control.GetLabel(9)]</label>
+				<visible>Control.IsVisible(20)</visible>
 				<autoscroll time="3000" delay="4000" repeat="5000">true</autoscroll>
 			</control>
 			<control type="progress" id="20">
 				<left>48</left>
-				<top>246</top>
+				<top>confirm_bar_top</top>
 				<right>48</right>
 				<height>bar_h</height>
 				<texturebg border="2" colordiffuse="ring_track">fusion/bar.png</texturebg>
@@ -59,11 +76,11 @@
 				<orientation>horizontal</orientation>
 				<left>48</left>
 				<right>48</right>
-				<top>280</top>
+				<top>confirm_bar_buttons_top</top>
 				<height>button_h</height>
 				<itemgap>16</itemgap>
 				<align>right</align>
-				<animation effect="slide" end="0,-40" time="0" condition="!Control.IsVisible(20)">Conditional</animation>
+				<animation effect="slide" end="0,-102" time="0" condition="!Control.IsVisible(20)">Conditional</animation>
 				<include content="SecondaryButton">
 					<param name="id" value="11" />
 					<param name="label" value="" />

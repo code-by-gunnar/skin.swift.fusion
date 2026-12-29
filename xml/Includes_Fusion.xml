@@ -27,7 +27,7 @@
 	</include>
 
 	<!-- Backdrop plus the surface_group panel. Put it first inside a group that is centered and sized
-	     width x height; the caller then adds its own controls on top. -->
+	     width x height (the fill follows the group's own size); the caller then adds its own controls on top. -->
 	<include name="DialogPanel">
 		<param name="width">1000</param>
 		<param name="height">500</param>
@@ -1599,14 +1599,121 @@
 		<value>$LOCALIZE[653]</value>
 	</variable>
 
-	<!-- Fanart of the focused Home tile (optional backdrop, Skin.HasSetting(home_backdrop)). -->
-	<variable name="HomeBackdropArt">
-		<value condition="Control.HasFocus(5100)">$INFO[Container(5100).ListItem.Art(fanart)]</value>
-		<value condition="Control.HasFocus(5200)">$INFO[Container(5200).ListItem.Art(tvshow.fanart)]</value>
-		<value condition="Control.HasFocus(5300)">$INFO[Container(5300).ListItem.Art(fanart)]</value>
-		<value condition="Control.HasFocus(5400)">$INFO[Container(5400).ListItem.Art(tvshow.fanart)]</value>
-		<value condition="Control.HasFocus(5500)">$INFO[Container(5500).ListItem.Art(fanart)]</value>
+	<!-- ============ Home spotlight ============ -->
+
+	<!-- Which rail the spotlight shows: the focused one; with focus on the top bar, the first rail that has
+	     items (the stack is back at the top then). -->
+	<expression name="home_spotlight_5100">Control.HasFocus(5100) | [!ControlGroup(5001).HasFocus + Integer.IsGreater(Container(5100).NumItems,0)]</expression>
+	<expression name="home_spotlight_5200">Control.HasFocus(5200) | [!ControlGroup(5001).HasFocus + !Integer.IsGreater(Container(5100).NumItems,0) + Integer.IsGreater(Container(5200).NumItems,0)]</expression>
+	<expression name="home_spotlight_5300">Control.HasFocus(5300) | [!ControlGroup(5001).HasFocus + !Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + Integer.IsGreater(Container(5300).NumItems,0)]</expression>
+	<expression name="home_spotlight_5400">Control.HasFocus(5400) | [!ControlGroup(5001).HasFocus + !Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + Integer.IsGreater(Container(5400).NumItems,0)]</expression>
+	<expression name="home_spotlight_5500">Control.HasFocus(5500) | [!ControlGroup(5001).HasFocus + !Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5400).NumItems,0) + Integer.IsGreater(Container(5500).NumItems,0)]</expression>
+	<!-- An episode's show fanart, else the item's own -->
+	<variable name="HomeSpotlightArt">
+		<value condition="$EXP[home_spotlight_5100] + !String.IsEmpty(Container(5100).ListItem.Art(tvshow.fanart))">$INFO[Container(5100).ListItem.Art(tvshow.fanart)]</value>
+		<value condition="$EXP[home_spotlight_5100]">$INFO[Container(5100).ListItem.Art(fanart)]</value>
+		<value condition="$EXP[home_spotlight_5200] + !String.IsEmpty(Container(5200).ListItem.Art(tvshow.fanart))">$INFO[Container(5200).ListItem.Art(tvshow.fanart)]</value>
+		<value condition="$EXP[home_spotlight_5200]">$INFO[Container(5200).ListItem.Art(fanart)]</value>
+		<value condition="$EXP[home_spotlight_5300] + !String.IsEmpty(Container(5300).ListItem.Art(tvshow.fanart))">$INFO[Container(5300).ListItem.Art(tvshow.fanart)]</value>
+		<value condition="$EXP[home_spotlight_5300]">$INFO[Container(5300).ListItem.Art(fanart)]</value>
+		<value condition="$EXP[home_spotlight_5400] + !String.IsEmpty(Container(5400).ListItem.Art(tvshow.fanart))">$INFO[Container(5400).ListItem.Art(tvshow.fanart)]</value>
+		<value condition="$EXP[home_spotlight_5400]">$INFO[Container(5400).ListItem.Art(fanart)]</value>
+		<value condition="$EXP[home_spotlight_5500] + !String.IsEmpty(Container(5500).ListItem.Art(tvshow.fanart))">$INFO[Container(5500).ListItem.Art(tvshow.fanart)]</value>
+		<value condition="$EXP[home_spotlight_5500]">$INFO[Container(5500).ListItem.Art(fanart)]</value>
 	</variable>
+	<!-- The selected title of one Home rail: show or movie title, a meta line, three lines of plot.
+	     Display only, never focused. A variable takes no params, hence $INFO on the rail's container. -->
+	<include name="HomeSpotlightDetails">
+		<definition>
+			<control type="grouplist" id="$PARAM[rail]1">
+				<left>edge_page</left>
+				<top>spotlight_top</top>
+				<width>detail_w</width>
+				<height>spotlight_details_h</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<visible>$EXP[home_spotlight_$PARAM[rail]]</visible>
+				<control type="label">
+					<width>detail_w</width>
+					<height>title_h</height>
+					<font>title_large</font>
+					<aligny>center</aligny>
+					<textcolor>text_primary</textcolor>
+					<label>$INFO[Container($PARAM[rail]).ListItem.TVShowTitle]</label>
+					<visible>String.IsEqual(Container($PARAM[rail]).ListItem.DBType,episode)</visible>
+				</control>
+				<control type="label">
+					<width>detail_w</width>
+					<height>title_h</height>
+					<font>title_large</font>
+					<aligny>center</aligny>
+					<textcolor>text_primary</textcolor>
+					<label>$INFO[Container($PARAM[rail]).ListItem.Title]</label>
+					<visible>!String.IsEqual(Container($PARAM[rail]).ListItem.DBType,episode)</visible>
+				</control>
+				<control type="label">
+					<top>12</top>
+					<width>detail_w</width>
+					<height>40</height>
+					<font>body</font>
+					<aligny>center</aligny>
+					<textcolor>text_secondary</textcolor>
+					<label>$INFO[Container($PARAM[rail]).ListItem.Season,S]$INFO[Container($PARAM[rail]).ListItem.Episode, · E]$INFO[Container($PARAM[rail]).ListItem.Title, · ]$INFO[Container($PARAM[rail]).ListItem.Duration(mins), · , $LOCALIZE[32012]]</label>
+					<visible>String.IsEqual(Container($PARAM[rail]).ListItem.DBType,episode)</visible>
+				</control>
+				<control type="label">
+					<top>12</top>
+					<width>detail_w</width>
+					<height>40</height>
+					<font>body</font>
+					<aligny>center</aligny>
+					<textcolor>text_secondary</textcolor>
+					<label>$INFO[Container($PARAM[rail]).ListItem.Year]$INFO[Container($PARAM[rail]).ListItem.MPAA, · ]$INFO[Container($PARAM[rail]).ListItem.Duration(mins), · , $LOCALIZE[32012]]$INFO[Container($PARAM[rail]).ListItem.Genre, · ]</label>
+					<visible>!String.IsEqual(Container($PARAM[rail]).ListItem.DBType,episode)</visible>
+				</control>
+				<control type="textbox">
+					<top>plot_gap</top>
+					<width>plot_text_w</width>
+					<height>plot_h</height>
+					<font>body</font>
+					<textcolor>text_primary</textcolor>
+					<label>$INFO[Container($PARAM[rail]).ListItem.Plot]</label>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="HomeSpotlight">
+		<include content="FusionHero">
+			<param name="art" value="$VAR[HomeSpotlightArt]" />
+		</include>
+		<control type="image">
+			<right>0</right>
+			<top>0</top>
+			<width>hero_art_w</width>
+			<height>spotlight_scrim_h</height>
+			<texture colordiffuse="surface_base" flipy="true">fusion/gradient_bottom.png</texture>
+		</control>
+		<control type="group">
+			<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
+			<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
+			<include content="HomeSpotlightDetails">
+				<param name="rail" value="5100" />
+			</include>
+			<include content="HomeSpotlightDetails">
+				<param name="rail" value="5200" />
+			</include>
+			<include content="HomeSpotlightDetails">
+				<param name="rail" value="5300" />
+			</include>
+			<include content="HomeSpotlightDetails">
+				<param name="rail" value="5400" />
+			</include>
+			<include content="HomeSpotlightDetails">
+				<param name="rail" value="5500" />
+			</include>
+		</control>
+	</include>
 
 	<!-- Picture part of a tile: surface_control card with the title (only when the item has no art:
 	     has_art, the $EXP matching `art`), the masked artwork on top, and the progress bar inside the bottom edge. When

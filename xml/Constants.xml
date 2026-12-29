@@ -21,12 +21,15 @@
 	<constant name="info_button_gap">12</constant>
 	<constant name="info_button_text_y">80</constant>
 	<constant name="row_h">84</constant>
-	<!-- DialogConfirm (yes/no, OK, progress): three lines of text, then the buttons; the progress bar row
-	     (confirm_bar_row) only when Kodi shows the bar, so a question or message gets the shorter panel -->
-	<constant name="confirm_text_h">120</constant>
-	<constant name="confirm_bar_row">40</constant>
-	<constant name="confirm_h">356</constant><!-- 96 text top + confirm_text_h + 24 + button_h + 40 -->
-	<constant name="confirm_bar_h">396</constant><!-- confirm_h + confirm_bar_row -->
+	<!-- DialogConfirm (yes/no, OK, progress): a question or message gets a short panel with three lines
+	     of text. A progress dialog gets five lines and the bar: Trakt's sync sends three lines, and a long
+	     show title wraps -->
+	<constant name="confirm_text_h">108</constant><!-- 3 x plot_line_h + plot_descender -->
+	<constant name="confirm_h">344</constant><!-- 96 text top + confirm_text_h + 24 + button_h + 40 -->
+	<constant name="confirm_bar_text_h">176</constant><!-- 5 x plot_line_h + plot_descender -->
+	<constant name="confirm_bar_top">296</constant><!-- 96 + confirm_bar_text_h + 24 -->
+	<constant name="confirm_bar_buttons_top">330</constant><!-- confirm_bar_top + 34 -->
+	<constant name="confirm_bar_h">446</constant><!-- confirm_bar_buttons_top + button_h + 40 -->
 	<!-- DialogExtendedProgressBar: the scan / background-progress toast at the bottom centre -->
 	<constant name="scan_toast_w">960</constant>
 	<constant name="scan_toast_h">132</constant>
@@ -64,10 +67,14 @@
 	<constant name="landscape_subline_top">304</constant><!-- landscape_caption_top + caption_line -->
 	<constant name="poster_caption_top">330</constant><!-- poster_h + tile_caption_gap -->
 	<constant name="poster_subline_top">364</constant><!-- poster_caption_top + caption_line -->
-	<constant name="landscape_rail_step">486</constant><!-- landscape_rail_h + rail_gap: one Home slot -->
-	<constant name="poster_rail_step">546</constant><!-- poster_rail_h + rail_gap -->
-	<constant name="landscape_rail_rise">-486</constant><!-- -landscape_rail_step (slide end values) -->
+	<constant name="poster_rail_step">546</constant><!-- poster_rail_h + rail_gap: one Home slot -->
+	<constant name="landscape_rail_rise">-486</constant><!-- -(landscape_rail_h + rail_gap) (slide end values) -->
 	<constant name="poster_rail_rise">-546</constant><!-- -poster_rail_step -->
+	<!-- Home spotlight: the focused title's details over its fanart, one rail below them -->
+	<constant name="spotlight_top">196</constant>
+	<constant name="spotlight_details_h">264</constant><!-- title_h + 12 + 40 + plot_gap + plot_h, rounded up -->
+	<constant name="spotlight_scrim_h">300</constant><!-- top fade: keeps the clock and weather readable on bright art -->
+	<constant name="home_rails_top">560</constant><!-- a poster rail (poster_rail_h) ends at 1034; the next slot starts at 1106, off screen -->
 	<!-- Library (MyVideoNav): header like a rail header at rails_top, content where rail tiles start -->
 	<constant name="library_content_top">228</constant><!-- rails_top + rail_tiles_top: item tops (tile_focus_pad above the art) -->
 	<constant name="library_list_top">248</constant><!-- library_content_top + tile_focus_pad: first row of the list views -->
