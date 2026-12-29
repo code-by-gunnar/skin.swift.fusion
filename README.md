@@ -8,15 +8,16 @@ media-first design. Every Kodi function stays where a remote can reach it.
 
 | | |
 |---|---|
-| ![Home](resources/screenshot-01.jpg) **Home**: Continue watching, Next up and recently added rows | ![Movies](resources/screenshot-02.jpg) **Movies**: poster grid with watched marks, teal focus glow and Update library |
+| ![Home](resources/screenshot-01.jpg) **Home**: the spotlight on the selected title, over Continue watching, Next up and recently added rows | ![Movies](resources/screenshot-02.jpg) **Movies**: poster grid with watched marks, teal focus glow and Update library |
 | ![Info page](resources/screenshot-03.jpg) **Info page**: logo, ratings by source, play and quick actions, more like this | ![Media info](resources/screenshot-04.jpg) **Media info**: list with the focused title's art and details |
 | ![Episodes](resources/screenshot-05.jpg) **Episodes**: numbered episodes with stills and plot | ![Search](resources/screenshot-06.jpg) **Search**: results while you type |
 | ![More](resources/screenshot-07.jpg) **More**: every other Kodi section | ![Media info 3](resources/screenshot-08.jpg) **Media info 3**: TV show banners with poster, fanart and details |
 
 ## Features
 
-- **Home**: Continue watching, Next up, Recently added movies and episodes, Unwatched movies. Next up never
-  repeats an episode that is already in Continue watching. Empty rows hide.
+- **Home**: a spotlight shows the selected title over its backdrop, with its details and plot, for every row:
+  Continue watching, Next up, Recently added movies and episodes, Unwatched movies. Next up never repeats an
+  episode that is already in Continue watching. Empty rows hide.
 - **Library views**: Poster grid, Landscape grid, Episodes, List, Big list, Banners, Seasons, Sets, and the
   Media info family (Media info 1-3, Poster list, Info list, Fanart list).
 - **Watched state everywhere**: a check when watched, a half-filled circle when in progress or partly
