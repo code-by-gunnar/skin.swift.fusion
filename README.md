@@ -15,9 +15,14 @@ media-first design. Every Kodi function stays where a remote can reach it.
 
 ## Features
 
-- **Home**: a spotlight shows the selected title over its backdrop, with its details and plot, for every row:
-  Continue watching, Next up, Recently added movies and episodes, Unwatched movies. Next up never repeats an
-  episode that is already in Continue watching. Empty rows hide.
+- **Home**: a spotlight shows the selected title over its backdrop, with its logo, plot, badges for resolution,
+  HDR and Atmos or DTS:X, rating and end time, for every row: Continue watching, Next up, Recently added movies
+  and episodes, Unwatched movies. Long plots scroll slowly. Next up never repeats an episode that is already in
+  Continue watching. Empty rows hide.
+- **Home screen settings**: turn title logos, badges, plot scrolling and each row on or off (Settings → Interface
+  → Skin → Configure skin).
+- **Quick reach in the library**: Right goes to the View button and Left to the top menu, without climbing to the
+  top of a long list.
 - **Library views**: Poster grid, Landscape grid, Episodes, List, Big list, Banners, Seasons, Sets, and the
   Media info family (Media info 1-3, Poster list, Info list, Fanart list).
 - **Watched state everywhere**: a check when watched, a half-filled circle when in progress or partly
