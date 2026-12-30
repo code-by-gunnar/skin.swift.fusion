@@ -162,6 +162,22 @@ def ramp(w: int, h: int, vertical: bool) -> Image.Image:
     return im
 
 
+def text_fade(w: int = 400, h: int = 60, solid: int = 300, right: int = 80, feather: int = 12) -> Image.Image:
+    """Fades out the end of a cut text line: clear to opaque over `solid` px, then soft on the right, top and
+    bottom edges, so no box shows where it lies over artwork."""
+    def smooth(t: float) -> float:
+        t = max(0.0, min(1.0, t))
+        return t * t * (3 - 2 * t)
+
+    across = [min(smooth(x / solid), smooth((w - 1 - x) / right)) for x in range(w)]
+    down = [min(smooth(y / feather), smooth((h - 1 - y) / feather)) for y in range(h)]
+    alpha = Image.new("L", (w, h))
+    alpha.putdata([round(255 * a * d) for d in down for a in across])
+    im = Image.new("RGBA", (w, h), (255, 255, 255, 0))
+    im.putalpha(alpha)
+    return im
+
+
 def token(name: str) -> tuple[int, int, int]:
     """RGB of a color from colors/defaults.xml (single source of truth for the toggle state textures)."""
     hex8 = re.search(rf'<color name="{name}">([0-9A-Fa-f]{{8}})</color>', COLORS.read_text()).group(1)
@@ -346,6 +362,7 @@ def build() -> dict[Path, bytes]:
     # half a texel at each end fades out (8 px wide -> the last 120 px of a 1920 scrim showed through)
     files[OUT / "gradient_bottom.png"] = ramp(256, 512, vertical=True)
     files[OUT / "gradient_left.png"] = ramp(512, 256, vertical=False)
+    files[OUT / "text_fade.png"] = text_fade()
     for name in ICONS:
         files[OUT / "icons" / f"{name}.png"] = icon(name)
     # partly watched: Lucide's contrast glyph (a circle and a half disc) with the half disc filled, a pie

@@ -1,5 +1,6 @@
 [B]1.0.8[/B]
 • Library views: Right goes to the View button and Left to the top menu, so there is no more climbing to the top of a long list; in grids from the last and first poster of a row. Down returns to the same title
+• Home spotlight: the title shows as its logo where the library has one; below the plot, badges for resolution, HDR and Atmos or DTS:X, the rating and when it would end; a long plot fades out instead of stopping mid-sentence
 
 [B]1.0.7[/B]
 • Home: a spotlight above the rows shows the selected title over its backdrop, with year or episode, length and plot; it follows every row, movies and TV shows alike, one row on screen at a time

@@ -1,5 +1,7 @@
+import re
 import sys
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
@@ -10,6 +12,7 @@ import lint
 from conftest import RESUME_SHOWS
 
 ROOT = Path(__file__).resolve().parent.parent
+XML = ROOT / "xml"
 MORE = 1120  # Custom_1120_More.xml (1100 is Estuary's add-on launcher)
 ADDONS_ROOT = "addons://"
 RAIL_LOAD = 20  # embuary plugin rails can be slow on first load
@@ -138,6 +141,38 @@ def test_spotlight_follows_the_focused_rail(kodi, library):
         art = kodi.info(f"{item}.Art(tvshow.fanart)", f"{item}.Art(fanart)")
         assert any(art.values()), f"no fanart on {rail}"
     assert kodi.log_errors_since(mark) == []
+
+
+LOGO_ART = ("tvshow.clearlogo", "tvshow.logo", "clearlogo", "logo")
+
+
+def test_spotlight_details_fit_above_the_rail():
+    """The parts add up to the block's height, and the block ends clear of the rail's header."""
+    const = {c.get("name"): int(c.text) for c in ET.parse(XML / "Constants.xml").getroot().iter("constant")
+             if re.fullmatch(r"-?\d+", c.text or "")}
+    total = const["spotlight_logo_h"] + 20 + 40 + const["plot_gap"] + const["plot_h"] + 20 + const["chip_h"]
+    assert const["spotlight_details_h"] == total
+    assert const["spotlight_top"] >= const["edge_top"] + const["topbar_h"] + 20
+    assert const["spotlight_top"] + total + 24 <= const["home_rails_top"]
+
+
+def test_spotlight_shows_a_logo_or_the_title(kodi, library):
+    """Exactly one of the logo (55003) and the title text (55004) is drawn, whichever the item has."""
+    _home(kodi)
+    assert kodi.wait_for("Integer.IsGreater(Container(5500).NumItems,0)", RAIL_LOAD)
+    total = int(kodi.info("Container(5500).NumItems")["Container(5500).NumItems"])
+    first = {}  # has a logo -> the first item like that (the row's order is random)
+    for i in range(total):
+        art = kodi.info(*(f"Container(5500).ListItemAbsolute({i}).Art({a})" for a in LOGO_ART))
+        first.setdefault(any(art.values()), i)
+    for has_logo, i in first.items():
+        kodi.builtin(f"SetFocus(5500,{i},absolute)")
+        assert kodi.wait_for(f"Control.HasFocus(5500) + Integer.IsEqual(Container(5500).CurrentItem,{i + 1})", 3)
+        assert [kodi.cond(f"Control.IsVisible(5500{n})") for n in (3, 4)] == [has_logo, not has_logo]
+        time.sleep(1)
+        kodi.screenshot(f"home-spotlight-{'logo' if has_logo else 'title'}")
+    if len(first) < 2:
+        pytest.skip(f"this library's row only has items with logo={list(first)}")
 
 
 def _skip_if_owner_history_fills_rails(kodi):

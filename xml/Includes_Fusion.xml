@@ -1629,7 +1629,22 @@
 		<value condition="$EXP[home_spotlight_5500] + !String.IsEmpty(Container(5500).ListItem.Art(tvshow.fanart))">$INFO[Container(5500).ListItem.Art(tvshow.fanart)]</value>
 		<value condition="$EXP[home_spotlight_5500]">$INFO[Container(5500).ListItem.Art(fanart)]</value>
 	</variable>
-	<!-- The selected title of one Home rail: show or movie title, a meta line, three lines of plot.
+	<!-- One possible source of the spotlight's logo -->
+	<include name="HomeSpotlightLogo">
+		<definition>
+			<control type="image">
+				<width>spotlight_logo_w</width>
+				<height>spotlight_logo_h</height>
+				<aspectratio align="left" aligny="bottom">keep</aspectratio>
+				<fadetime>200</fadetime>
+				<texture background="true">$PARAM[art]</texture>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- The selected title of one Home rail: its logo (the show's for an episode; else the title as text), a
+	     meta line, three lines of plot, then picture and sound badges, rating and end time. Logo and text
+	     share one fixed row and the plot keeps its height, so nothing moves from title to title.
 	     Display only, never focused. A variable takes no params, hence $INFO on the rail's container. -->
 	<include name="HomeSpotlightDetails">
 		<definition>
@@ -1642,26 +1657,54 @@
 				<itemgap>0</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
 				<visible>$EXP[home_spotlight_$PARAM[rail]]</visible>
-				<control type="label">
+				<control type="group">
 					<width>detail_w</width>
-					<height>title_h</height>
-					<font>title_large</font>
-					<aligny>center</aligny>
-					<textcolor>text_primary</textcolor>
-					<label>$INFO[Container($PARAM[rail]).ListItem.TVShowTitle]</label>
-					<visible>String.IsEqual(Container($PARAM[rail]).ListItem.DBType,episode)</visible>
+					<height>spotlight_logo_h</height>
+					<control type="group" id="$PARAM[rail]3">
+						<visible>[!String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.clearlogo)) | !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.logo)) | !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(clearlogo)) | !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(logo))]</visible>
+						<include content="HomeSpotlightLogo">
+							<param name="art" value="$INFO[Container($PARAM[rail]).ListItem.Art(tvshow.clearlogo)]" />
+							<param name="visible" value="!String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.clearlogo))" />
+						</include>
+						<include content="HomeSpotlightLogo">
+							<param name="art" value="$INFO[Container($PARAM[rail]).ListItem.Art(tvshow.logo)]" />
+							<param name="visible" value="String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.clearlogo)) + !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.logo))" />
+						</include>
+						<include content="HomeSpotlightLogo">
+							<param name="art" value="$INFO[Container($PARAM[rail]).ListItem.Art(clearlogo)]" />
+							<param name="visible" value="String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.clearlogo)) + String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.logo)) + !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(clearlogo))" />
+						</include>
+						<include content="HomeSpotlightLogo">
+							<param name="art" value="$INFO[Container($PARAM[rail]).ListItem.Art(logo)]" />
+							<param name="visible" value="String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.clearlogo)) + String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.logo)) + String.IsEmpty(Container($PARAM[rail]).ListItem.Art(clearlogo)) + !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(logo))" />
+						</include>
+					</control>
+					<control type="group" id="$PARAM[rail]4">
+						<visible>![!String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.clearlogo)) | !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.logo)) | !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(clearlogo)) | !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(logo))]</visible>
+						<control type="label">
+							<bottom>0</bottom>
+							<width>detail_w</width>
+							<height>title_h</height>
+							<font>title_large</font>
+							<aligny>center</aligny>
+							<textcolor>text_primary</textcolor>
+							<label>$INFO[Container($PARAM[rail]).ListItem.TVShowTitle]</label>
+							<visible>String.IsEqual(Container($PARAM[rail]).ListItem.DBType,episode)</visible>
+						</control>
+						<control type="label">
+							<bottom>0</bottom>
+							<width>detail_w</width>
+							<height>title_h</height>
+							<font>title_large</font>
+							<aligny>center</aligny>
+							<textcolor>text_primary</textcolor>
+							<label>$INFO[Container($PARAM[rail]).ListItem.Title]</label>
+							<visible>!String.IsEqual(Container($PARAM[rail]).ListItem.DBType,episode)</visible>
+						</control>
+					</control>
 				</control>
 				<control type="label">
-					<width>detail_w</width>
-					<height>title_h</height>
-					<font>title_large</font>
-					<aligny>center</aligny>
-					<textcolor>text_primary</textcolor>
-					<label>$INFO[Container($PARAM[rail]).ListItem.Title]</label>
-					<visible>!String.IsEqual(Container($PARAM[rail]).ListItem.DBType,episode)</visible>
-				</control>
-				<control type="label">
-					<top>12</top>
+					<top>20</top>
 					<width>detail_w</width>
 					<height>40</height>
 					<font>body</font>
@@ -1671,7 +1714,7 @@
 					<visible>String.IsEqual(Container($PARAM[rail]).ListItem.DBType,episode)</visible>
 				</control>
 				<control type="label">
-					<top>12</top>
+					<top>20</top>
 					<width>detail_w</width>
 					<height>40</height>
 					<font>body</font>
@@ -1680,13 +1723,81 @@
 					<label>$INFO[Container($PARAM[rail]).ListItem.Year]$INFO[Container($PARAM[rail]).ListItem.MPAA, · ]$INFO[Container($PARAM[rail]).ListItem.Duration(mins), · , $LOCALIZE[32012]]$INFO[Container($PARAM[rail]).ListItem.Genre, · ]</label>
 					<visible>!String.IsEqual(Container($PARAM[rail]).ListItem.DBType,episode)</visible>
 				</control>
-				<control type="textbox">
+				<control type="group">
 					<top>plot_gap</top>
-					<width>plot_text_w</width>
+					<width>detail_w</width>
 					<height>plot_h</height>
-					<font>body</font>
-					<textcolor>text_primary</textcolor>
-					<label>$INFO[Container($PARAM[rail]).ListItem.Plot]</label>
+					<control type="textbox" id="$PARAM[rail]2">
+						<width>plot_text_w</width>
+						<height>plot_h</height>
+						<font>body</font>
+						<textcolor>text_primary</textcolor>
+						<label>$INFO[Container($PARAM[rail]).ListItem.Plot]</label>
+					</control>
+					<!-- a plot longer than the three lines fades out instead of stopping mid-sentence -->
+					<control type="image">
+						<left>spotlight_fade_x</left>
+						<top>spotlight_fade_top</top>
+						<width>spotlight_fade_w</width>
+						<height>spotlight_fade_h</height>
+						<texture colordiffuse="surface_base">fusion/text_fade.png</texture>
+						<visible>Container($PARAM[rail]2).HasNext</visible>
+					</control>
+				</control>
+				<control type="grouplist">
+					<top>20</top>
+					<width>detail_w</width>
+					<height>chip_h</height>
+					<orientation>horizontal</orientation>
+					<itemgap>12</itemgap>
+					<include content="Chip">
+						<param name="label" value="$INFO[Container($PARAM[rail]).ListItem.VideoResolution]" />
+						<param name="color" value="badge_resolution" />
+						<param name="visible" value="String.IsEqual(Container($PARAM[rail]).ListItem.VideoResolution,4K) | String.IsEqual(Container($PARAM[rail]).ListItem.VideoResolution,8K) | String.IsEqual(Container($PARAM[rail]).ListItem.VideoResolution,SD)" />
+					</include>
+					<include content="Chip">
+						<param name="label" value="$INFO[Container($PARAM[rail]).ListItem.VideoResolution,,p]" />
+						<param name="color" value="badge_resolution" />
+						<param name="visible" value="!String.IsEmpty(Container($PARAM[rail]).ListItem.VideoResolution) + ![String.IsEqual(Container($PARAM[rail]).ListItem.VideoResolution,4K) | String.IsEqual(Container($PARAM[rail]).ListItem.VideoResolution,8K) | String.IsEqual(Container($PARAM[rail]).ListItem.VideoResolution,SD)]" />
+					</include>
+					<include content="Chip">
+						<param name="label" value="Dolby Vision" />
+						<param name="color" value="badge_range" />
+						<param name="visible" value="String.IsEqual(Container($PARAM[rail]).ListItem.HdrType,dolbyvision)" />
+					</include>
+					<include content="Chip">
+						<param name="label" value="HDR10" />
+						<param name="color" value="badge_range" />
+						<param name="visible" value="String.IsEqual(Container($PARAM[rail]).ListItem.HdrType,hdr10)" />
+					</include>
+					<include content="Chip">
+						<param name="label" value="HDR10+" />
+						<param name="color" value="badge_range" />
+						<param name="visible" value="String.IsEqual(Container($PARAM[rail]).ListItem.HdrType,hdr10plus)" />
+					</include>
+					<include content="Chip">
+						<param name="label" value="HLG" />
+						<param name="color" value="badge_range" />
+						<param name="visible" value="String.IsEqual(Container($PARAM[rail]).ListItem.HdrType,hlg)" />
+					</include>
+					<include content="Chip">
+						<param name="label" value="Atmos" />
+						<param name="color" value="badge_audio" />
+						<param name="visible" value="String.Contains(Container($PARAM[rail]).ListItem.AudioCodec,atmos)" />
+					</include>
+					<include content="Chip">
+						<param name="label" value="DTS:X" />
+						<param name="color" value="badge_audio" />
+						<param name="visible" value="String.Contains(Container($PARAM[rail]).ListItem.AudioCodec,dts:x) | String.Contains(Container($PARAM[rail]).ListItem.AudioCodec,dtsx)" />
+					</include>
+					<control type="label">
+						<width>auto</width>
+						<height>chip_h</height>
+						<font>body</font>
+						<aligny>center</aligny>
+						<textcolor>text_secondary</textcolor>
+						<label>$INFO[Container($PARAM[rail]).ListItem.Rating,★ , · ]$INFO[Container($PARAM[rail]).ListItem.EndTimeResume,$LOCALIZE[31080] ]</label>
+					</control>
 				</control>
 			</control>
 		</definition>
