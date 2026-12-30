@@ -1609,13 +1609,19 @@
 
 	<!-- ============ Home spotlight ============ -->
 
+	<!-- A Home rail is shown: it has items and is not switched off in the skin settings -->
+	<expression name="home_rail_5100">Integer.IsGreater(Container(5100).NumItems,0) + !Skin.HasSetting(home_no_inprogress)</expression>
+	<expression name="home_rail_5200">Integer.IsGreater(Container(5200).NumItems,0) + !Skin.HasSetting(home_no_nextup)</expression>
+	<expression name="home_rail_5300">Integer.IsGreater(Container(5300).NumItems,0) + !Skin.HasSetting(home_no_recent_movies)</expression>
+	<expression name="home_rail_5400">Integer.IsGreater(Container(5400).NumItems,0) + !Skin.HasSetting(home_no_recent_episodes)</expression>
+	<expression name="home_rail_5500">Integer.IsGreater(Container(5500).NumItems,0) + !Skin.HasSetting(home_no_unwatched)</expression>
 	<!-- Which rail the spotlight shows: the focused one; with focus on the top bar, the first rail that has
 	     items (the stack is back at the top then). -->
-	<expression name="home_spotlight_5100">Control.HasFocus(5100) | [!ControlGroup(5001).HasFocus + Integer.IsGreater(Container(5100).NumItems,0)]</expression>
-	<expression name="home_spotlight_5200">Control.HasFocus(5200) | [!ControlGroup(5001).HasFocus + !Integer.IsGreater(Container(5100).NumItems,0) + Integer.IsGreater(Container(5200).NumItems,0)]</expression>
-	<expression name="home_spotlight_5300">Control.HasFocus(5300) | [!ControlGroup(5001).HasFocus + !Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + Integer.IsGreater(Container(5300).NumItems,0)]</expression>
-	<expression name="home_spotlight_5400">Control.HasFocus(5400) | [!ControlGroup(5001).HasFocus + !Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + Integer.IsGreater(Container(5400).NumItems,0)]</expression>
-	<expression name="home_spotlight_5500">Control.HasFocus(5500) | [!ControlGroup(5001).HasFocus + !Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5400).NumItems,0) + Integer.IsGreater(Container(5500).NumItems,0)]</expression>
+	<expression name="home_spotlight_5100">Control.HasFocus(5100) | [!ControlGroup(5001).HasFocus + $EXP[home_rail_5100]]</expression>
+	<expression name="home_spotlight_5200">Control.HasFocus(5200) | [!ControlGroup(5001).HasFocus + !$EXP[home_rail_5100] + $EXP[home_rail_5200]]</expression>
+	<expression name="home_spotlight_5300">Control.HasFocus(5300) | [!ControlGroup(5001).HasFocus + !$EXP[home_rail_5100] + !$EXP[home_rail_5200] + $EXP[home_rail_5300]]</expression>
+	<expression name="home_spotlight_5400">Control.HasFocus(5400) | [!ControlGroup(5001).HasFocus + !$EXP[home_rail_5100] + !$EXP[home_rail_5200] + !$EXP[home_rail_5300] + $EXP[home_rail_5400]]</expression>
+	<expression name="home_spotlight_5500">Control.HasFocus(5500) | [!ControlGroup(5001).HasFocus + !$EXP[home_rail_5100] + !$EXP[home_rail_5200] + !$EXP[home_rail_5300] + !$EXP[home_rail_5400] + $EXP[home_rail_5500]]</expression>
 	<!-- An episode's show fanart, else the item's own -->
 	<variable name="HomeSpotlightArt">
 		<value condition="$EXP[home_spotlight_5100] + !String.IsEmpty(Container(5100).ListItem.Art(tvshow.fanart))">$INFO[Container(5100).ListItem.Art(tvshow.fanart)]</value>
@@ -1644,7 +1650,8 @@
 	</include>
 	<!-- The selected title of one Home rail: its logo (the show's for an episode; else the title as text), a
 	     meta line, three lines of plot, then picture and sound badges, rating and end time. Logo and text
-	     share one fixed row and the plot keeps its height, so nothing moves from title to title.
+	     share one fixed row and the plot keeps its height, so nothing moves from title to title. A long plot
+	     scrolls. Logo, badges and scrolling can be switched off in the skin settings.
 	     Display only, never focused. A variable takes no params, hence $INFO on the rail's container. -->
 	<include name="HomeSpotlightDetails">
 		<definition>
@@ -1661,7 +1668,7 @@
 					<width>detail_w</width>
 					<height>spotlight_logo_h</height>
 					<control type="group" id="$PARAM[rail]3">
-						<visible>[!String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.clearlogo)) | !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.logo)) | !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(clearlogo)) | !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(logo))]</visible>
+						<visible>[!String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.clearlogo)) | !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.logo)) | !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(clearlogo)) | !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(logo))] + !Skin.HasSetting(home_no_logo)</visible>
 						<include content="HomeSpotlightLogo">
 							<param name="art" value="$INFO[Container($PARAM[rail]).ListItem.Art(tvshow.clearlogo)]" />
 							<param name="visible" value="!String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.clearlogo))" />
@@ -1680,7 +1687,7 @@
 						</include>
 					</control>
 					<control type="group" id="$PARAM[rail]4">
-						<visible>![!String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.clearlogo)) | !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.logo)) | !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(clearlogo)) | !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(logo))]</visible>
+						<visible>![!String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.clearlogo)) | !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(tvshow.logo)) | !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(clearlogo)) | !String.IsEmpty(Container($PARAM[rail]).ListItem.Art(logo))] | Skin.HasSetting(home_no_logo)</visible>
 						<control type="label">
 							<bottom>0</bottom>
 							<width>detail_w</width>
@@ -1733,8 +1740,10 @@
 						<font>body</font>
 						<textcolor>text_primary</textcolor>
 						<label>$INFO[Container($PARAM[rail]).ListItem.Plot]</label>
+						<!-- slow enough to read along: a line every 3 s -->
+						<autoscroll delay="2000" time="3000" repeat="5000">!Skin.HasSetting(home_no_plot_scroll) + !System.HasActiveModalDialog</autoscroll>
 					</control>
-					<!-- a plot longer than the three lines fades out instead of stopping mid-sentence -->
+					<!-- more plot than the three lines show: the last line fades out -->
 					<control type="image">
 						<left>spotlight_fade_x</left>
 						<top>spotlight_fade_top</top>
@@ -1744,12 +1753,13 @@
 						<visible>Container($PARAM[rail]2).HasNext</visible>
 					</control>
 				</control>
-				<control type="grouplist">
+				<control type="grouplist" id="$PARAM[rail]5">
 					<top>20</top>
 					<width>detail_w</width>
 					<height>chip_h</height>
 					<orientation>horizontal</orientation>
 					<itemgap>12</itemgap>
+					<visible>!Skin.HasSetting(home_no_badges)</visible>
 					<include content="Chip">
 						<param name="label" value="$INFO[Container($PARAM[rail]).ListItem.VideoResolution]" />
 						<param name="color" value="badge_resolution" />
@@ -2097,6 +2107,8 @@
 		<param name="loading">false</param>
 		<param name="onclick">Action(Info)</param>
 		<param name="onclick_if">true</param>
+		<!-- the owner switched this rail off: it hides like an empty one, and Kodi does not load it -->
+		<param name="off">false</param>
 		<definition>
 			<control type="group">
 				<width>1920</width>
@@ -2111,7 +2123,7 @@
 					<aligny>center</aligny>
 					<textcolor>text_primary</textcolor>
 					<label>$PARAM[header]</label>
-					<visible>Integer.IsGreater(Container($PARAM[id]).NumItems,0)</visible>
+					<visible>Integer.IsGreater(Container($PARAM[id]).NumItems,0) + ![$PARAM[off]]</visible>
 				</control>
 				<control type="list" id="$PARAM[id]">
 					<animation effect="fade" start="100" end="0" time="0" condition="$PARAM[loading]">Conditional</animation>
@@ -2126,6 +2138,7 @@
 					<ondown>$PARAM[ondown]</ondown>
 					<onclick condition="$PARAM[onclick_if]">$PARAM[onclick]</onclick>
 					<enable>Integer.IsGreater(Container($PARAM[id]).NumItems,0)</enable>
+					<visible>![$PARAM[off]]</visible>
 					<include content="$PARAM[layout]">
 						<param name="list_id" value="$PARAM[id]" />
 					</include>

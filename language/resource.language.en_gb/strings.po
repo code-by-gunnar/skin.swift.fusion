@@ -1137,3 +1137,28 @@ msgstr ""
 msgctxt "#32060"
 msgid "Cards"
 msgstr ""
+
+#. Skin settings: the page about the Home screen
+msgctxt "#32061"
+msgid "Home screen"
+msgstr ""
+
+#. Skin settings, Home screen: the title as its logo instead of text
+msgctxt "#32062"
+msgid "Show title logos"
+msgstr ""
+
+#. Skin settings, Home screen
+msgctxt "#32063"
+msgid "Show badges, rating and end time"
+msgstr ""
+
+#. Skin settings, Home screen
+msgctxt "#32064"
+msgid "Scroll long plots"
+msgstr ""
+
+#. Skin settings: help text of the Home screen page
+msgctxt "#32065"
+msgid "Choose what the Home screen shows. A row that is switched off closes up, as an empty one does."
+msgstr ""

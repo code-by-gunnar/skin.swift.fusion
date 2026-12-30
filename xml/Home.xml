@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Swiftly-style Home: top bar, the spotlight (the selected title over its fanart, for every rail),
-     then a vertical stack of rails, one on screen at a time. Empty rails hide and the stack closes up. -->
+     then a vertical stack of rails, one on screen at a time. Empty rails, and those switched
+     off in the skin settings, hide and the stack closes up. -->
 <window>
 	<defaultcontrol always="true">5000</defaultcontrol>
 	<!-- one-time "recommended settings" offer: fetch myvideos.selectaction for the fusion_select_info timer -->
@@ -21,13 +22,14 @@
 				<defaultcontrol>5100</defaultcontrol>
 				<animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
 				<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
-				<animation effect="slide" end="0,poster_rail_rise" time="240" tween="cubic" easing="out" condition="ControlGroup(5002).HasFocus + Integer.IsGreater(Container(5100).NumItems,0)">Conditional</animation>
-				<animation effect="slide" end="0,poster_rail_rise" time="240" tween="cubic" easing="out" condition="ControlGroup(5003).HasFocus + Integer.IsGreater(Container(5200).NumItems,0)">Conditional</animation>
-				<animation effect="slide" end="0,poster_rail_rise" time="240" tween="cubic" easing="out" condition="ControlGroup(5004).HasFocus + Integer.IsGreater(Container(5300).NumItems,0)">Conditional</animation>
-				<animation effect="slide" end="0,poster_rail_rise" time="240" tween="cubic" easing="out" condition="ControlGroup(5005).HasFocus + Integer.IsGreater(Container(5400).NumItems,0)">Conditional</animation>
+				<animation effect="slide" end="0,poster_rail_rise" time="240" tween="cubic" easing="out" condition="ControlGroup(5002).HasFocus + $EXP[home_rail_5100]">Conditional</animation>
+				<animation effect="slide" end="0,poster_rail_rise" time="240" tween="cubic" easing="out" condition="ControlGroup(5003).HasFocus + $EXP[home_rail_5200]">Conditional</animation>
+				<animation effect="slide" end="0,poster_rail_rise" time="240" tween="cubic" easing="out" condition="ControlGroup(5004).HasFocus + $EXP[home_rail_5300]">Conditional</animation>
+				<animation effect="slide" end="0,poster_rail_rise" time="240" tween="cubic" easing="out" condition="ControlGroup(5005).HasFocus + $EXP[home_rail_5400]">Conditional</animation>
 				<include content="Rail">
 					<param name="id" value="5100" />
 					<param name="header_id" value="5101" />
+					<param name="off" value="Skin.HasSetting(home_no_inprogress)" />
 					<param name="header" value="$LOCALIZE[32001]" />
 					<param name="content" value="plugin://script.embuary.helper/?info=getinprogress&amp;reload=$INFO[Window(home).Property(EmbuaryWidgetUpdate)]" />
 					<param name="onup" value="9000" />
@@ -36,10 +38,11 @@
 				</include>
 				<control type="group" id="5002">
 					<top>poster_rail_step</top>
-					<animation effect="slide" end="0,poster_rail_rise" time="200" tween="cubic" easing="out" condition="!Integer.IsGreater(Container(5100).NumItems,0)">Conditional</animation>
+					<animation effect="slide" end="0,poster_rail_rise" time="200" tween="cubic" easing="out" condition="!$EXP[home_rail_5100]">Conditional</animation>
 					<include content="Rail">
 						<param name="id" value="5200" />
 						<param name="header_id" value="5201" />
+						<param name="off" value="Skin.HasSetting(home_no_nextup)" />
 						<param name="header" value="$LOCALIZE[32002]" />
 						<param name="content" value="plugin://skin.swift.fusion/?info=nextup&amp;reload=$INFO[Window(home).Property(EmbuaryWidgetUpdate)]" />
 						<param name="onup" value="5100" />
@@ -48,10 +51,11 @@
 					</include>
 					<control type="group" id="5003">
 						<top>poster_rail_step</top>
-						<animation effect="slide" end="0,poster_rail_rise" time="200" tween="cubic" easing="out" condition="!Integer.IsGreater(Container(5200).NumItems,0)">Conditional</animation>
+						<animation effect="slide" end="0,poster_rail_rise" time="200" tween="cubic" easing="out" condition="!$EXP[home_rail_5200]">Conditional</animation>
 						<include content="Rail">
 							<param name="id" value="5300" />
 							<param name="header_id" value="5301" />
+							<param name="off" value="Skin.HasSetting(home_no_recent_movies)" />
 							<param name="header" value="$LOCALIZE[32003]" />
 							<param name="content" value="videodb://recentlyaddedmovies/" />
 							<param name="layout" value="PosterTile" />
@@ -63,10 +67,11 @@
 						</include>
 						<control type="group" id="5004">
 							<top>poster_rail_step</top>
-							<animation effect="slide" end="0,poster_rail_rise" time="200" tween="cubic" easing="out" condition="!Integer.IsGreater(Container(5300).NumItems,0)">Conditional</animation>
+							<animation effect="slide" end="0,poster_rail_rise" time="200" tween="cubic" easing="out" condition="!$EXP[home_rail_5300]">Conditional</animation>
 							<include content="Rail">
 								<param name="id" value="5400" />
 								<param name="header_id" value="5401" />
+								<param name="off" value="Skin.HasSetting(home_no_recent_episodes)" />
 								<param name="header" value="$LOCALIZE[32004]" />
 								<param name="content" value="videodb://recentlyaddedepisodes/" />
 								<param name="onup" value="5300" />
@@ -75,10 +80,11 @@
 							</include>
 							<control type="group" id="5005">
 								<top>poster_rail_step</top>
-								<animation effect="slide" end="0,poster_rail_rise" time="200" tween="cubic" easing="out" condition="!Integer.IsGreater(Container(5400).NumItems,0)">Conditional</animation>
+								<animation effect="slide" end="0,poster_rail_rise" time="200" tween="cubic" easing="out" condition="!$EXP[home_rail_5400]">Conditional</animation>
 								<include content="Rail">
 									<param name="id" value="5500" />
 									<param name="header_id" value="5501" />
+									<param name="off" value="Skin.HasSetting(home_no_unwatched)" />
 									<param name="header" value="$LOCALIZE[32005]" />
 									<param name="content" value="special://skin/playlists/unwatched_movies.xsp" />
 									<param name="layout" value="PosterTile" />

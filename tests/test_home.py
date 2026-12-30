@@ -503,3 +503,111 @@ def test_favourites_rows_by_kind(kodi):
             key = f"Container({FAVOURITE_ROWS[kind]}).ListItem(0).DBType"
             assert kodi.info(key)[key] == kind
     kodi.screenshot("p4-favourites")
+
+
+# ---------- skin settings: the Home screen page ----------
+
+ROW_SWITCH = {5100: "home_no_inprogress", 5200: "home_no_nextup", 5300: "home_no_recent_movies",
+              5400: "home_no_recent_episodes", 5500: "home_no_unwatched"}
+SWITCHES = ["home_no_logo", "home_no_badges", "home_no_plot_scroll", *ROW_SWITCH.values()]
+
+
+@pytest.fixture
+def switch(kodi):
+    """switch(name, off): sets a Home switch; every switch is put back as it was afterwards."""
+    def put(name, off):
+        kodi.builtin(f"Skin.SetBool({name})" if off else f"Skin.Reset({name})")
+        assert kodi.wait_for(f"{'' if off else '!'}Skin.HasSetting({name})", 5), name
+
+    before = {n: kodi.cond(f"Skin.HasSetting({n})") for n in SWITCHES}
+    for n, off in before.items():
+        if off:
+            put(n, False)
+    yield put
+    for n, off in before.items():
+        if kodi.cond(f"Skin.HasSetting({n})") != off:
+            put(n, off)
+
+
+def _rows_loaded(kodi, rows):
+    _home(kodi)
+    assert kodi.wait_for(" + ".join(f"Control.IsVisible({r + 1})" for r in rows), RAIL_LOAD)
+    time.sleep(0.5)
+
+
+def test_settings_page_offers_only_switches_home_reads():
+    page = ET.parse(XML / "SkinSettings.xml").getroot().find(".//control[@id='610']")
+    keys = [re.search(r"\((\w+)\)", c.findtext("onclick")).group(1) for c in page.findall("control")]
+    assert keys == SWITCHES
+    home = (XML / "Home.xml").read_text() + (XML / "Includes_Fusion.xml").read_text()
+    assert all(f"Skin.HasSetting({k})" in home for k in keys)
+
+
+@pytest.mark.parametrize("off", [(5100,), (5200,), (5300,), (5400,), (5500,), (5100, 5200, 5400)], ids=str)
+def test_rows_switched_off(kodi, library, switch, off):
+    """A row that is off is gone: Down and Up pass it, and the first row left is the spotlight's."""
+    mark = kodi.log_mark()
+    for row in off:
+        switch(ROW_SWITCH[row], True)
+    left = [r for r in RAILS if r not in off]
+    _rows_loaded(kodi, left)
+    assert not any(kodi.cond(f"Control.IsVisible({r + 1})") for r in off)
+    assert _walk_rails(kodi) == left
+    assert _spotlight(kodi) == left[:1]  # focus is back on the top bar
+    kodi.screenshot(f"home-rows-off-{'-'.join(map(str, off))}")
+    assert kodi.log_errors_since(mark) == []
+
+
+def test_all_rows_switched_off(kodi, library, switch):
+    """Nothing to show: focus stays on the top bar and the tabs still work."""
+    for key in ROW_SWITCH.values():
+        switch(key, True)
+    kodi.rpc("GUI.ActivateWindow", {"window": "settings"})
+    assert kodi.wait_for("Window.IsActive(settings)", 8)
+    _home(kodi)
+    time.sleep(1)
+    assert kodi.cond(TOPBAR), kodi.focused()
+    kodi.press("Down")
+    assert kodi.cond(TOPBAR), kodi.focused()
+    assert _spotlight(kodi) == []
+    switch(ROW_SWITCH[5300], False)  # back on: the row returns without a restart
+    _rows_loaded(kodi, [5300])
+
+
+def test_logo_and_badges_switched_off(kodi, library, switch):
+    _rows_loaded(kodi, [5500])
+    total = int(kodi.info("Container(5500).NumItems")["Container(5500).NumItems"])
+    logo = next((i for i in range(total) if any(kodi.info(
+        *(f"Container(5500).ListItemAbsolute({i}).Art({a})" for a in LOGO_ART)).values())), None)
+    if logo is None:
+        pytest.skip("no unwatched movie with a logo")
+    kodi.builtin(f"SetFocus(5500,{logo},absolute)")
+    assert kodi.wait_for("Control.HasFocus(5500) + Control.IsVisible(55003) + Control.IsVisible(55005)", 3)
+    switch("home_no_logo", True)
+    assert kodi.wait_for("!Control.IsVisible(55003) + Control.IsVisible(55004)", 3)
+    switch("home_no_badges", True)
+    assert kodi.wait_for("!Control.IsVisible(55005)", 3)
+    time.sleep(0.5)
+    kodi.screenshot("home-plain-text")
+
+
+def test_long_plot_scrolls_unless_switched_off(kodi, library, switch):
+    """A plot just over three lines reaches its last line by itself; switched off, it stays put."""
+    _rows_loaded(kodi, [5300])
+    total = int(kodi.info("Container(5300).NumItems")["Container(5300).NumItems"])
+    plots = [kodi.info(k)[k] for k in (f"Container(5300).ListItemAbsolute({i}).Plot" for i in range(total))]
+    rows = [i for i, x in enumerate(plots) if 240 <= len(x) <= 320]
+    if not rows:
+        pytest.skip("no recent movie with a plot of four or five lines")
+
+    def show():
+        kodi.builtin("SetFocus(9010)")
+        assert kodi.wait_for("Control.HasFocus(9010)", 3)
+        kodi.builtin(f"SetFocus(5300,{rows[0]},absolute)")
+        assert kodi.wait_for("Control.HasFocus(5300) + Container(53002).HasNext", 3)
+
+    switch("home_no_plot_scroll", True)
+    show()
+    assert not kodi.wait_for("!Container(53002).HasNext", 10), "scrolled although switched off"
+    switch("home_no_plot_scroll", False)
+    assert kodi.wait_for("!Container(53002).HasNext", 14), "never reached the end"
