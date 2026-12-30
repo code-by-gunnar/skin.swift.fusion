@@ -156,19 +156,25 @@ def test_spotlight_details_fit_above_the_rail():
     assert const["spotlight_top"] + total + 24 <= const["home_rails_top"]
 
 
-def test_spotlight_shows_a_logo_or_the_title(kodi, library):
-    """Exactly one of the logo (55003) and the title text (55004) is drawn, whichever the item has."""
+def test_spotlight_shows_a_logo_or_the_title(kodi, library, switch):
+    """Exactly one of the logo (55003) and the title text (55004) is drawn, whichever the item has.
+    `switch` turns logos on for the test when the owner has them off."""
     _home(kodi)
     assert kodi.wait_for("Integer.IsGreater(Container(5500).NumItems,0)", RAIL_LOAD)
     total = int(kodi.info("Container(5500).NumItems")["Container(5500).NumItems"])
-    first = {}  # has a logo -> the first item like that (the row's order is random)
+    first = {}  # has a logo -> (position, id) of the first item like that
     for i in range(total):
-        art = kodi.info(*(f"Container(5500).ListItemAbsolute({i}).Art({a})" for a in LOGO_ART))
-        first.setdefault(any(art.values()), i)
-    for has_logo, i in first.items():
+        item = f"Container(5500).ListItemAbsolute({i})"
+        got = kodi.info(f"{item}.DBID", *(f"{item}.Art({a})" for a in LOGO_ART))
+        dbid = got.pop(f"{item}.DBID")
+        first.setdefault(any(got.values()), (i, dbid))
+    for has_logo, (i, dbid) in first.items():
         kodi.builtin(f"SetFocus(5500,{i},absolute)")
-        assert kodi.wait_for(f"Control.HasFocus(5500) + Integer.IsEqual(Container(5500).CurrentItem,{i + 1})", 3)
-        assert [kodi.cond(f"Control.IsVisible(5500{n})") for n in (3, 4)] == [has_logo, not has_logo]
+        # by id: the row's order is random, and a reload shuffles it
+        assert kodi.wait_for(f"Control.HasFocus(5500) + String.IsEqual(Container(5500).ListItem.DBID,{dbid})", 3), \
+            "the row was reloaded during the test"
+        shown, hidden = (55003, 55004) if has_logo else (55004, 55003)  # drawn a frame after the item changes
+        assert kodi.wait_for(f"Control.IsVisible({shown}) + !Control.IsVisible({hidden})", 2), f"logo={has_logo}"
         time.sleep(1)
         kodi.screenshot(f"home-spotlight-{'logo' if has_logo else 'title'}")
     if len(first) < 2:

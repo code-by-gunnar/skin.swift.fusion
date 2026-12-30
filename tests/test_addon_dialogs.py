@@ -94,6 +94,7 @@ def test_weather_summary_card_focus(kodi):
     assert kodi.wait_for("Control.HasFocus(20)", 3)
     kodi.screenshot("p2-weather-focus")
     kodi.builtin("ActivateWindow(home)")
+    assert kodi.wait_for("Window.IsActive(home)", 8)  # else it lands in the middle of the next test
     assert kodi.log_errors_since(mark) == []
 
 

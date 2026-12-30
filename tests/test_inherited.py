@@ -36,7 +36,7 @@ def _addon_info(kodi):
     assert kodi.wait_for("Window.IsActive(addonbrowser) + Integer.IsGreater(Container.NumItems,0)", 8)
     time.sleep(0.5)
     if kodi.cond("ListItem.IsParentFolder"):
-        kodi.press("Down")
+        kodi.press("Right")  # a grid of cards: the first add-on is beside "..", not below it
     kodi.press("Info")
 
 
