@@ -17,7 +17,7 @@
 				<viewtype label="$PARAM[label]">$PARAM[viewtype]</viewtype>
 				<scrolltime tween="cubic" easing="out">200</scrolltime>
 				<preloaditems>2</preloaditems>
-				<onup>9050</onup>
+				<include>LibraryViewNav</include>
 				<visible>$PARAM[visible]</visible>
 				<itemlayout width="$PARAM[width]" height="mi_row_h">
 					<include content="FusionViewRow">

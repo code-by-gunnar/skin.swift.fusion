@@ -22,7 +22,7 @@ NEW_FILES = {54: "View_54_BigList.xml", 55: "View_55_BannerList.xml",
              56: "View_56_Seasons.xml", 57: "View_57_Sets.xml", 58: "View_58_MediaInfo.xml",
              59: "View_59_PosterList.xml", 60: "View_60_MediaInfo2.xml", 61: "View_61_MediaInfo3.xml",
              62: "View_62_InfoList.xml", 63: "View_63_FanartList.xml"}
-LABELS = {54: "Big list", 55: "Banners", 56: "Seasons", 57: "Sets", 58: "Media info", 59: "Poster list",
+LABELS = {50: "List", 54: "Big list", 55: "Banners", 56: "Seasons", 57: "Sets", 58: "Media info", 59: "Poster list",
           60: "Media info 2", 61: "Media info 3", 62: "Info list", 63: "Fanart list"}
 SHOW_ART = ("banner", "landscape", "fanart")
 
@@ -49,8 +49,8 @@ def _set_view(kodi, view):
 def _switched(kodi, view):
     """Shows `view` in the current folder and puts back the view the folder had."""
     original = _current(kodi)
-    _set_view(kodi, view)
     try:
+        _set_view(kodi, view)
         assert kodi.info("Container.ViewMode")["Container.ViewMode"] == LABELS[view]
         yield
     finally:
@@ -352,3 +352,120 @@ def test_media_info_view_registered():
     # the Eminence-style views built on the shared list (61 is a banner list of its own)
     for vid in (59, 60, 62, 63):
         assert '<include content="FusionViewList">' in (ROOT / "xml" / NEW_FILES[vid]).read_text()
+
+
+# ---------- Left and Right out of a view ----------
+
+LIST_VIEWS = (50, 54, 58, 59, 60, 61, 62, 63)  # one item per row: Left/Right leave from any row
+
+
+def _position(kodi, view):
+    key = f"Container({view}).CurrentItem"
+    return kodi.info(key)[key]
+
+
+def _shortcuts(kodi, view):
+    """From the focused item: Right lands on the View button, Left on the top bar, and Down from
+    either comes back to the same item."""
+    item = _position(kodi, view)
+    kodi.press("Right")
+    assert kodi.wait_for("Control.HasFocus(2)", 3), f"view {view}: Right went to {kodi.focused()}"
+    kodi.press("Down")
+    assert kodi.wait_for(f"Control.HasFocus({view})", 3), f"view {view}: Down went to {kodi.focused()}"
+    assert _position(kodi, view) == item
+    return item
+
+
+def _left_to_top_bar(kodi, view):
+    item = _position(kodi, view)
+    kodi.press("Left")
+    assert kodi.wait_for("ControlGroup(9000).HasFocus", 3), f"view {view}: Left went to {kodi.focused()}"
+    kodi.assert_focus_visible(f"view {view} left")
+    kodi.press("Down")
+    assert kodi.wait_for(f"Control.HasFocus({view})", 3), f"view {view}: Down went to {kodi.focused()}"
+    assert _position(kodi, view) == item
+
+
+def test_every_view_uses_the_shared_ways_out():
+    for name in ("View_50_RowList.xml", "View_51_PosterGrid.xml", "View_52_LandscapeGrid.xml",
+                 "View_53_EpisodeList.xml", "View_54_BigList.xml", "View_55_BannerList.xml",
+                 "View_61_MediaInfo3.xml", "Includes_Views.xml"):
+        text = (XML / name).read_text()
+        assert text.count("<include>LibraryViewNav</include>") == 1, name
+        assert "<onup>" not in text, name
+
+
+@pytest.mark.parametrize("view", LIST_VIEWS)
+def test_left_right_leave_a_list(kodi, view):
+    _open(kodi, SHOWS, "tvshows")
+    with _switched(kodi, view):
+        _focus(kodi, view, 3)
+        _shortcuts(kodi, view)
+        _left_to_top_bar(kodi, view)
+
+
+@pytest.mark.parametrize("view,columns", [(51, 7), (52, 4), (55, None)])
+def test_left_right_leave_a_grid_at_its_edges(kodi, view, columns):
+    """Inside a row Left/Right move between tiles; they leave only from the last and first column."""
+    _open(kodi, SHOWS, "tvshows")
+    original = _current(kodi)
+    _set_view(kodi, view)
+    try:
+        kodi.builtin(f"SetFocus({view},0,absolute)")
+        assert kodi.wait_for(f"Control.HasFocus({view}) + Container({view}).Column(0)", 3)
+        moved = 0
+        while kodi.cond(f"Control.HasFocus({view})") and moved < 12:
+            last = _position(kodi, view)
+            kodi.press("Right")
+            moved += 1
+        assert kodi.cond("Control.HasFocus(2)"), kodi.focused()
+        if columns:
+            assert moved == columns
+        kodi.press("Down")
+        assert kodi.wait_for(f"Control.HasFocus({view})", 3)
+        assert _position(kodi, view) == last
+        for _ in range(moved - 1):
+            kodi.press("Left")
+        assert kodi.cond(f"Control.HasFocus({view}) + Container({view}).Column(0)"), kodi.focused()
+        _left_to_top_bar(kodi, view)
+    finally:
+        _set_view(kodi, original)
+
+
+def test_left_right_leave_the_episode_list(kodi):
+    sid = _show(kodi, lambda seasons: 1 in seasons)
+    _open(kodi, f"{SHOWS}{sid}/1/", "episodes")
+    assert _current(kodi) == 53
+    _focus(kodi, 53, 0)
+    _shortcuts(kodi, 53)
+    _left_to_top_bar(kodi, 53)
+
+
+@pytest.mark.parametrize("view", [56, 57])
+def test_left_right_leave_a_row_at_its_ends(kodi, view):
+    """Seasons and Sets are one sideways row."""
+    if view == 56:
+        sid = _show(kodi, lambda seasons: len([n for n in seasons if n > 0]) >= 2)
+        _open(kodi, f"{SHOWS}{sid}/", "seasons")
+    else:
+        _open(kodi, SETS, "sets")
+    with _switched(kodi, view):
+        kodi.builtin(f"SetFocus({view},0,absolute)")
+        assert kodi.wait_for(f"Control.HasFocus({view}) + Integer.IsEqual(Container({view}).Position,0)", 3)
+        _left_to_top_bar(kodi, view)
+        kodi.press("Right")
+        assert kodi.cond(f"Control.HasFocus({view})"), "Right left the row before its end"
+        total = int(kodi.info(f"Container({view}).NumItems")[f"Container({view}).NumItems"])
+        kodi.builtin(f"SetFocus({view},{total if kodi.cond('Container.HasParent') else total - 1},absolute)")
+        assert kodi.wait_for(f"Integer.IsEqual(Container({view}).CurrentItem,{total})", 3)
+        _shortcuts(kodi, view)
+
+
+@pytest.mark.parametrize("path", ["videodb://movies/genres/", "sources://video/"])
+def test_right_leaves_a_folder_with_only_the_list(kodi, path):
+    """The View button takes focus even where List is the only view."""
+    _open(kodi, path)
+    assert _current(kodi) == 50
+    _focus(kodi, 50, 0)
+    _shortcuts(kodi, 50)
+    _left_to_top_bar(kodi, 50)

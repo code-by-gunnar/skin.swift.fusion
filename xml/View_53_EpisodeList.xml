@@ -11,7 +11,7 @@
 			<viewtype label="$LOCALIZE[20360]">biginfo</viewtype>
 			<scrolltime tween="cubic" easing="out">240</scrolltime>
 			<preloaditems>2</preloaditems>
-			<onup>9050</onup>
+			<include>LibraryViewNav</include>
 			<visible>Container.Content(episodes)</visible>
 			<include content="BigRowLayouts">
 				<param name="list_id" value="53" />

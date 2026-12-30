@@ -1275,7 +1275,7 @@
 				<orientation>horizontal</orientation>
 				<scrolltime tween="cubic" easing="out">240</scrolltime>
 				<preloaditems>2</preloaditems>
-				<onup>9050</onup>
+				<include>LibraryViewNav</include>
 				<visible>$PARAM[visible]</visible>
 				<include content="PosterTile">
 					<param name="list_id" value="$PARAM[id]" />
@@ -1591,6 +1591,14 @@
 				</include>
 			</control>
 		</definition>
+	</include>
+	<!-- Ways out of every video library view (50-63), the same everywhere: Up to the header buttons (9050),
+	     Right to the View button (2), Left to the top bar (9000). Lists use Left/Right from any row, grids
+	     and horizontal rows only past their last or first item. Down from either returns to the item. -->
+	<include name="LibraryViewNav">
+		<onup>9050</onup>
+		<onleft>9000</onleft>
+		<onright>2</onright>
 	</include>
 	<!-- Video library header: Update library, or Stop scanning while a scan runs (Kodi's UpdateLibrary
 	     stops a running scan). Library nodes only, not files, add-ons or playlists. -->

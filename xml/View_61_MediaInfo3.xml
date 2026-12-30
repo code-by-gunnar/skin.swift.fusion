@@ -38,7 +38,7 @@
 			<viewtype label="$LOCALIZE[32056]">bigwrap</viewtype>
 			<scrolltime tween="cubic" easing="out">200</scrolltime>
 			<preloaditems>2</preloaditems>
-			<onup>9050</onup>
+			<include>LibraryViewNav</include>
 			<visible>Container.Content(movies) | Container.Content(tvshows)</visible>
 			<itemlayout width="mi3_list_w" height="mi3_row_h">
 				<include content="FusionBannerRow">

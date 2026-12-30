@@ -12,7 +12,7 @@
 			<orientation>vertical</orientation>
 			<scrolltime tween="cubic" easing="out">240</scrolltime>
 			<preloaditems>2</preloaditems>
-			<onup>9050</onup>
+			<include>LibraryViewNav</include>
 			<visible>Container.Content(tvshows)</visible>
 			<include content="TileLayouts">
 				<param name="list_id" value="55" />

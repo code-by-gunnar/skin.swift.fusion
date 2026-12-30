@@ -1,3 +1,6 @@
+[B]1.0.8[/B]
+• Library views: Right goes to the View button and Left to the top menu, so there is no more climbing to the top of a long list; in grids from the last and first poster of a row. Down returns to the same title
+
 [B]1.0.7[/B]
 • Home: a spotlight above the rows shows the selected title over its backdrop, with year or episode, length and plot; it follows every row, movies and TV shows alike, one row on screen at a time
 • Progress messages (such as Trakt's sync) have room for five lines, so the last line is no longer cut off

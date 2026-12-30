@@ -13,7 +13,7 @@
 			<viewtype label="$LOCALIZE[535]">biglist</viewtype>
 			<scrolltime tween="cubic" easing="out">200</scrolltime>
 			<preloaditems>2</preloaditems>
-			<onup>9050</onup>
+			<include>LibraryViewNav</include>
 			<itemlayout width="list_w" height="list_row_h">
 				<include content="FusionListRow">
 					<param name="focused" value="false" />

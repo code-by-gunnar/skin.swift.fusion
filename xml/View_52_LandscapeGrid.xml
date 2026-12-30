@@ -11,7 +11,7 @@
 			<orientation>vertical</orientation>
 			<scrolltime tween="cubic" easing="out">240</scrolltime>
 			<preloaditems>2</preloaditems>
-			<onup>9050</onup>
+			<include>LibraryViewNav</include>
 			<visible>Container.Content(movies) | Container.Content(sets) | Container.Content(tvshows) | Container.Content(episodes)</visible>
 			<include content="LandscapeTile">
 				<param name="list_id" value="52" />
